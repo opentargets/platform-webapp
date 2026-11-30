@@ -10,10 +10,8 @@ export const OtTableContainer = styled("table")(({ theme }) => ({
       "&:hover": {
         backgroundColor: "transparent",
       },
-      "&:first-of-type:not(:last-child)": {
-        "& th:not(:last-child)": {
-          borderRight: `1px solid ${theme.palette.grey[300]}`,
-        },
+      "&:not(:last-child)": {
+        borderBottom: "none",
       },
     },
   },
@@ -61,8 +59,23 @@ export const FontAwesomeIconPadded = styled(FontAwesomeIcon)(({ theme }) => ({
 }));
 
 export const OtTH = styled("th", {
-  shouldForwardProp: (prop) => prop !== "stickyColumn",
-})<{ stickyColumn?: boolean }>(({ theme, stickyColumn }) => ({
+  shouldForwardProp: (prop) => prop !== "stickyColumn" && prop !== "isGroupHeader",
+})<{ stickyColumn?: boolean; isGroupHeader?: boolean }>(({ theme, stickyColumn, isGroupHeader }) => ({
+  ...(isGroupHeader && {
+    position: "relative",
+    "& > div": {
+      justifyContent: "center",
+    },
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: 0,
+      left: "8px",
+      right: "16px",
+      borderBottom: `1px solid ${theme.palette.grey[600]}`,
+      pointerEvents: "none",
+    },
+  }),
   ...(stickyColumn && {
     left: "0",
     position: "sticky",
