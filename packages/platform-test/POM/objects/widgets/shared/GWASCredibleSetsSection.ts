@@ -228,4 +228,13 @@ export class GWASCredibleSetsSection {
   async waitForSectionLoad(): Promise<void> {
     await this.waitForLoad();
   }
+
+  /** The body cells of the column whose header reads `headerText`, found by header rather than index. */
+  async getColumnCells(headerText: string): Promise<Locator> {
+    const headers = this.getTable().locator("thead th");
+    const texts = await headers.allTextContents();
+    const columnIndex = texts.findIndex((text) => text.trim().startsWith(headerText));
+    if (columnIndex === -1) throw new Error(`No column headed "${headerText}"`);
+    return this.getTable().locator("tbody tr").locator(`td:nth-child(${columnIndex + 1})`);
+  }
 }

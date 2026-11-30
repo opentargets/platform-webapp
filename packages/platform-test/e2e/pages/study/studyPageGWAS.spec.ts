@@ -388,6 +388,20 @@ test.describe("Study Page - GWAS Study", () => {
         }
       }
     });
+
+    test("Fine-mapping method shows a display label, never the raw API value", async ({ page }) => {
+      const gwasCredibleSets = new GWASCredibleSetsSection(page);
+      await gwasCredibleSets.waitForSectionLoad();
+
+      const cells = await gwasCredibleSets.getColumnCells("Fine-mapping method");
+      const labels = await cells.allTextContents();
+      test.expect(labels.length).toBeGreaterThan(0);
+      // The API returns the data value (SuSiE_inf), not the enum name (SUSIE_INF);
+      // fineMappingMethodLabels must map it to the hyphenated label.
+      for (const label of labels) {
+        test.expect(["PICS", "SuSiE", "SuSiE-inf"]).toContain(label.trim());
+      }
+    });
   });
 
   test.describe("Shared Trait Studies Section", () => {
