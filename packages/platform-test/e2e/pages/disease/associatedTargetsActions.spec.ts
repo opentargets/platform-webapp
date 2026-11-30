@@ -38,6 +38,34 @@ test.describe("Disease Page - AOTF Actions", () => {
     test.expect(isActive).toBe(true);
   });
 
+  // The export entries open a portal (drawer, dialog) from inside a MenuList. Keystrokes
+  // typed in them must not reach the menu's type-ahead, which moves focus (issues#4309).
+  test("Typing in the API playground keeps focus in the query editor", async ({ page }) => {
+    const aotfActions = new AotfActions(page);
+    await aotfActions.openExportMenu();
+    await aotfActions.clickApiPlayground();
+
+    const editor = page.locator(".query-editor .CodeMirror");
+    await editor.click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type("\n# typed", { delay: 50 });
+
+    await test.expect(page.locator(".query-editor")).toContainText("# typed");
+    await test.expect(page.locator(".query-editor textarea")).toBeFocused();
+  });
+
+  test("Typing in the download dialog keeps focus in the dialog", async ({ page }) => {
+    const aotfActions = new AotfActions(page);
+    await aotfActions.openExportMenu();
+    await aotfActions.clickDownloadData();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input, [role='combobox'], button").first().focus();
+    await page.keyboard.type("ad", { delay: 50 });
+
+    await test.expect(dialog.locator(":focus")).toHaveCount(1);
+  });
+
   test("Can toggle between association and target prioritization options", async ({ page }) => {
     const aotfActions = new AotfActions(page);
     await aotfActions.switchToAssociationsView();
