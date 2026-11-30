@@ -4783,9 +4783,11 @@ export enum Provider {
   /** Aggregate Analysis of ClinicalTrials.gov. */
   Aact = 'AACT',
   /** ChEMBL. */
-  Chembl = 'CHEMBL',
+  ChEmbl = 'ChEMBL',
   /** European Medicines Agency. */
   Ema = 'EMA',
+  /** Food and Drug Administration. */
+  Fda = 'FDA',
   /** Pharmaceuticals and Medical Devices Agency. */
   Pmda = 'PMDA',
   /** Therapeutic Target Database. */
