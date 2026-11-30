@@ -6,13 +6,12 @@ import {
   PopoverButton,
   ButtonNoBorder,
   MenuList,
-  MenuItem,
   ListItemIcon,
   ListItemText,
   Popover,
 } from "ui";
 import AotfApiPlayground from "./AotfApiPlayground";
-import DataDownloader from "../data/DataDownloader";
+import DataDownloader, { StyledMenuItem } from "../data/DataDownloader";
 
 function ExportMenu() {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -69,15 +68,12 @@ function ExportMenu() {
       >
         <MenuList dense>
           <DataDownloader />
-          <MenuItem
-            onClick={openPlayground}
-            sx={{ "&>.MuiListItemIcon-root>svg": { fontSize: "1rem" } }}
-          >
+          <StyledMenuItem onClick={openPlayground} data-testid="api-playground-option">
             <ListItemIcon>
               <FontAwesomeIcon icon={faPlay} />
             </ListItemIcon>
             <ListItemText>API query</ListItemText>
-          </MenuItem>
+          </StyledMenuItem>
         </MenuList>
       </Popover>
 

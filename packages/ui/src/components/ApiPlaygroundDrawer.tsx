@@ -76,6 +76,11 @@ function ApiPlaygroundDrawer({
         open={open}
         onClose={(e) => close(e)}
         anchor="right"
+        // The drawer is a portal, but React events still bubble through the component tree.
+        // When it is rendered inside a MenuList, every key typed in the playground reaches
+        // the menu's type-ahead, which moves focus out of the editor (issues#4309). Stop
+        // keystrokes here so no parent menu can ever see them.
+        onKeyDown={(e) => e.stopPropagation()}
       >
         <Box
           sx={{
