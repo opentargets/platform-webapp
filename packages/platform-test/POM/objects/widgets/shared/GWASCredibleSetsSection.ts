@@ -235,6 +235,8 @@ export class GWASCredibleSetsSection {
     const texts = await headers.allTextContents();
     const columnIndex = texts.findIndex((text) => text.trim().startsWith(headerText));
     if (columnIndex === -1) throw new Error(`No column headed "${headerText}"`);
-    return this.getTable().locator("tbody tr").locator(`td:nth-child(${columnIndex + 1})`);
+    return this.getTable()
+      .locator("tbody tr")
+      .locator(`td:nth-child(${columnIndex + 1})`);
   }
 }
