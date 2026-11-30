@@ -1,7 +1,7 @@
 import {
   Link,
   SectionItem,
-  // DisplayVariantId,
+  DisplayVariantId,
   ScientificNotation,
   OtTableServer,
   type OtTableColumn,
@@ -46,7 +46,11 @@ type ColocalisationRow = Pick<
   | "h4"
   | "clpp"
   | "betaRatioSignAverage"
->;
+> & {
+  // TODO: Pick these fields from CredibleSetColocalisation once generated types are updated.
+  leadReferenceAllele?: string | null;
+  leadAlternateAllele?: string | null;
+};
 
 type QueryData = {
   credibleSet?: {
@@ -60,7 +64,10 @@ type QueryVariables = {
   index: number;
   size: number;
   sort: CredibleSetColocalisationsSort[];
-  search?: CredibleSetColocalisationsSearch;
+  // TODO: Use CredibleSetColocalisationsSearch directly once generated types include CONDITION.
+  search?: Omit<CredibleSetColocalisationsSearch, "fields"> & {
+    fields?: (CredibleSetColocalisationsSearchField | "CONDITION")[];
+  };
 };
 
 const MOLQTL_COLOC_QUERY = typedDocument<QueryData, QueryVariables>(MOLQTL_COLOC_QUERY_DOCUMENT);
@@ -79,6 +86,8 @@ const columns: OtTableColumn<ColocalisationRow>[] = [
     // Attach the molQTL search fields to the first column.
     searchFields: [
       CredibleSetColocalisationsSearchField.StudyId,
+      // TODO: Use CredibleSetColocalisationsSearchField.Condition after type regeneration.
+      "CONDITION",
       CredibleSetColocalisationsSearchField.TargetApprovedSymbol,
       CredibleSetColocalisationsSearchField.BiosampleName,
       CredibleSetColocalisationsSearchField.LeadVariantId,
@@ -154,19 +163,20 @@ const columns: OtTableColumn<ColocalisationRow>[] = [
     id: "leadVariantId",
     label: "Lead Variant",
     sortField: CredibleSetColocalisationsSortField.LeadVariant,
-    renderCell: ({ leadVariantId }) => {
+    renderCell: ({ leadVariantId, leadReferenceAllele, leadAlternateAllele }) => {
       if (!leadVariantId) return naLabel;
       return (
         <Link asyncTooltip to={`/variant/${leadVariantId}`}>
-          {/* Restore DisplayVariantId when colocalisationView exposes the lead alleles.
-          <DisplayVariantId
-            variantId={leadVariantId}
-            referenceAllele={leadReferenceAllele}
-            alternateAllele={leadAlternateAllele}
-            expand={false}
-          />
-          */}
-          {leadVariantId}
+          {leadReferenceAllele && leadAlternateAllele ? (
+            <DisplayVariantId
+              variantId={leadVariantId}
+              referenceAllele={leadReferenceAllele}
+              alternateAllele={leadAlternateAllele}
+              expand={false}
+            />
+          ) : (
+            leadVariantId
+          )}
         </Link>
       );
     },
