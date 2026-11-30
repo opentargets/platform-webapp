@@ -176,3 +176,42 @@ test.describe("Drug Indications Section - Record source links", () => {
     }
   );
 });
+
+// Pinned: its first indication (Pain) is approved, so the default stage lists DailyMed
+// label reports, which the API attributes to the ChEMBL provider.
+const DRUG_WITH_DAILYMED_REPORTS = "CHEMBL521";
+
+test.describe("Drug Indications Section - Record provider", () => {
+  test("DailyMed record drawer names ChEMBL as the provider", async ({ page }) => {
+    const indicationsSection = new IndicationsSection(page);
+    await new DrugPage(page).goToDrugPage(DRUG_WITH_DAILYMED_REPORTS);
+    await indicationsSection.waitForLoad();
+    await indicationsSection.selectIndicationCard(0);
+
+    await expect(indicationsSection.getRecordRowBySource("DailyMed")).toBeVisible();
+    await indicationsSection.openRecordBySource("DailyMed");
+
+    // The API spells the provider enum as "ChEMBL", so the lookup table must be keyed
+    // the same way or the "via" link never renders.
+    const sourceValue = indicationsSection.getRecordDrawerSourceValue();
+    await expect(sourceValue).toContainText("via ChEMBL");
+    const providerLink = sourceValue.locator("a", { hasText: "ChEMBL" });
+    await expect(providerLink).toHaveAttribute("href", "https://www.ebi.ac.uk/chembl/");
+  });
+
+  test("ClinicalTrials.gov record drawer names AACT as the provider", async ({ page }) => {
+    const indicationsSection = new IndicationsSection(page);
+    await new DrugPage(page).goToDrugPage(DRUG_WITH_CLINICALTRIALS_REPORTS);
+    await indicationsSection.waitForLoad();
+    await indicationsSection.selectIndicationCard(0);
+    await indicationsSection.selectStage("Phase III");
+    await indicationsSection.openRecordBySource("ClinicalTrials.gov");
+
+    const sourceValue = indicationsSection.getRecordDrawerSourceValue();
+    await expect(sourceValue).toContainText("via AACT");
+    await expect(sourceValue.locator("a", { hasText: "AACT" })).toHaveAttribute(
+      "href",
+      "https://aact.ctti-clinicaltrials.org/"
+    );
+  });
+});
