@@ -86,25 +86,30 @@ function Plot({ data, width }) {
 
   useEffect(() => {
     if (data === undefined || width === null) return;
+    const methods = [...new Set(data.map(d => d.method))];
+    const rowHeight = 40;
+    const marginTop = 20;
+    const marginBottom = 30;
+    const insetBottom = 6;
     const chart = PlotLib.plot({
       width: width,
-      height: 250,
+      height: methods.length * rowHeight + marginTop + marginBottom + insetBottom,
       label: null,
+      marginTop,
+      marginBottom,
       marginLeft: 120,
       marginRight: 100,
       x: {
-        axis: "bottom",
-        ticks: 2,
-        labelAnchor: "center",
-        tickFormat: d => getXLabel(d),
-        tickSize: 0,
+        axis: null,
         domain: [-1, 1],
       },
       y: {
         tickSize: 0,
         tickPadding: 18,
         tickFormat: d => getYLabel(d),
-        domain: data.map(d => d.method),
+        domain: methods,
+        padding: 0.5,
+        insetBottom,
       },
       color: {
         legend: false,
@@ -114,9 +119,18 @@ function Plot({ data, width }) {
         interpolate: "hsl",
       },
       style: {
-        fontSize: "15px",
+        fontSize: "14px",
       },
       marks: [
+        PlotLib.axisX({
+          anchor: "bottom",
+          ticks: 2,
+          labelAnchor: "center",
+          tickFormat: d => getXLabel(d),
+          tickSize: 0,
+          fontWeight: 500,
+          fill: theme.palette.text.primary,
+        }),
         PlotLib.text(data, {
           x: -1,
           y: "method",
