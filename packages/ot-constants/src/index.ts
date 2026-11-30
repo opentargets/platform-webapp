@@ -140,7 +140,6 @@ export const mainMenuItems: MenuItem[] = config.profile.mainMenuItems ?? [
   {
     name: "GSEA Analysis",
     url: "/analysis",
-    showOnlyPartner: true,
     external: false,
   },
   {
