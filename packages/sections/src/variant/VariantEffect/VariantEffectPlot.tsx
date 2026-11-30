@@ -86,14 +86,13 @@ function Plot({ data, width }) {
 
   useEffect(() => {
     if (data === undefined || width === null) return;
-    const methods = [...new Set(data.map(d => d.method))];
     const rowHeight = 40;
     const marginTop = 20;
     const marginBottom = 30;
     const insetBottom = 6;
     const chart = PlotLib.plot({
       width: width,
-      height: methods.length * rowHeight + marginTop + marginBottom + insetBottom,
+      height: data.length * rowHeight + marginTop + marginBottom + insetBottom,
       label: null,
       marginTop,
       marginBottom,
@@ -107,7 +106,7 @@ function Plot({ data, width }) {
         tickSize: 0,
         tickPadding: 18,
         tickFormat: d => getYLabel(d),
-        domain: methods,
+        domain: data.map(d => d.method),
         padding: 0.5,
         insetBottom,
       },
