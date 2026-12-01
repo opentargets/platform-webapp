@@ -156,7 +156,7 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
     },
     {
       id: "posteriorProbability",
-      label: "Posterior probability",
+      label: "PIP",
       numeric: true,
       tooltip: (
         <>

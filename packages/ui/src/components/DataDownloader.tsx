@@ -34,6 +34,17 @@ const toCellValue = (d) => {
   return d;
 };
 
+// a column without exportValue exports the value at its id; when the id is not a
+// field of the row (a computed column) the filterValue is the closest text the table has
+const getColumnValue = (column, row) => {
+  if (column.exportValue) return column.exportValue(row);
+  const value = _.get(row, column.propertyPath || column.id);
+  if (value === undefined && column.filterValue) return column.filterValue(row);
+  // keep null as null (a JSON consumer can tell it from an empty string); only a missing
+  // field exports as ""
+  return value === undefined ? "" : value;
+};
+
 const asJSON = (columns, rows) => {
   const rowStrings = rows.map((row) =>
     columns.reduce((accumulator, newKey) => {
@@ -43,9 +54,7 @@ const asJSON = (columns, rows) => {
 
       return {
         ...accumulator,
-        [newLabel]: newKey.exportValue
-          ? newKey.exportValue(row)
-          : _.get(row, newKey.propertyPath || newKey.id, ""),
+        [newLabel]: getColumnValue(newKey, row),
       };
     }, {})
   );
@@ -78,11 +87,7 @@ const asDSV = (columns, rows, separator = ",", quoteStrings = true) => {
         .reduce((rowString, column) => {
           if (column.exportValue === false) return rowString;
 
-          const newValue = quoteString(
-            column.exportValue
-              ? column.exportValue(row)
-              : _.get(row, column.propertyPath || column.id, "")
-          );
+          const newValue = quoteString(getColumnValue(column, row));
 
           return [...rowString, newValue];
         }, [])
