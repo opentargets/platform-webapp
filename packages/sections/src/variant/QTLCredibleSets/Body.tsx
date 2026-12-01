@@ -176,7 +176,7 @@ function getColumns({
     },
     {
       id: "posteriorProbability",
-      label: "Posterior probability",
+      label: "PIP",
       numeric: true,
       sortField: VariantCredibleSetsSortField.PosteriorProbability,
       tooltip: (
