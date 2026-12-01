@@ -134,6 +134,11 @@ export class GlobalSearch {
     return this.group(GROUP_OF[entity]).getByTestId("global-search-item");
   }
 
+  /** The "Matches: …" line of a row, or of every row in a group: the synonym the term matched. */
+  match(rowOrGroup: Locator): Locator {
+    return rowOrGroup.getByTestId("global-search-item-match");
+  }
+
   get recentItems(): Locator {
     return this.group("recent").getByTestId("global-search-recent-item");
   }

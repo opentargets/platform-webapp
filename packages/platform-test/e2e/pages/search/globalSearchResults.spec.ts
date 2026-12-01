@@ -267,6 +267,66 @@ test.describe("Global search results", () => {
     });
   });
 
+  test.describe("matched synonym", () => {
+    test("a synonym shows in bold under the top hit, and not under its targets and indications", async ({
+      page,
+    }) => {
+      const search = new GlobalSearch(page);
+      await page.goto("/");
+      await search.openAndSearch(SEARCH.synonym.term);
+
+      await expect(search.topHit).toContainText(SEARCH.synonym.name);
+      const match = search.match(search.topHit);
+      await expect(match).toHaveText(`Matches: ${SEARCH.synonym.match}`);
+      await expect(match.locator("strong")).toHaveText(SEARCH.synonym.match);
+
+      await test.step("rows of related records show no match", async () => {
+        for (const entity of ["target", "disease"] as const) {
+          await expect(search.items(entity).first()).toBeVisible();
+          await expect(search.match(search.group(GROUP_OF[entity]))).toHaveCount(0);
+        }
+      });
+    });
+
+    test("a keyword the API matched without highlighting it shows as the match", async ({
+      page,
+    }) => {
+      const search = new GlobalSearch(page);
+      await page.goto("/");
+      await search.openAndSearch(SEARCH.keywordSynonym.term);
+
+      await expect(search.topHit).toContainText(SEARCH.keywordSynonym.symbol);
+      await expect(search.match(search.topHit)).toHaveText(
+        `Matches: ${SEARCH.keywordSynonym.match}`
+      );
+    });
+
+    test("no match shows when the row already shows it: a symbol search", async ({ page }) => {
+      const search = new GlobalSearch(page);
+      await page.goto("/");
+      await search.openAndSearch(SEARCH.target.term);
+
+      await expect(search.topHit).toContainText(SEARCH.target.symbol);
+      await expect(search.match(search.topHit)).toHaveCount(0);
+      await expect(search.items("target").first()).toContainText(SEARCH.target.symbol);
+      await expect(search.match(search.items("target").first())).toHaveCount(0);
+    });
+
+    test("the match is not stored with the recent search", async ({ page }) => {
+      const search = new GlobalSearch(page);
+      await page.goto("/");
+      await search.openAndSearch(SEARCH.synonym.term);
+      await expect(search.match(search.topHit)).toBeVisible();
+
+      await search.topHit.click();
+      await search.expectClosed();
+      await expectEntityPage(page, "drug", SEARCH.synonym.id, SEARCH.synonym.name);
+      const [stored] = await search.storedHistory();
+      expect(stored).toMatchObject({ entity: "drug", id: SEARCH.synonym.id });
+      expect(stored).not.toHaveProperty("match");
+    });
+  });
+
   test.describe("a result row opens its entity", () => {
     test("target row → target associations", async ({ page }) => {
       const search = new GlobalSearch(page);

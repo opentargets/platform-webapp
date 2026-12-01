@@ -87,6 +87,10 @@ export const SEARCH = {
     publication: "Zhou W et al. Cell Genom (2022)",
     diseaseId: "MONDO_0004979",
   },
+  /** A drug synonym: the drug shows it as the match, its targets and indications don't. */
+  synonym: { term: "paracetamol", id: "CHEMBL112", name: "ACETAMINOPHEN", match: "Paracetamol" },
+  /** A target keyword that the API matches without highlighting it. */
+  keywordSynonym: { term: "Cox-2", id: "ENSG00000073756", symbol: "PTGS2", match: "COX-2" },
   /** A target whose molQTL studies name the gene and tissue they affect. */
   molQtlGene: { term: "BRCA2", symbol: "BRCA2" },
   /** Matches nothing. */
