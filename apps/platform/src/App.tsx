@@ -114,15 +114,15 @@ const router = createBrowserRouter([
             errorElement: <RouteErrorBoundary />,
           },
           {
+            path: "/analysis",
+            lazy: () =>
+              import("./pages/AnalysisPage/AnalysisPage").then(m => ({
+                Component: m.default,
+              })),
+          },
+          {
             element: <PrivateRoute />,
             children: [
-              {
-                path: "/analysis",
-                lazy: () =>
-                  import("./pages/AnalysisPage/AnalysisPage").then(m => ({
-                    Component: m.default,
-                  })),
-              },
               {
                 path: "/projects",
                 lazy: () =>
