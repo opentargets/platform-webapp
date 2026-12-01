@@ -25,6 +25,8 @@ query MolQTLColocQuery(
         biosampleName
         condition
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants

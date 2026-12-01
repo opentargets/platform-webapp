@@ -1,3 +1,4 @@
+import { escapeRegExp } from "lodash";
 import {
   faAngleLeft,
   faAngleRight,
@@ -62,7 +63,7 @@ export const searchFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value);
   const allRowValuesInString = getFilterValueFromObject(row.original);
-  const containsSubstr = new RegExp(value, "i").test(allRowValuesInString);
+  const containsSubstr = new RegExp(escapeRegExp(value), "i").test(allRowValuesInString);
 
   // Store the itemRank info
   addMeta({
@@ -265,6 +266,13 @@ function OtTable({
                       key={header.id}
                       colSpan={header.colSpan}
                       stickyColumn={header.column.columnDef.sticky}
+                      isGroupHeader={
+                        !header.isPlaceholder &&
+                        header.column.columns.length > 0 &&
+                        !!(typeof header.column.columnDef.header === "string"
+                          ? header.column.columnDef.header.trim()
+                          : header.column.columnDef.header)
+                      }
                     >
                       {header.isPlaceholder ? null : (
                         <OtTableHeader

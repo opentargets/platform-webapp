@@ -140,7 +140,6 @@ export const mainMenuItems: MenuItem[] = config.profile.mainMenuItems ?? [
   {
     name: "GSEA Analysis",
     url: "/analysis",
-    showOnlyPartner: true,
     external: false,
   },
   {
@@ -418,11 +417,15 @@ export const credsetConfidenceLabels: { [level: number]: string } = {
   0: "Unknown confidence",
 };
 
-// Display names for the API's FineMappingMethod enum
+// Display names for the fine-mapping method. The API's FineMappingMethod enum names are
+// PICS / SUSIE / SUSIE_INF, but the field is serialised as the raw data value (SuSiE_inf),
+// which GraphQL cannot spell with a hyphen, so both spellings are mapped.
 export const fineMappingMethodLabels: { [method: string]: string } = {
   PICS: "PICS",
   SUSIE: "SuSiE",
   SUSIE_INF: "SuSiE-inf",
+  SuSiE: "SuSiE",
+  SuSiE_inf: "SuSiE-inf",
 };
 
 // Format Mapping
@@ -612,6 +615,12 @@ export const chromosomeInfo = [
   { chromosome: "X", length: 156040895 },
   { chromosome: "Y", length: 57227415 },
 ];
+
+// The API returns Variant.chromosome as a Chromosome enum value ("chr1", "chrx",
+// "chrmt") but target and transcript locations as plain names ("1", "X").
+// Convert either form to the plain name used by chromosomeInfo.
+export const chromosomeName = (chromosome?: string | null): string | undefined =>
+  chromosome ? chromosome.replace(/^chr/i, "").toUpperCase() : undefined;
 
 export * from "./alphaFold";
 export * from "./colorSchemas";

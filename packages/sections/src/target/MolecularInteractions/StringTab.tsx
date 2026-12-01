@@ -4,6 +4,7 @@ import {
   type TargetInteractionsStringQuery,
   type TargetInteractionsStringQueryVariables,
 } from "@ot/constants";
+import { getInteractorUrl } from "@ot/utils";
 import { scaleQuantize } from "d3";
 import type { CSSProperties } from "react";
 import { GridLegacy, Legend, Link, type OtTableColumn, OtTableServer } from "ui";
@@ -60,6 +61,7 @@ function getColumns(): OtTableColumn<StringInteractionRow>[] {
     {
       id: "partner",
       label: <>Interactor B</>,
+      exportLabel: "Interactor B",
       renderCell: (row) => (
         <span style={nameContainerStyle}>
           {row.targetB ? (
@@ -67,7 +69,7 @@ function getColumns(): OtTableColumn<StringInteractionRow>[] {
               {row.targetB.approvedSymbol}
             </Link>
           ) : (
-            <Link to={`http://uniprot.org/uniprot/${row.intB}`} external>
+            <Link to={getInteractorUrl(row.intB)} external>
               {row.intB}
             </Link>
           )}
@@ -85,6 +87,7 @@ function getColumns(): OtTableColumn<StringInteractionRow>[] {
           interaction score
         </>
       ),
+      exportLabel: "Overall interaction score",
       renderCell: (row) => row.score?.toFixed(3) ?? "",
       exportValue: (row) => row.score?.toFixed(3) ?? "",
       filterValue: (row) => row.score?.toFixed(3) ?? "",
