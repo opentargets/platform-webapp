@@ -100,6 +100,7 @@ export function useGseaAnalysis({ client, state, dispatch }: UseGseaAnalysisPara
         }
 
         genes = Array.from(rowsByTarget.values()).map((row: any) => ({
+          id: row.target.id,
           symbol: row.target.approvedSymbol,
           globalScore: row.score,
         }));
