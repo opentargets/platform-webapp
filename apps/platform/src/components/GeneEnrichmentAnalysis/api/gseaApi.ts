@@ -54,9 +54,10 @@ export async function analyzeGsea({
     headers: {
       "Content-Type": "application/json",
     },
-    // The API only knows symbol + score; drop client-side fields such as `id`
+    // The API matches on the Ensembl `id` when present and falls back to `symbol`.
+    // The current libraries are keyed by Ensembl ID, so symbol-only input is mis-mapped.
     body: JSON.stringify({
-      genes: genes.map(({ symbol, globalScore }) => ({ symbol, globalScore })),
+      genes: genes.map(({ id, symbol, globalScore }) => ({ id, symbol, globalScore })),
     }),
   });
 
