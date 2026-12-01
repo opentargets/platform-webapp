@@ -105,8 +105,6 @@ const sameText = (a?: string | null, b?: string | null): boolean => {
   return normalisedA !== "" && normalisedA === normaliseText(b);
 };
 
-const collapseWhitespace = (text: string): string => text.toLowerCase().replace(/\s+/g, " ").trim();
-
 const toWords = (text: string): string =>
   text
     .toLowerCase()
@@ -120,15 +118,20 @@ const containsWords = (value: string | null | undefined, text: string): boolean 
   return words !== "" && ` ${toWords(value)} `.includes(` ${words} `);
 };
 
-// Text from the description, e.g. "involving the <em>breast.</em> The vast majority…".
-const isDescriptionText = (text: string, description?: string | null): boolean =>
-  typeof description === "string" &&
-  collapseWhitespace(description).includes(collapseWhitespace(text));
+// Long text before the match is cut, so the match stays within the two lines shown.
+const MAX_TEXT_BEFORE_MATCH = 30;
+
+const trimBeforeMatch = (highlight: string): string => {
+  const matchStart = highlight.indexOf("<em>");
+  if (matchStart <= MAX_TEXT_BEFORE_MATCH) return highlight;
+  const wordStart = highlight.indexOf(" ", matchStart - MAX_TEXT_BEFORE_MATCH) + 1;
+  return `…${highlight.slice(wordStart > 0 && wordStart <= matchStart ? wordStart : matchStart)}`;
+};
 
 type MatchableHit = {
+  name?: string | null;
   highlights?: string[] | null;
   keywords?: string[] | null;
-  description?: string | null;
 };
 
 type MatchableItem = {
@@ -139,20 +142,26 @@ type MatchableItem = {
 };
 
 /**
- * The text that best explains why a hit matched the search term, e.g. "<em>Paracetamol</em>"
- * for ACETAMINOPHEN. Prefers a highlight equal to the search term, then a keyword equal to it
- * (the API can match a keyword without highlighting it, e.g. COX-2 for PTGS2), then the first
- * highlight that is not description text, which says nothing about why the hit matched.
- * Returns undefined when that match is already visible in the item (its symbol, name, id or
- * rsIds), so a search for a symbol shows nothing extra.
+ * The hit's own synonym that the search term matched, e.g. "<em>Paracetamol</em>" for
+ * ACETAMINOPHEN. Only highlights equal to the hit's name or a keyword count: the API also
+ * highlights text of other records, e.g. Paracetamol for osteoarthritis (an indication) or for
+ * PTGS2 (a target), and description fragments, which would look like synonyms of the hit.
+ * Prefers the synonym equal to the search term, then a keyword equal to it (the API can match a
+ * keyword without highlighting it, e.g. COX-2 for PTGS2), then the first one. Returns undefined
+ * when that match is already visible in the item (its symbol, name, id or rsIds), so a search
+ * for a symbol shows nothing extra.
  */
 export const getBestMatch = (
   hit: MatchableHit,
   queryString: string | undefined,
   item: MatchableItem
 ): string | undefined => {
-  const highlights = Array.isArray(hit.highlights) ? hit.highlights : [];
   const keywords = Array.isArray(hit.keywords) ? hit.keywords : [];
+  const ownNames = [hit.name, ...keywords];
+  // Only exact: "il2" from another record is not IL2RA's own name, though it is in "IL2-RA".
+  const highlights = (Array.isArray(hit.highlights) ? hit.highlights : []).filter((highlight) =>
+    ownNames.some((value) => sameText(value, stripHighlightTags(highlight)))
+  );
   const visible = [item.symbol, item.name, item.id, ...(item.rsIds ?? [])];
   const isVisible = (text: string) =>
     visible.some((value) => sameText(value, text) || containsWords(value, text));
@@ -160,13 +169,9 @@ export const getBestMatch = (
   const best =
     highlights.find((highlight) => sameText(stripHighlightTags(highlight), queryString)) ??
     (exactKeyword ? `<em>${exactKeyword}</em>` : undefined) ??
-    // a target's description is its visible approved name, which must still hide the match
-    highlights.find((highlight) => {
-      const text = stripHighlightTags(highlight);
-      return isVisible(text) || !isDescriptionText(text, hit.description);
-    });
+    highlights[0];
   if (!best || isVisible(stripHighlightTags(best))) return undefined;
-  return best;
+  return trimBeforeMatch(best);
 };
 
 export const formatSearchData = (unformattedData, queryString?: string) => {
