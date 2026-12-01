@@ -94,19 +94,56 @@ const exceedsArrayLengthLimit = (array) => {
   return exceedsLimit;
 };
 
-export const formatSearchData = (unformattedData) => {
+const stripHighlightTags = (highlight: string): string => highlight.replace(/<\/?em>/g, "");
+
+const sameText = (a?: string | null, b?: string | null): boolean =>
+  typeof a === "string" &&
+  typeof b === "string" &&
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+type MatchableItem = {
+  symbol?: string | null;
+  name?: string | null;
+  id?: string | null;
+  rsIds?: string[] | null;
+};
+
+/**
+ * The highlight that best explains why a hit matched the search term, e.g. "<em>Paracetamol</em>"
+ * for ACETAMINOPHEN. Prefers the highlight equal to the search term, otherwise the first one.
+ * Returns undefined when that match is already visible in the item (its symbol, name, id or
+ * rsIds), so a search for a symbol shows nothing extra.
+ */
+export const getBestMatch = (
+  highlights: string[] | null | undefined,
+  queryString: string | undefined,
+  item: MatchableItem
+): string | undefined => {
+  if (!Array.isArray(highlights) || highlights.length === 0) return undefined;
+  const best =
+    highlights.find((highlight) => sameText(stripHighlightTags(highlight), queryString)) ??
+    highlights[0];
+  const text = stripHighlightTags(best);
+  const visible = [item.symbol, item.name, item.id, ...(item.rsIds ?? [])];
+  if (visible.some((value) => sameText(value, text))) return undefined;
+  return best;
+};
+
+export const formatSearchData = (unformattedData, queryString?: string) => {
   const formattedData = {};
 
   Object.entries(unformattedData).forEach(([key, value]) => {
     const typesArray = [];
 
-    value.hits.map((i) =>
-      typesArray.push({
+    value.hits.forEach((i) => {
+      const item: MatchableItem & Record<string, unknown> = {
         type: key === "topHit" ? "topHit" : i.entity,
         entity: i.entity,
         ...flattenObj(getHitObject(i)),
-      })
-    );
+      };
+      const match = getBestMatch(i.highlights, queryString, item);
+      typesArray.push(match ? { ...item, match } : item);
+    });
 
     if (typesArray.length > 0) formattedData[key] = typesArray;
   });
@@ -128,6 +165,8 @@ export const addSearchToLocalStorage = (item) => {
   const recentItems = JSON.parse(localStorage.getItem("search-history")) || [];
   const newItem = { ...item };
   delete newItem.description;
+  // The match depends on the search term, so it would duplicate the same entity in the history.
+  delete newItem.match;
   const existingIndex = containsObject(newItem, recentItems);
 
   if (existingIndex >= 0) {
