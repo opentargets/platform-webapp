@@ -292,6 +292,11 @@ test.describe("Global search results", () => {
       page,
     }) => {
       const search = new GlobalSearch(page);
+      // Pinned, so the test still checks the keyword if the API starts highlighting it.
+      await search.stubHit(SEARCH.keywordSynonym.term, SEARCH.keywordSynonym.id, {
+        highlights: [],
+        keywords: [SEARCH.keywordSynonym.match],
+      });
       await page.goto("/");
       await search.openAndSearch(SEARCH.keywordSynonym.term);
 

@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Response } from "@playwright/test";
+import { expect, type Locator, type Page, type Request, type Response } from "@playwright/test";
 
 type Entity = "target" | "disease" | "drug" | "variant" | "study";
 
@@ -40,8 +40,14 @@ export type ItemDetails = {
   type?: string;
 };
 
+/** The fields of a search hit that a test can pin, see `GlobalSearch.stubHit`. */
+type HitFields = { highlights?: string[]; keywords?: string[] };
+
 function isSearchQueryFor(response: Response, term: string): boolean {
-  const request = response.request();
+  return isSearchRequestFor(response.request(), term);
+}
+
+function isSearchRequestFor(request: Request, term: string): boolean {
   if (request.method() !== "POST") return false;
   const body = request.postData();
   if (!body?.includes('"SearchQuery"')) return false;
@@ -228,6 +234,26 @@ export class GlobalSearch {
     return this.page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key) ?? "[]") as ItemDetails[],
       HISTORY_STORAGE_KEY
+    );
+  }
+
+  /**
+   * Answer the search for a term with the live results, but with these fields of the hit
+   * with this id replaced, so a test does not depend on what the API returns for it today.
+   * Call before searching.
+   */
+  async stubHit(term: string, id: string, fields: HitFields): Promise<void> {
+    await this.page.route(
+      (url) => url.pathname.endsWith("/graphql"),
+      async (route) => {
+        if (!isSearchRequestFor(route.request(), term)) return route.fallback();
+        const response = await route.fetch();
+        const body = await response.json();
+        for (const group of Object.values(body.data ?? {}) as { hits?: { id: string }[] }[]) {
+          for (const hit of group?.hits ?? []) if (hit.id === id) Object.assign(hit, fields);
+        }
+        await route.fulfill({ response, body: JSON.stringify(body) });
+      }
     );
   }
 
