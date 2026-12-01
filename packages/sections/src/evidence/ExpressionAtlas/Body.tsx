@@ -34,6 +34,7 @@ type ExpressionAtlasRow = Pick<
   | "contrast"
   | "confidence"
   | "studyOverview"
+  | "log2FoldChangeValue"
   | "resourceScore"
   | "log2FoldChangePercentileRank"
   | "studyId"
@@ -139,6 +140,16 @@ const columns: OtTableColumn<ExpressionAtlasRow>[] = [
     ),
   },
   {
+    id: "log2FoldChangeValue",
+    label: (
+      <>
+        Log<sub>2</sub> fold change
+      </>
+    ),
+    numeric: true,
+    sortField: EvidenceExpressionAtlasSortField.Log2FoldChange,
+  },
+  {
     id: "log2FoldChangePercentileRank",
     label: "Percentile",
     numeric: true,
@@ -151,6 +162,7 @@ const columns: OtTableColumn<ExpressionAtlasRow>[] = [
         <i>p</i>-value
       </>
     ),
+    exportLabel: "p-value",
     sortField: DEFAULT_SORT.field,
     renderCell: ({ resourceScore }) =>
       resourceScore != null ? <ScientificNotation number={resourceScore} /> : naLabel,
