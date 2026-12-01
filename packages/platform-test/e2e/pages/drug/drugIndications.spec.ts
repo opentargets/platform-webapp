@@ -462,6 +462,38 @@ test.describe("Drug page: Indications", () => {
       "href",
       /^https?:\/\/(www\.)?clinicaltrials\.gov\/\S+$/
     );
+
+    await test.step("the source names AACT as the provider of the trial", async () => {
+      await expect(drawer).toContainText("via AACT");
+      await expectExternalLink(
+        drawer.getByRole("link", { name: "AACT", exact: true }),
+        "https://aact.ctti-clinicaltrials.org/"
+      );
+    });
+    await closeDrawer(drawer);
+  });
+
+  test("a DailyMed label report names ChEMBL as its provider", async ({ page }) => {
+    // Pinned: its first indication (Pain) is approved, so the default stage lists DailyMed
+    // label reports, which the API attributes to the ChEMBL provider.
+    const drugWithDailyMedReports = "CHEMBL521";
+    const indications = new IndicationsSection(page);
+    await openIndications(new DrugPage(page), indications, drugWithDailyMedReports);
+    await indications.expectDetailFor(await indications.cardInfo(0));
+
+    const label = indications.recordRows.filter({ hasText: "DailyMed" }).first();
+    await expect(label).toBeVisible();
+    await label.getByTestId("clinical-record-drawer-trigger").click();
+    const drawer = indications.recordDrawer;
+    await expect(drawer).toBeVisible();
+
+    // The API spells the provider enum as "ChEMBL", so the lookup table must be keyed the
+    // same way or the "via" link never renders.
+    await expect(drawer).toContainText("via ChEMBL");
+    await expectExternalLink(
+      drawer.getByRole("link", { name: "ChEMBL", exact: true }),
+      "https://www.ebi.ac.uk/chembl/"
+    );
     await closeDrawer(drawer);
   });
 
