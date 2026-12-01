@@ -50,7 +50,6 @@ export interface AnalysisInputs {
  * Gene data structure for GSEA API.
  */
 export interface Gene {
-  id?: string;
   symbol: string;
   globalScore: number;
   /** Ensembl ID when known (AOTF path); used to link genes to their target page */
