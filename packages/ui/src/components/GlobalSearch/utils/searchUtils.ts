@@ -96,10 +96,40 @@ const exceedsArrayLengthLimit = (array) => {
 
 const stripHighlightTags = (highlight: string): string => highlight.replace(/<\/?em>/g, "");
 
-const sameText = (a?: string | null, b?: string | null): boolean =>
-  typeof a === "string" &&
-  typeof b === "string" &&
-  a.trim().toLowerCase() === b.trim().toLowerCase();
+// Case, spaces and punctuation are ignored: "TNF alpha" equals "TNF-alpha", "IL2" equals "IL-2".
+const normaliseText = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+const sameText = (a?: string | null, b?: string | null): boolean => {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const normalisedA = normaliseText(a);
+  return normalisedA !== "" && normalisedA === normaliseText(b);
+};
+
+const collapseWhitespace = (text: string): string => text.toLowerCase().replace(/\s+/g, " ").trim();
+
+const toWords = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+// "BRCA1" is in "BRCA1-related cancer predisposition", but "IL2" is not in "IL21 receptor".
+const containsWords = (value: string | null | undefined, text: string): boolean => {
+  if (typeof value !== "string") return false;
+  const words = toWords(text);
+  return words !== "" && ` ${toWords(value)} `.includes(` ${words} `);
+};
+
+// Text from the description, e.g. "involving the <em>breast.</em> The vast majority…".
+const isDescriptionText = (text: string, description?: string | null): boolean =>
+  typeof description === "string" &&
+  collapseWhitespace(description).includes(collapseWhitespace(text));
+
+type MatchableHit = {
+  highlights?: string[] | null;
+  keywords?: string[] | null;
+  description?: string | null;
+};
 
 type MatchableItem = {
   symbol?: string | null;
@@ -109,23 +139,33 @@ type MatchableItem = {
 };
 
 /**
- * The highlight that best explains why a hit matched the search term, e.g. "<em>Paracetamol</em>"
- * for ACETAMINOPHEN. Prefers the highlight equal to the search term, otherwise the first one.
+ * The text that best explains why a hit matched the search term, e.g. "<em>Paracetamol</em>"
+ * for ACETAMINOPHEN. Prefers a highlight equal to the search term, then a keyword equal to it
+ * (the API can match a keyword without highlighting it, e.g. COX-2 for PTGS2), then the first
+ * highlight that is not description text, which says nothing about why the hit matched.
  * Returns undefined when that match is already visible in the item (its symbol, name, id or
  * rsIds), so a search for a symbol shows nothing extra.
  */
 export const getBestMatch = (
-  highlights: string[] | null | undefined,
+  hit: MatchableHit,
   queryString: string | undefined,
   item: MatchableItem
 ): string | undefined => {
-  if (!Array.isArray(highlights) || highlights.length === 0) return undefined;
+  const highlights = Array.isArray(hit.highlights) ? hit.highlights : [];
+  const keywords = Array.isArray(hit.keywords) ? hit.keywords : [];
+  const visible = [item.symbol, item.name, item.id, ...(item.rsIds ?? [])];
+  const isVisible = (text: string) =>
+    visible.some((value) => sameText(value, text) || containsWords(value, text));
+  const exactKeyword = keywords.find((keyword) => sameText(keyword, queryString));
   const best =
     highlights.find((highlight) => sameText(stripHighlightTags(highlight), queryString)) ??
-    highlights[0];
-  const text = stripHighlightTags(best);
-  const visible = [item.symbol, item.name, item.id, ...(item.rsIds ?? [])];
-  if (visible.some((value) => sameText(value, text))) return undefined;
+    (exactKeyword ? `<em>${exactKeyword}</em>` : undefined) ??
+    // a target's description is its visible approved name, which must still hide the match
+    highlights.find((highlight) => {
+      const text = stripHighlightTags(highlight);
+      return isVisible(text) || !isDescriptionText(text, hit.description);
+    });
+  if (!best || isVisible(stripHighlightTags(best))) return undefined;
   return best;
 };
 
@@ -141,7 +181,7 @@ export const formatSearchData = (unformattedData, queryString?: string) => {
         entity: i.entity,
         ...flattenObj(getHitObject(i)),
       };
-      const match = getBestMatch(i.highlights, queryString, item);
+      const match = getBestMatch(i, queryString, item);
       typesArray.push(match ? { ...item, match } : item);
     });
 

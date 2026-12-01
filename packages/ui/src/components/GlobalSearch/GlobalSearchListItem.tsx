@@ -118,7 +118,18 @@ function SearchMatch({ match }: { match?: string }) {
   if (!match) return null;
   const parts = match.split(/(<em>.*?<\/em>)/g).filter(Boolean);
   return (
-    <Typography variant="caption" component="div" data-testid="global-search-item-match">
+    <Typography
+      variant="caption"
+      component="div"
+      data-testid="global-search-item-match"
+      // a long synonym must not push the next suggestions down
+      sx={{
+        display: "-webkit-box",
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden",
+      }}
+    >
       Matches:{" "}
       {parts.map((part, index) => {
         const emphasised = part.match(/^<em>(.*)<\/em>$/);
