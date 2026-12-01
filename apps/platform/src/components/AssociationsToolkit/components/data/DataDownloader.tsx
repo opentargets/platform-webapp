@@ -58,7 +58,7 @@ const dataSources = OriginalDataSources.filter(e => {
   return undefined;
 });
 
-const StyledMenuItem = styled(MenuItem)({
+export const StyledMenuItem = styled(MenuItem)({
   "&>.MuiListItemIcon-root>svg": {
     fontSize: "1rem",
   },
@@ -274,7 +274,7 @@ function DataDownloader() {
 
   return (
     <>
-      <StyledMenuItem onClick={handleClickBTN}>
+      <StyledMenuItem onClick={handleClickBTN} data-testid="download-data-option">
         <ListItemIcon>
           <FontAwesomeIcon icon={faFileDownload} />
         </ListItemIcon>
@@ -283,6 +283,9 @@ function DataDownloader() {
       <Dialog
         onClose={handleClosePopover}
         open={open}
+        // Rendered inside the export MenuList: stop keystrokes typed in the dialog's fields
+        // from reaching the menu's type-ahead, which would move focus (issues#4309).
+        onKeyDown={e => e.stopPropagation()}
         sx={{
           ".MuiDialog-paper": {
             width: "70%",
