@@ -61,6 +61,13 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
     {
       id: "biosamples",
       label: "Biosystems",
+      exportValue: ({ biosamples }) =>
+        biosamples
+          .map(({ cellFormat, cellLabel, tissueLabel }) =>
+            cellFormat ? `${cellFormat}${cellLabel ? ` (${cellLabel})` : ""}` : tissueLabel
+          )
+          .filter(Boolean)
+          .join("; "),
       filterValue: ({ biosamples }) => {
         if (biosamples?.length === 1) {
           const sample = biosamples[0];
@@ -93,6 +100,10 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
     {
       id: "dosing",
       label: "Dosing effects",
+      exportValue: ({ effects }) =>
+        effects
+          .map(({ direction, dosing }) => [direction, dosing].filter(Boolean).join(": "))
+          .join("; "),
       renderCell: ({ effects }) => {
         const circleUpData = effects.find(
           (effect) => effect.direction === "Activation/Increase/Upregulation"
@@ -104,7 +115,7 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
           <>
             {circleUpData ? (
               <Tooltip title={<EffectTooltipContent effect={circleUpData} />}>
-                <span style={{ marginRight: "10px" }}>
+                <span data-testid="safety-effect-up-active" style={{ marginRight: "10px" }}>
                   <FontAwesomeIcon
                     color={theme.palette.primary.main}
                     icon={faArrowAltCircleUp}
@@ -114,6 +125,7 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
               </Tooltip>
             ) : (
               <FontAwesomeIcon
+                data-testid="safety-effect-up-inactive"
                 color={theme.palette.grey[300]}
                 icon={faArrowAltCircleUp}
                 size="lg"
@@ -122,7 +134,7 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
             )}
             {circleDownData ? (
               <Tooltip title={<EffectTooltipContent effect={circleDownData} />}>
-                <span>
+                <span data-testid="safety-effect-down-active">
                   <FontAwesomeIcon
                     color={theme.palette.primary.main}
                     icon={faArrowAltCircleDown}
@@ -132,6 +144,7 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
               </Tooltip>
             ) : (
               <FontAwesomeIcon
+                data-testid="safety-effect-down-inactive"
                 color={theme.palette.grey[300]}
                 icon={faArrowAltCircleDown}
                 size="lg"
@@ -144,6 +157,10 @@ function getColumns(theme: Theme, symbol: string): OtTableColumn<SafetyRow>[] {
     {
       id: "studies",
       label: "Experimental studies",
+      exportValue: ({ studies }) =>
+        studies
+          .map(({ name, type, description }) => [name, type, description].filter(Boolean).join(" | "))
+          .join("; "),
       renderCell: ({ studies }) => {
         if (studies.length === 0) return "N/A";
         return <SafetyStudiesDrawer studies={studies} />;

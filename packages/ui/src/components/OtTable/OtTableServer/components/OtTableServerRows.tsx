@@ -47,6 +47,13 @@ function OtTableServerRows<Row extends object>({
                   key={header.id}
                   colSpan={header.colSpan}
                   stickyColumn={header.column.columnDef.sticky}
+                  isGroupHeader={
+                    !header.isPlaceholder &&
+                    header.column.columns.length > 0 &&
+                    !!(typeof header.column.columnDef.header === "string"
+                      ? header.column.columnDef.header.trim()
+                      : header.column.columnDef.header)
+                  }
                 >
                   {header.isPlaceholder ? null : (
                     <OtTableHeader

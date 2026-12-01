@@ -86,10 +86,13 @@ function FieldRow({ label, children }: any) {
   );
 }
 
-function dedupOnId(rows: any, propertyName: any) {
+// dedup on the resolved entity id, falling back to the source name for ungrounded items
+function dedupOnId(rows: any, propertyName: any, fromSourceName: any) {
   return [
     ...new Map(
-      (rows || []).filter((d: any) => d[propertyName]?.id).map((d: any) => [d[propertyName].id, d])
+      (rows || [])
+        .filter((d: any) => d[propertyName]?.id || d[fromSourceName])
+        .map((d: any) => [d[propertyName]?.id ?? `source:${d[fromSourceName]}`, d])
     ).values(),
   ];
 }
@@ -171,7 +174,7 @@ function RecordDetails({ recordId, recordDetailQuery = RECORD_DETAIL_QUERY }) {
   } = details;
 
   const sourceInfo = clinicalReportsSourcesInfo[source];
-  const dedupedDiseases: any = dedupOnId(diseases, "disease");
+  const dedupedDiseases: any = dedupOnId(diseases, "disease", "diseaseFromSource");
   // the API no longer resolves a drug entity on the report, only its source name
   const dedupedDrugs: ClinicalReportDrug[] = [
     ...new Map<string, ClinicalReportDrug>(
@@ -387,17 +390,23 @@ function ClinicalRecordDrawer({ recordId, recordDetailQuery, children }: any) {
     <>
       <StyledButtonBase
         disableRipple
+        data-testid="clinical-record-drawer-trigger"
         onClick={toggleDrawer}
         sx={{ maxWidth: "100%", overflow: "hidden", display: "block" }}
       >
         {children}
       </StyledButtonBase>
 
-      <StyledDrawer anchor="right" open={open} onClose={closeDrawer}>
+      <StyledDrawer
+        anchor="right"
+        open={open}
+        onClose={closeDrawer}
+        data-testid="clinical-record-drawer"
+      >
         <StyledPaperTitle elevation={0}>
           <Box display="flex" justifyContent="space-between" alignItems="center">
             <StyledTitleCaption>Report</StyledTitleCaption>
-            <IconButton onClick={closeDrawer}>
+            <IconButton onClick={closeDrawer} data-testid="drawer-close">
               <FontAwesomeIcon icon={faXmark} />
             </IconButton>
           </Box>
