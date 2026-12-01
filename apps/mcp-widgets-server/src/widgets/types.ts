@@ -25,4 +25,6 @@ export type WidgetDef = {
    * fetching AlphaFold CIF/CSV files and UniProt domain annotations).
    */
   extraConnectDomains?: string[];
+  /** Shows partner-only data: offered only under a partner preview profile */
+  partnerOnly?: boolean;
 };

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
-    "dev-ppp": "OT_API_URL=https://api.partner-platform.opentargets.org/api/v4/graphql OTP_MCP_URL=https://mcp.partner-platform.opentargets.org/mcp tsx watch --env-file=.env src/index.ts",
+    "dev-ppp": "OT_PROFILE=ppp OT_API_URL=https://api.partner-platform.opentargets.org/api/v4/graphql OTP_MCP_URL=https://mcp.partner-platform.opentargets.org/mcp tsx watch --env-file=.env src/index.ts",
     "start": "tsx src/index.ts",
     "start:stdio": "tsx src/stdio.ts",
     "inspect": "npx -y @mcpjam/inspector@3.23.3 --url http://localhost:3001/mcp --name ot-widgets",

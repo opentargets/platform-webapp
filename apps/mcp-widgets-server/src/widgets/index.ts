@@ -1,3 +1,4 @@
+import { profile } from "../profile.js";
 import { SECTION_REGISTRY, type SectionDef } from "../sections/registry.js";
 import type { WidgetDef } from "./types.js";
 
@@ -33,11 +34,18 @@ function deriveSectionWidgetDef(def: SectionDef): WidgetDef {
     title: `${readableName} Widget`,
     successMessage: `${readableName} widget rendered successfully in the chat interface.`,
     extraConnectDomains: def.extraConnectDomains,
+    partnerOnly: def.partnerOnly,
   };
 }
 
 /** Derived widgets from SECTION_REGISTRY (standard Body delegation) */
 const SECTION_WIDGETS: WidgetDef[] = SECTION_REGISTRY.map(deriveSectionWidgetDef);
 
-/** All registered widget tools — MCP server, chat handler, and /status all read from this. */
-export const WIDGET_REGISTRY: WidgetDef[] = [...MANUAL_WIDGETS, ...SECTION_WIDGETS];
+/**
+ * All registered widget tools — MCP server, chat handler, and /status all read from this.
+ * Partner-only widgets are left out unless the profile is a partner preview: the public API
+ * has none of their data, so they would only ever render nothing.
+ */
+export const WIDGET_REGISTRY: WidgetDef[] = [...MANUAL_WIDGETS, ...SECTION_WIDGETS].filter(
+  (def) => !def.partnerOnly || profile.isPartnerPreview
+);

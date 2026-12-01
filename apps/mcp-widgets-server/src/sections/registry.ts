@@ -49,6 +49,11 @@ export type SectionDef = {
    * any import in the widget build, e.g. "@widget-shared/sections/SharedTraitStudiesBody".
    */
   bodyPath?: string;
+  /**
+   * Section with partner-only data (a partner[Page]SectionIds entry in the platform
+   * profiles): its tool is registered only when the profile is a partner preview.
+   */
+  partnerOnly?: true;
   platformApi?: {
     /** Root query field, e.g. "variant(variantId: $id)" */
     rootField: string;
@@ -330,6 +335,7 @@ export const SECTION_REGISTRY: SectionDef[] = [
       "Shows Open Targets experimental projects related to a disease — OTAR-funded " +
       "functional genomics and validation studies.",
     inputParams: DISEASE_INPUT,
+    partnerOnly: true,
   },
   {
     entity: "disease",
@@ -560,6 +566,7 @@ export const SECTION_REGISTRY: SectionDef[] = [
       "Shows Open Targets CRISPR evidence — OT-funded CRISPR validation screens " +
       "supporting the target-disease association.",
     inputParams: EVIDENCE_INPUT,
+    partnerOnly: true,
   },
   {
     entity: "evidence",
@@ -569,6 +576,7 @@ export const SECTION_REGISTRY: SectionDef[] = [
       "Shows Open Targets ENCORE combinatorial CRISPR screen evidence — genetic " +
       "interaction data from OT's double-KO screens.",
     inputParams: EVIDENCE_INPUT,
+    partnerOnly: true,
   },
   {
     entity: "evidence",
@@ -578,6 +586,7 @@ export const SECTION_REGISTRY: SectionDef[] = [
       "Shows Open Targets validation evidence — OT-funded experimental validation " +
       "studies supporting the target-disease hypothesis.",
     inputParams: EVIDENCE_INPUT,
+    partnerOnly: true,
   },
   {
     entity: "evidence",
