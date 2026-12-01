@@ -101,6 +101,8 @@ function useRowInteractors({
             sourceDatabase: rowInteractorsSource,
             ensgId: rowInteractorsId,
             index: 0,
+            // The query selects only the partner ids and scores: the API rejects a 3000-row
+            // page that also selects the evidences with "Query is too complex.".
             size: 3000,
           },
         });

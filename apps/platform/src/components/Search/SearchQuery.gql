@@ -39,7 +39,6 @@ query SearchQuery($queryString: String!, $size: Int!) {
         }
 
         ... on Study {
-          # entity
           id
           hasSumstats
           traitFromSource

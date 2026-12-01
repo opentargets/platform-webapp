@@ -765,4 +765,34 @@ test.describe("Disease associations: export", () => {
     await expect(drawer).toBeHidden();
     await expect(aotf.rows()).toHaveCount(10);
   });
+
+  // The export entries open a portal (drawer, dialog) from inside a MenuList. Keystrokes
+  // typed in them must not reach the menu's type-ahead, which moves focus (issues#4309).
+  test("typing in the API playground keeps focus in the query editor", async ({
+    page,
+    testConfig,
+  }) => {
+    const aotf = new AssociationsTable(page);
+    await aotf.gotoDisease(testConfig.disease.primary);
+    const drawer = await aotf.openApiQuery();
+
+    const queryEditor = drawer.locator(".query-editor");
+    await queryEditor.locator(".CodeMirror").click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type("\n# typed", { delay: 50 });
+
+    await expect(queryEditor).toContainText("# typed");
+    await expect(queryEditor.locator("textarea")).toBeFocused();
+  });
+
+  test("typing in the download dialog keeps focus in the dialog", async ({ page, testConfig }) => {
+    const aotf = new AssociationsTable(page);
+    await aotf.gotoDisease(testConfig.disease.primary);
+    const dialog = await aotf.openDownloadDialog();
+
+    await dialog.locator("input, [role='combobox'], button").first().focus();
+    await page.keyboard.type("ad", { delay: 50 });
+
+    await expect(dialog.locator(":focus")).toHaveCount(1);
+  });
 });

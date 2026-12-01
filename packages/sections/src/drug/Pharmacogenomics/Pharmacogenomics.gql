@@ -23,6 +23,7 @@ query DrugPharmacogenomicsQuery(
         variantId
         variantRsId
         genotypeId
+        variantId
         variantFunctionalConsequence {
           id
           label

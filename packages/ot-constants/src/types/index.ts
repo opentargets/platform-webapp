@@ -4071,6 +4071,21 @@ export type EvidenceViewsUniprotVariantsArgs = {
   sort?: Array<EvidenceUniprotVariantsSort>;
 };
 
+/** Exon of a transcript. */
+export type Exon = {
+  __typename?: 'Exon';
+  /** Chromosome the exon is located on. */
+  chromosome: Scalars['String']['output'];
+  /** Genomic end position of the exon. */
+  end: Scalars['Int']['output'];
+  /** Ensembl exon identifier. */
+  exonId: Scalars['String']['output'];
+  /** Genomic start position of the exon. */
+  start: Scalars['Int']['output'];
+  /** Strand orientation of the exon. */
+  strand: Strand;
+};
+
 /** Kind of entity that has a facet search index. */
 export enum FacetEntity {
   Disease = 'disease',
@@ -4086,6 +4101,15 @@ export enum FineMappingMethod {
   /** `SuSiE` with an infinitesimal effects component. */
   SuSiEInf = 'SuSiE_inf'
 }
+
+/** Ensembl transcript flag, such as `mane` or `appris`. */
+export type Flag = {
+  __typename?: 'Flag';
+  /** Flag name. */
+  label?: Maybe<Scalars['String']['output']>;
+  /** Flag value. */
+  value?: Maybe<Scalars['String']['output']>;
+};
 
 /** The different product flavors served by the API (platform/ppp). */
 export enum Flavor {
@@ -5850,8 +5874,8 @@ export type Target = {
   tractability: Array<Tractability>;
   /** List of Ensembl transcript identifiers associated with the target. */
   transcriptIds: Array<Scalars['String']['output']>;
-  /** List of transcripts associated with the target including protein and structure annotations. */
-  transcripts: Array<Transcript>;
+  /** Ensembl transcripts of the target, with protein, structure and exon annotations. */
+  transcripts: Transcripts;
 };
 
 
@@ -6049,6 +6073,7 @@ export type TargetSimilarEntitiesArgs = {
  */
 export type TargetTranscriptsArgs = {
   canonical?: InputMaybe<Scalars['Boolean']['input']>;
+  page?: Page;
 };
 
 /** A scored association between a disease and a target or vice versa. */
@@ -6211,25 +6236,39 @@ export type Tractability = {
   value: Scalars['Boolean']['output'];
 };
 
-/** Transcript annotation for a target gene. */
+/** Ensembl transcript of a target gene, with protein, structure and exon annotations. */
 export type Transcript = {
   __typename?: 'Transcript';
-  /** AlphaFold structure prediction identifier. */
-  alphafoldId?: Maybe<Scalars['String']['output']>;
+  /** AlphaFold structure prediction identifiers. */
+  alphafoldIds: Array<Scalars['String']['output']>;
   /** Biotype classification of the transcript. */
   biotype: Scalars['String']['output'];
+  /** Chromosome the transcript is located on. */
+  chromosome: Scalars['String']['output'];
+  /** Genomic end position of the transcript. */
+  end: Scalars['Int']['output'];
+  /** Exons of the transcript. */
+  exons: Array<Exon>;
+  /** Ensembl transcript flags, such as MANE select or APPRIS principal. */
+  flags: Array<Flag>;
   /** Whether this is the Ensembl canonical transcript. */
-  isEnsemblCanonical?: Maybe<Scalars['Boolean']['output']>;
-  /** Whether the UniProt entry is reviewed (Swiss-Prot). */
-  isUniprotReviewed?: Maybe<Scalars['Boolean']['output']>;
+  isEnsemblCanonical: Scalars['Boolean']['output'];
+  /** Ensembl protein (translation) identifier. */
+  proteinId?: Maybe<Scalars['String']['output']>;
+  /** Genomic start position of the transcript. */
+  start: Scalars['Int']['output'];
+  /** Strand orientation of the transcript. */
+  strand: Strand;
   /** Ensembl transcript identifier. */
   transcriptId: Scalars['String']['output'];
-  /** Ensembl translation identifier. */
-  translationId?: Maybe<Scalars['String']['output']>;
-  /** UniProt accession mapped to the transcript. */
-  uniprotId?: Maybe<Scalars['String']['output']>;
-  /** UniProt isoform identifier. */
-  uniprotIsoformId?: Maybe<Scalars['String']['output']>;
+  /** Genomic position of the transcription start site. */
+  transcriptionStartSite: Scalars['Int']['output'];
+  /** UniProt isoform identifiers mapped to the transcript. */
+  uniprotIsoformIds: Array<Scalars['String']['output']>;
+  /** Reviewed (Swiss-Prot) UniProt accessions mapped to the transcript. */
+  uniprotSwissprotIds: Array<Scalars['String']['output']>;
+  /** Unreviewed (`TrEMBL`) UniProt accessions mapped to the transcript. */
+  uniprotTremblIds: Array<Scalars['String']['output']>;
 };
 
 /** Predicted consequences on transcript context. */
@@ -6282,6 +6321,13 @@ export enum TranscriptConsequenceSortField {
   /** Approved gene symbol of the target (gene/protein) associated with the transcript. */
   TargetApprovedSymbol = 'TARGET_APPROVED_SYMBOL'
 }
+
+/** The result of a paginated query, containing the total number of items and the items. */
+export type Transcripts = {
+  __typename?: 'Transcripts';
+  count: Scalars['Int']['output'];
+  rows: Array<Transcript>;
+};
 
 /** Literature references associated with the clinical trial. */
 export type TrialLiterature = {
@@ -6873,7 +6919,7 @@ export type CredibleSetGenomicRegionRegionTargetsQueryVariables = Exact<{
 }>;
 
 
-export type CredibleSetGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', chromosome: string, start: number, end: number, strand: Strand }, canonicalTranscript: { __typename?: 'CanonicalTranscript', id: string, chromosome: string, start: number, end: number, strand: Strand } }> } } };
+export type CredibleSetGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', start: number, end: number, strand: Strand }, transcripts: { __typename?: 'Transcripts', rows: Array<{ __typename?: 'Transcript', start: number, end: number, isEnsemblCanonical: boolean, exons: Array<{ __typename?: 'Exon', start: number, end: number }> }> } }> } } };
 
 export type CredibleSetGenomicRegionSummaryFragment = { __typename?: 'CredibleSet', l2GPredictions: { __typename?: 'L2GPredictionPage', count: number } };
 
@@ -6899,7 +6945,7 @@ export type GwasColocQueryVariables = Exact<{
 }>;
 
 
-export type GwasColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, projectId: string, traitFromSource: string, publicationFirstAuthor?: string | null, leadVariantId: string, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
+export type GwasColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, projectId: string, traitFromSource: string, publicationFirstAuthor?: string | null, leadVariantId: string, leadReferenceAllele?: string | null, leadAlternateAllele?: string | null, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
 
 export type GwasColocSummaryFragment = { __typename?: 'CredibleSet', colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number } };
 
@@ -6922,7 +6968,7 @@ export type MolQtlColocQueryVariables = Exact<{
 }>;
 
 
-export type MolQtlColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, studyType: StudyType, isTransQtl: boolean, targetId?: string | null, targetApprovedSymbol?: string | null, biosampleId?: string | null, biosampleName?: string | null, condition?: string | null, leadVariantId: string, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
+export type MolQtlColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, studyType: StudyType, isTransQtl: boolean, targetId?: string | null, targetApprovedSymbol?: string | null, biosampleId?: string | null, biosampleName?: string | null, condition?: string | null, leadVariantId: string, leadReferenceAllele?: string | null, leadAlternateAllele?: string | null, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
 
 export type MolQtlColocSummaryFragment = { __typename?: 'CredibleSet', molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number } };
 
@@ -7082,7 +7128,7 @@ export type DrugPharmacogenomicsQueryVariables = Exact<{
 }>;
 
 
-export type DrugPharmacogenomicsQuery = { __typename?: 'Query', drug?: { __typename?: 'Drug', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, target?: { __typename?: 'Target', id: string, approvedSymbol: string } | null }> } } | null };
+export type DrugPharmacogenomicsQuery = { __typename?: 'Query', drug?: { __typename?: 'Drug', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, variantId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, target?: { __typename?: 'Target', id: string, approvedSymbol: string } | null }> } } | null };
 
 export type DrugPharmacogenomicsSummaryFragment = { __typename?: 'Drug', pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number } };
 
@@ -7214,7 +7260,7 @@ export type ExpressionAtlasQueryVariables = Exact<{
 }>;
 
 
-export type ExpressionAtlasQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', expressionAtlas: { __typename?: 'EvidenceExpressionAtlasPage', count: number, rows: Array<{ __typename?: 'EvidenceExpressionAtlas', diseaseId: string, diseaseName: string, diseaseFromSource?: string | null, contrast?: string | null, confidence?: string | null, studyOverview?: string | null, resourceScore?: number | null, log2FoldChangePercentileRank?: number | null, studyId?: string | null }> } } } | null };
+export type ExpressionAtlasQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', expressionAtlas: { __typename?: 'EvidenceExpressionAtlasPage', count: number, rows: Array<{ __typename?: 'EvidenceExpressionAtlas', diseaseId: string, diseaseName: string, diseaseFromSource?: string | null, contrast?: string | null, confidence?: string | null, studyOverview?: string | null, log2FoldChangeValue?: number | null, resourceScore?: number | null, log2FoldChangePercentileRank?: number | null, studyId?: string | null }> } } } | null };
 
 export type ExpressionAtlasSummary = { __typename?: 'Disease', evidenceViews: { __typename?: 'EvidenceViews', expressionAtlas: { __typename?: 'EvidenceExpressionAtlasPage', count: number } } };
 
@@ -7512,7 +7558,7 @@ export type TargetInteractionsStatsQueryVariables = Exact<{
 }>;
 
 
-export type TargetInteractionsStatsQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, intact: { __typename?: 'InteractionPage', count: number }, signor: { __typename?: 'InteractionPage', count: number }, reactome: { __typename?: 'InteractionPage', count: number }, string: { __typename?: 'InteractionPage', count: number } } | null };
+export type TargetInteractionsStatsQuery = { __typename?: 'Query', interactionResources: Array<{ __typename?: 'InteractionResource', sourceDatabase: string, databaseVersion: string }>, target?: { __typename?: 'Target', id: string, intact: { __typename?: 'InteractionPage', count: number }, signor: { __typename?: 'InteractionPage', count: number }, reactome: { __typename?: 'InteractionPage', count: number }, string: { __typename?: 'InteractionPage', count: number } } | null };
 
 export type TargetInteractionsStringQueryVariables = Exact<{
   ensgId: Scalars['String']['input'];
@@ -7564,7 +7610,7 @@ export type TargetPharmacogenomicsQueryVariables = Exact<{
 }>;
 
 
-export type TargetPharmacogenomicsQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, drugs: Array<{ __typename?: 'DrugWithIdentifiers', drugId: string, drugFromSource: string }> }> } } | null };
+export type TargetPharmacogenomicsQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, variantId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, drugs: Array<{ __typename?: 'DrugWithIdentifiers', drugId: string, drugFromSource: string }> }> } } | null };
 
 export type TargetPharmacogenomicsSummaryFragment = { __typename?: 'Target', pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number } };
 
@@ -7586,7 +7632,7 @@ export type TargetSafetyQueryVariables = Exact<{
 }>;
 
 
-export type TargetSafetyQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, safetyLiabilities: Array<{ __typename?: 'SafetyLiability', event?: string | null, eventId?: string | null, datasource: string, literature?: string | null, biosamples: Array<{ __typename?: 'SafetyBiosamples', cellFormat?: string | null, cellLabel?: string | null, tissueLabel?: string | null, tissueId?: string | null }>, effects: Array<{ __typename?: 'SafetyEffects', dosing?: string | null, direction: string }>, studies: Array<{ __typename?: 'SafetyStudies', name?: string | null, type?: string | null, description?: string | null }> }> } | null };
+export type TargetSafetyQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, safetyLiabilities: Array<{ __typename?: 'SafetyLiability', event?: string | null, eventId?: string | null, datasource: string, url?: string | null, literature?: string | null, biosamples: Array<{ __typename?: 'SafetyBiosamples', cellFormat?: string | null, cellLabel?: string | null, tissueLabel?: string | null, tissueId?: string | null }>, effects: Array<{ __typename?: 'SafetyEffects', dosing?: string | null, direction: string }>, studies: Array<{ __typename?: 'SafetyStudies', name?: string | null, type?: string | null, description?: string | null }> }> } | null };
 
 export type SafetySummaryFragment = { __typename?: 'Target', safetyLiabilities: Array<{ __typename?: 'SafetyLiability', event?: string | null }> };
 
@@ -7606,7 +7652,7 @@ export type TargetGenomicRegionRegionTargetsQueryVariables = Exact<{
 }>;
 
 
-export type TargetGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', chromosome: string, start: number, end: number, strand: Strand }, canonicalTranscript: { __typename?: 'CanonicalTranscript', id: string, chromosome: string, start: number, end: number, strand: Strand } }> } } };
+export type TargetGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', start: number, end: number, strand: Strand }, transcripts: { __typename?: 'Transcripts', rows: Array<{ __typename?: 'Transcript', start: number, end: number, isEnsemblCanonical: boolean, exons: Array<{ __typename?: 'Exon', start: number, end: number }> }> } }> } } };
 
 export type TargetGenomicRegionSummaryFragment = { __typename?: 'Target', id: string, approvedSymbol: string, canonicalTranscript: { __typename?: 'CanonicalTranscript', chromosome: string, start: number, end: number } };
 
@@ -7746,7 +7792,7 @@ export type VariantGenomicRegionRegionTargetsQueryVariables = Exact<{
 }>;
 
 
-export type VariantGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', chromosome: string, start: number, end: number, strand: Strand }, canonicalTranscript: { __typename?: 'CanonicalTranscript', id: string, chromosome: string, start: number, end: number, strand: Strand } }> } } };
+export type VariantGenomicRegionRegionTargetsQuery = { __typename?: 'Query', region: { __typename?: 'Region', targets: { __typename?: 'TargetPage', count: number, rows: Array<{ __typename?: 'Target', id: string, approvedSymbol: string, biotype: string, genomicLocation: { __typename?: 'GenomicLocation', start: number, end: number, strand: Strand }, transcripts: { __typename?: 'Transcripts', rows: Array<{ __typename?: 'Transcript', start: number, end: number, isEnsemblCanonical: boolean, exons: Array<{ __typename?: 'Exon', start: number, end: number }> }> } }> } } };
 
 export type VariantGenomicRegionSummaryFragment = { __typename?: 'Variant', chromosome: Chromosome, position: number, referenceAllele: string, alternateAllele: string };
 
@@ -7755,14 +7801,14 @@ export type ClinicalRecordsQueryVariables = Exact<{
 }>;
 
 
-export type ClinicalRecordsQuery = { __typename?: 'Query', clinicalReports: Array<{ __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, id: string, source: string, title?: string | null, trialOverallStatus?: string | null, trialStartDate?: any | null, year?: number | null, type?: string | null }> };
+export type ClinicalRecordsQuery = { __typename?: 'Query', clinicalReports: Array<{ __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, id: string, origin: Origin, source: string, title?: string | null, trialOverallStatus?: string | null, trialStartDate?: any | null, year?: number | null }> };
 
 export type RecordDetailQueryVariables = Exact<{
   clinicalReportId: Scalars['String']['input'];
 }>;
 
 
-export type RecordDetailQuery = { __typename?: 'Query', clinicalReport?: { __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, countries: Array<string>, id: string, phaseFromSource?: string | null, source: string, trialDescription?: string | null, title?: string | null, trialOverallStatus?: string | null, trialPrimaryPurpose?: string | null, trialStartDate?: any | null, trialWhyStopped?: string | null, trialStopReasonCategories: Array<string>, trialStudyType?: TrialStudyType | null, url?: string | null, year?: number | null, type?: string | null, diseases: Array<{ __typename?: 'ClinicalDiseaseListItem', diseaseFromSource: string, disease: { __typename?: 'Disease', id: string, name: string } }>, drugs: Array<{ __typename?: 'ClinicalReportDrugListItem', drugFromSource: string }>, sideEffects: Array<{ __typename?: 'ClinicalSideEffectListItem', diseaseFromSource?: string | null, disease?: { __typename?: 'Disease', name: string } | null }>, trialLiterature: Array<{ __typename?: 'TrialLiterature', id: string, type: string }>, trialSponsor: { __typename?: 'TrialSponsor', agencyClass?: string | null, name?: string | null } } | null };
+export type RecordDetailQuery = { __typename?: 'Query', clinicalReport?: { __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, countries: Array<string>, id: string, origin: Origin, phaseFromSource?: string | null, provider: Provider, source: string, trialDescription?: string | null, title?: string | null, trialNumberOfArms?: number | null, trialOverallStatus?: string | null, trialPrimaryPurpose?: string | null, trialStartDate?: any | null, trialWhyStopped?: string | null, trialStopReasonCategories: Array<string>, trialStudyType?: TrialStudyType | null, url?: string | null, year?: number | null, diseases: Array<{ __typename?: 'ClinicalDiseaseListItem', diseaseFromSource: string, disease: { __typename?: 'Disease', id: string, name: string } }>, drugs: Array<{ __typename?: 'ClinicalReportDrugListItem', drugFromSource: string }>, sideEffects: Array<{ __typename?: 'ClinicalSideEffectListItem', diseaseFromSource?: string | null, disease?: { __typename?: 'Disease', name: string } | null }>, trialLiterature: Array<{ __typename?: 'TrialLiterature', id: string, referenceType: string }>, trialSponsor: { __typename?: 'TrialSponsor', agencyClass?: string | null, name?: string | null } } | null };
 
 export const CredibleSetProfileHeaderFragment = gql`
     fragment CredibleSetProfileHeaderFragment on CredibleSet {
@@ -8776,24 +8822,27 @@ export const CredibleSetGenomicRegionQueryDocument = gql`
 export const CredibleSetGenomicRegionRegionTargetsQueryDocument = gql`
     query CredibleSetGenomicRegionRegionTargetsQuery($chromosome: Chromosome!, $start: Int!, $end: Int!) {
   region(chromosome: $chromosome, start: $start, end: $end) {
-    targets(page: {index: 0, size: 1000}) {
+    targets(page: {index: 0, size: 700}) {
       count
       rows {
         id
         approvedSymbol
         biotype
         genomicLocation {
-          chromosome
           start
           end
           strand
         }
-        canonicalTranscript {
-          id
-          chromosome
-          start
-          end
-          strand
+        transcripts(canonical: true) {
+          rows {
+            start
+            end
+            isEnsemblCanonical
+            exons {
+              start
+              end
+            }
+          }
         }
       }
     }
@@ -8858,6 +8907,8 @@ export const GwasColocQueryDocument = gql`
         traitFromSource
         publicationFirstAuthor
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants
@@ -8916,6 +8967,8 @@ export const MolQtlColocQueryDocument = gql`
         biosampleName
         condition
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants
@@ -9319,6 +9372,7 @@ export const DrugPharmacogenomicsQueryDocument = gql`
         }
         variantRsId
         genotypeId
+        variantId
         variantFunctionalConsequence {
           id
           label
@@ -9648,6 +9702,7 @@ export const ExpressionAtlasQueryDocument = gql`
           contrast
           confidence
           studyOverview
+          log2FoldChangeValue
           resourceScore
           log2FoldChangePercentileRank
           studyId
@@ -10409,6 +10464,10 @@ export const TargetInteractionsQueryDocument = gql`
     `;
 export const TargetInteractionsStatsQueryDocument = gql`
     query TargetInteractionsStatsQuery($ensgId: String!) {
+  interactionResources {
+    sourceDatabase
+    databaseVersion
+  }
   target(ensemblId: $ensgId) {
     id
     intact: interactions(sourceDatabase: intact) {
@@ -10524,6 +10583,7 @@ export const TargetPharmacogenomicsQueryDocument = gql`
         }
         variantRsId
         genotypeId
+        variantId
         variantFunctionalConsequence {
           id
           label
@@ -10602,6 +10662,7 @@ export const TargetSafetyQueryDocument = gql`
         description
       }
       datasource
+      url
       literature
     }
   }
@@ -10627,24 +10688,27 @@ export const TargetSubcellularLocationQueryDocument = gql`
 export const TargetGenomicRegionRegionTargetsQueryDocument = gql`
     query TargetGenomicRegionRegionTargetsQuery($chromosome: Chromosome!, $start: Int!, $end: Int!) {
   region(chromosome: $chromosome, start: $start, end: $end) {
-    targets(page: {index: 0, size: 1000}) {
+    targets(page: {index: 0, size: 700}) {
       count
       rows {
         id
         approvedSymbol
         biotype
         genomicLocation {
-          chromosome
           start
           end
           strand
         }
-        canonicalTranscript {
-          id
-          chromosome
-          start
-          end
-          strand
+        transcripts(canonical: true) {
+          rows {
+            start
+            end
+            isEnsemblCanonical
+            exons {
+              start
+              end
+            }
+          }
         }
       }
     }
@@ -11011,24 +11075,27 @@ export const VariantEffectPredictorQueryDocument = gql`
 export const VariantGenomicRegionRegionTargetsQueryDocument = gql`
     query VariantGenomicRegionRegionTargetsQuery($chromosome: Chromosome!, $start: Int!, $end: Int!) {
   region(chromosome: $chromosome, start: $start, end: $end) {
-    targets(page: {index: 0, size: 1000}) {
+    targets(page: {index: 0, size: 700}) {
       count
       rows {
         id
         approvedSymbol
         biotype
         genomicLocation {
-          chromosome
           start
           end
           strand
         }
-        canonicalTranscript {
-          id
-          chromosome
-          start
-          end
-          strand
+        transcripts(canonical: true) {
+          rows {
+            start
+            end
+            isEnsemblCanonical
+            exons {
+              start
+              end
+            }
+          }
         }
       }
     }
@@ -11040,11 +11107,11 @@ export const ClinicalRecordsQueryDocument = gql`
   clinicalReports(clinicalReportsIds: $clinicalReportsIds) {
     clinicalStage
     id
+    origin
     source
     title
     trialOverallStatus
     trialStartDate
-    type: evidenceType
     year
   }
 }
@@ -11065,7 +11132,9 @@ export const RecordDetailQueryDocument = gql`
       drugFromSource
     }
     id
+    origin
     phaseFromSource
+    provider
     sideEffects {
       diseaseFromSource
       disease {
@@ -11076,9 +11145,10 @@ export const RecordDetailQueryDocument = gql`
     trialDescription
     trialLiterature {
       id
-      type: referenceType
+      referenceType
     }
     title
+    trialNumberOfArms
     trialOverallStatus
     trialPrimaryPurpose
     trialSponsor {
@@ -11088,7 +11158,6 @@ export const RecordDetailQueryDocument = gql`
     trialStartDate
     trialWhyStopped
     trialStopReasonCategories
-    type: evidenceType
     trialStudyType
     url
     year
