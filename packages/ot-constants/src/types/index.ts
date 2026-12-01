@@ -6945,7 +6945,7 @@ export type GwasColocQueryVariables = Exact<{
 }>;
 
 
-export type GwasColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, projectId: string, traitFromSource: string, publicationFirstAuthor?: string | null, leadVariantId: string, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
+export type GwasColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, projectId: string, traitFromSource: string, publicationFirstAuthor?: string | null, leadVariantId: string, leadReferenceAllele?: string | null, leadAlternateAllele?: string | null, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
 
 export type GwasColocSummaryFragment = { __typename?: 'CredibleSet', colocalisationView: { __typename?: 'CredibleSetColocalisationPage', count: number } };
 
@@ -6968,7 +6968,7 @@ export type MolQtlColocQueryVariables = Exact<{
 }>;
 
 
-export type MolQtlColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, studyType: StudyType, isTransQtl: boolean, targetId?: string | null, targetApprovedSymbol?: string | null, biosampleId?: string | null, biosampleName?: string | null, condition?: string | null, leadVariantId: string, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
+export type MolQtlColocQuery = { __typename?: 'Query', credibleSet?: { __typename?: 'CredibleSet', credibleSetId: string, molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number, rows: Array<{ __typename?: 'CredibleSetColocalisation', otherCredibleSetId: string, studyId: string, studyType: StudyType, isTransQtl: boolean, targetId?: string | null, targetApprovedSymbol?: string | null, biosampleId?: string | null, biosampleName?: string | null, condition?: string | null, leadVariantId: string, leadReferenceAllele?: string | null, leadAlternateAllele?: string | null, pValueMantissa?: number | null, pValueExponent?: number | null, numberColocalisingVariants: number, colocalisationMethod: string, h3: number, h4: number, clpp: number, betaRatioSignAverage?: number | null }> } } | null };
 
 export type MolQtlColocSummaryFragment = { __typename?: 'CredibleSet', molqtlcolocalisation: { __typename?: 'CredibleSetColocalisationPage', count: number } };
 
@@ -8907,6 +8907,8 @@ export const GwasColocQueryDocument = gql`
         traitFromSource
         publicationFirstAuthor
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants
@@ -8965,6 +8967,8 @@ export const MolQtlColocQueryDocument = gql`
         biosampleName
         condition
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants
