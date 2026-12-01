@@ -6,6 +6,7 @@ import {
   type TargetInteractionsQuery,
   type TargetInteractionsQueryVariables,
 } from "@ot/constants";
+import { getInteractorUrl } from "@ot/utils";
 import type { Row as TableRow } from "@tanstack/react-table";
 import type { MouseEvent } from "react";
 import { useState } from "react";
@@ -59,7 +60,7 @@ const interactionColumns: OtTableColumn<InteractionRow>[] = [
               {row.targetB.approvedSymbol}
             </Link>
           ) : (
-            <Link to={`http://uniprot.org/uniprot/${row.intB}`} onClick={onLinkClick} external>
+            <Link to={getInteractorUrl(row.intB)} onClick={onLinkClick} external>
               {row.intB}
             </Link>
           )}
@@ -71,7 +72,7 @@ const interactionColumns: OtTableColumn<InteractionRow>[] = [
         <EllsWrapper title={row.intB}>
           <Typography variant="caption">
             Alt ID:{" "}
-            <Link to={`http://uniprot.org/uniprot/${row.intB}`} onClick={onLinkClick} external>
+            <Link to={getInteractorUrl(row.intB)} onClick={onLinkClick} external>
               {row.intB}
             </Link>
           </Typography>
@@ -209,9 +210,9 @@ function ReactomeTab({ ensgId, symbol }: { ensgId: string; symbol: string }) {
   const variables = { ensgId, sourceDatabase: id };
   return (
     <GridLegacy container spacing={10}>
-      <GridLegacy item xs={12} md={5}>
+      <GridLegacy item xs={12} md={5} data-testid="interactions-interactors">
         {/* table 1: interactions */}
-        <Typography variant="h6" gutterBottom>
+        <Typography variant="h6" gutterBottom data-testid="interactions-interactors-title">
           Interactors of
           <br />
           {symbol}{" "}
@@ -235,8 +236,8 @@ function ReactomeTab({ ensgId, symbol }: { ensgId: string; symbol: string }) {
       </GridLegacy>
 
       {/* table 2: evidence */}
-      <GridLegacy item xs={12} md={7}>
-        <Typography variant="h6" gutterBottom>
+      <GridLegacy item xs={12} md={7} data-testid="interactions-evidence">
+        <Typography variant="h6" gutterBottom data-testid="interactions-evidence-title">
           Interaction evidence of
           <br />
           {symbol}{" "}

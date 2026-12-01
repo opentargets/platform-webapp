@@ -76,6 +76,7 @@ function ApiPlaygroundDrawer({
         open={open}
         onClose={(e) => close(e)}
         anchor="right"
+        data-testid="api-playground-drawer"
         // The drawer is a portal, but React events still bubble through the component tree.
         // When it is rendered inside a MenuList, every key typed in the playground reaches
         // the menu's type-ahead, which moves focus out of the editor (issues#4309). Stop
@@ -94,7 +95,7 @@ function ApiPlaygroundDrawer({
           }}
         >
           API query
-          <IconButton onClick={(e) => close(e)}>
+          <IconButton onClick={(e) => close(e)} data-testid="drawer-close">
             <FontAwesomeIcon icon={faXmark} />
           </IconButton>
         </Box>
