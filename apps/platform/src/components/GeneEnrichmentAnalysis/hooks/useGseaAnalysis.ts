@@ -55,37 +55,51 @@ export function useGseaAnalysis({ client, state, dispatch }: UseGseaAnalysisPara
         if (!client) throw new Error("Apollo client required for AOTF analysis");
         dispatch(updateRun(runId, { status: "fetching_associations" }));
 
-        const { data } = await client.query({
-          query: DISEASE_ASSOCIATIONS_QUERY,
-          variables: {
-            ...getAssociationsQueryVariables({
-              id: associationsState.efoId,
-              index: 0,
-              size: 3000,
-              sortBy: associationsState.sortBy,
-              datasources: associationsState.datasources,
-              rowsFilter: associationsState.rowsFilter,
-              facetFilters: associationsState.facetFilters,
-              entitySearch: associationsState.entitySearch,
-            }),
-            efoId: associationsState.efoId,
-          },
-        });
-
-        const rows = data?.disease?.associatedTargets?.rows || [];
-
-        let filteredRows = rows;
-        if (analysisInputs.geneSetSource === "uploaded") {
-          filteredRows = rows.filter((row: any) =>
-            associationsState.uploadedEntities.includes(row.target.id)
-          );
-        } else if (analysisInputs.geneSetSource === "pinned") {
-          filteredRows = rows.filter((row: any) =>
-            associationsState.pinnedEntities.includes(row.target.id)
-          );
+        // Restrict the query to the chosen source; "all" sends no filter.
+        let rowsFilter: string[] = [];
+        if (analysisInputs.geneSetSource === "pinned") {
+          rowsFilter = associationsState.pinnedEntities;
+        } else if (analysisInputs.geneSetSource === "uploaded") {
+          rowsFilter = associationsState.uploadedEntities;
+        }
+        if (analysisInputs.geneSetSource !== "all" && rowsFilter.length === 0) {
+          throw new Error("No genes found for the selected criteria");
         }
 
-        genes = filteredRows.map((row: any) => ({
+        // Page through all associated targets (the API returns at most 3000 per page).
+        // Tied scores can be ordered differently between pages, so keep the first
+        // (highest-ranked) row seen for each target.
+        const pageSize = 3000;
+        const rowsByTarget = new Map<string, any>();
+        for (let index = 0; ; index += 1) {
+          const { data } = await client.query({
+            query: DISEASE_ASSOCIATIONS_QUERY,
+            variables: {
+              ...getAssociationsQueryVariables({
+                id: associationsState.efoId,
+                index,
+                size: pageSize,
+                sortBy: associationsState.sortBy,
+                datasources: associationsState.datasources,
+                rowsFilter,
+                facetFilters: associationsState.facetFilters,
+                entitySearch: associationsState.entitySearch,
+              }),
+              efoId: associationsState.efoId,
+            },
+          });
+
+          const associatedTargets = data?.disease?.associatedTargets;
+          const pageRows = associatedTargets?.rows || [];
+          for (const row of pageRows) {
+            if (!rowsByTarget.has(row.target.id)) rowsByTarget.set(row.target.id, row);
+          }
+
+          const count = associatedTargets?.count ?? 0;
+          if (pageRows.length < pageSize || (index + 1) * pageSize >= count) break;
+        }
+
+        genes = Array.from(rowsByTarget.values()).map((row: any) => ({
           symbol: row.target.approvedSymbol,
           globalScore: row.score,
         }));
