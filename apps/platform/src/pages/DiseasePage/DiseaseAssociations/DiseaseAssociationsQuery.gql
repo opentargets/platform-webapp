@@ -1,7 +1,3 @@
-# TODO(ng-api): rows no longer select novelty nor the nested associationTimeSeries used by the
-# novelty sparkline. Row novelty is gone from the API and any associationTimeSeries request
-# drops the connection, which would take the whole table down.
-# docs/new-api-migration/PAIN_POINTS.md #10, #12.
 query DiseaseAssociationsQuery(
   $id: String!
   $index: Int!

@@ -21,6 +21,8 @@ query GWASColocQuery(
         traitFromSource
         publicationFirstAuthor
         leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         numberColocalisingVariants
