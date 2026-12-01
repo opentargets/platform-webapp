@@ -154,11 +154,10 @@ function Body({ id: chemblId, label: name, entity }: Props) {
           for more details.
         </>
       ),
-      renderCell: ({ genotypeId }) => {
+      renderCell: ({ genotypeId, variantId }) => {
         if (!genotypeId) return naLabel;
         const [chr, pos, ref, alt] = genotypeId.split(",")[0].split("_");
-        if (!chr || !pos || !ref || !alt) return genotypeId;
-        const variantId = `${chr}_${pos}_${ref}_${alt}`;
+        if (!variantId || !chr || !pos || !ref || !alt) return genotypeId;
         return (
           <Link asyncTooltip to={`/variant/${variantId}`}>
             <DisplayVariantId
