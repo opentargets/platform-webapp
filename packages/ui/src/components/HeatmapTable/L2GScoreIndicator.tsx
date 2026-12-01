@@ -12,17 +12,13 @@ const PopoverContent = styled("div")({
   minWidth: "750px",
 });
 
-function L2GScoreIndicator({ score, targetId, studyLocusId }) {
+function L2GScoreIndicator({ score, targetId, credibleSetId }) {
   const [anchorEl, setAnchorEl] = useState(null);
 
-  const variables = {
-    studyLocusId: studyLocusId,
-  };
+  const variables = { credibleSetId };
 
   const [loadIndicatorData, { loading, data }] = useLazyQuery(L2G_QUERY, {
-    variables: {
-      studyLocusId,
-    },
+    variables,
   });
 
   const handleClick = (event) => {
@@ -42,6 +38,7 @@ function L2GScoreIndicator({ score, targetId, studyLocusId }) {
       <Box
         sx={{ display: "flex", justifyContent: "end", gap: 1, cursor: "pointer" }}
         aria-describedby={id}
+        data-testid="l2g-score-trigger"
         onClick={handleClick}
       >
         <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
@@ -53,6 +50,7 @@ function L2GScoreIndicator({ score, targetId, studyLocusId }) {
       </Box>
       <Popover
         id={id}
+        data-testid="l2g-popover"
         disableScrollLock
         anchorEl={anchorEl}
         onClose={handleClose}

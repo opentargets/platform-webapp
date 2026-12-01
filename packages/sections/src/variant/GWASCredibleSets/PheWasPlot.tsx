@@ -1,23 +1,8 @@
 import { useTheme } from "@mui/material";
 import * as PlotLib from "@observablehq/plot";
-import { credsetConfidenceMap, naLabel, therapeuticPriorities } from "@ot/constants";
-import { Fragment } from "react";
-import {
-  ClinvarStars,
-  DataDownloader,
-  DisplayVariantId,
-  Link,
-  Navigate,
-  ObsPlot,
-  ScientificNotation,
-  Tooltip,
-  TooltipRow,
-  TooltipTable,
-  Box,
-  Skeleton,
-  Typography,
-  Chip,
-} from "ui";
+import { naLabel, therapeuticPriorities } from "@ot/constants";
+import { DisplayVariantId, ObsPlot, Skeleton, Typography } from "ui";
+import PheWasTooltip from "./PheWasTooltip";
 
 const palette = [
   "#27B4AE",
@@ -35,9 +20,6 @@ const palette = [
 ];
 
 function PheWasPlot({
-  columns,
-  query,
-  variables,
   loading,
   data: originalData,
   pageId,
@@ -50,21 +32,28 @@ function PheWasPlot({
 
   if (loading) return <Skeleton height={height} />;
 
-  if (originalData == null) return null;
-
   const data = structuredClone(
-    originalData.filter((d) => {
-      return d.pValueMantissa != null && d.pValueExponent != null && d.variant != null;
+    (originalData ?? []).filter((d) => {
+      return (
+        Number.isFinite(d.pValueMantissa) &&
+        d.pValueMantissa > 0 &&
+        Number.isFinite(d.pValueExponent) &&
+        d.leadVariantId != null
+      );
     })
   );
-  if (data.length === 0) return null;
+  if (data.length === 0) {
+    return (
+      <Typography align="center" mt={1}>
+        No data available for this plot
+      </Typography>
+    );
+  }
 
   function getTherapeuticArea(row) {
     let bestId = null;
     let bestRank = Infinity;
-    const areaIds = row.study.diseases.flatMap((d) => {
-      return d.therapeuticAreas.map((area) => area.id);
-    });
+    const areaIds = (row.diseaseTherapeuticAreas ?? []).map((area: { id: string }) => area.id);
     for (const id of areaIds) {
       const rank = therapeuticPriorities[id]?.rank;
       if (rank < bestRank) {
@@ -119,7 +108,6 @@ function PheWasPlot({
 
   return (
     <div>
-      <ChartControls data={originalData} query={query} columns={columns} variables={variables} />
       <Typography variant="body2" py={1} pr={2} textAlign="right">
         <span style={{ fontSize: 10 }}>▲</span> Beta &gt; 0&emsp;&emsp;
         <span style={{ fontSize: 10 }}>▼</span> Beta &lt; 0&emsp;&emsp;
@@ -162,29 +150,6 @@ function PheWasPlot({
 
 export default PheWasPlot;
 
-function ChartControls({ data, query, variables, columns }) {
-  return (
-    <Box
-      sx={{
-        borderRadius: 1,
-        display: "flex",
-        justifyContent: "flex-end",
-        gap: 1,
-        mb: 2,
-      }}
-    >
-      <DataDownloader
-        fileStem={`gwas-credible-sets-variant`}
-        btnLabel="Export"
-        rows={data}
-        query={query}
-        variables={variables}
-        columns={columns}
-      />
-    </Box>
-  );
-}
-
 function highlightElement(elmt) {
   elmt.style.fillOpacity = 1;
   elmt.style.strokeOpacity = 1;
@@ -213,7 +178,7 @@ function renderChart({
     width,
     height,
     marginLeft: 80,
-    marginRight: 50,
+    marginRight: 90,
     marginTop: 30,
     marginBottom: 130,
     style: { fontSize: "11px", fontWeight: "500" },
@@ -267,7 +232,7 @@ function renderChart({
         symbol: (d) => (d.beta == null ? "circle" : "triangle"),
         stroke: (d) => palette[xIntervals.get(d._therapeuticAreaId).index],
         fill: (d) =>
-          d.variant.id === pageId
+          d.leadVariantId === pageId
             ? palette[xIntervals.get(d._therapeuticAreaId).index]
             : background,
         strokeWidth: 1.3,
@@ -279,117 +244,11 @@ function renderChart({
 }
 
 function renderTooltip(datum) {
-  const valueMaxWidth = "200px";
-
-  const displayId = (
-    <DisplayVariantId
-      variantId={datum.variant.id}
-      referenceAllele={datum.variant.referenceAllele}
-      alternateAllele={datum.variant.alternateAllele}
-      expand={false}
-    />
-  );
-
   return (
-    <Box
-      sx={{
-        background: "#fffc",
-        borderColor: "#ddd",
-        borderWidth: "1px",
-        borderStyle: "solid",
-        borderRadius: "0.2rem",
-        padding: "0.25em 0.5rem",
-      }}
-    >
-      <TooltipTable>
-        <TooltipRow label="Credible set">
-          <Box display="flex">
-            <Navigate to={`/credible-set/${datum.studyLocusId}`} />
-          </Box>
-        </TooltipRow>
-        <TooltipRow label="Lead variant">
-          {datum.variant.id === datum._pageId ? (
-            <Box display="flex" alignItems="center" gap={0.5}>
-              {displayId}
-              <Chip label="self" />
-            </Box>
-          ) : (
-            <Link asyncTooltip to={`/variant/${datum.variant.id}`}>
-              {displayId}
-            </Link>
-          )}
-        </TooltipRow>
-        <TooltipRow label="Reported trait" valueWidth={valueMaxWidth} truncateValue>
-          {datum.study?.traitFromSource ?? naLabel}
-        </TooltipRow>
-        <TooltipRow label="Disease/phenotype" valueWidth={valueMaxWidth} truncateValue>
-          {datum.study?.diseases?.length > 0 ? (
-            <>
-              {datum.study.diseases.map((d, i) => (
-                <Fragment key={d.id}>
-                  {i > 0 && ", "}
-                  <Link asyncTooltip to={`/disease/${d.id}`}>
-                    {d.name}
-                  </Link>
-                </Fragment>
-              ))}
-            </>
-          ) : (
-            naLabel
-          )}
-        </TooltipRow>
-        <TooltipRow label="Study">
-          {datum.study ? (
-            <Link asyncTooltip to={`/study/${datum.study.id}`}>
-              {datum.study.id}
-            </Link>
-          ) : (
-            naLabel
-          )}
-        </TooltipRow>
-        <TooltipRow label="P-value">
-          <ScientificNotation number={[datum.pValueMantissa, datum.pValueExponent]} dp={2} />
-        </TooltipRow>
-        <TooltipRow label="Beta">{datum.beta?.toPrecision(3) ?? naLabel}</TooltipRow>
-        <TooltipRow label="Posterior probability">
-          {datum.locus?.rows?.[0].posteriorProbability.toPrecision(3) ?? naLabel}
-        </TooltipRow>
-        <TooltipRow label="Fine-mapping">
-          <Box display="flex" flexDirection="column" gap={0.25}>
-            <Box display="flex" gap={0.5}>
-              Method: {datum.finemappingMethod ?? naLabel}
-            </Box>
-            <Box display="flex" gap={0.5}>
-              Confidence:{" "}
-              {datum.confidence ? (
-                <Tooltip title={datum.confidence} style="">
-                  <ClinvarStars num={credsetConfidenceMap[datum.confidence]} />
-                </Tooltip>
-              ) : (
-                naLabel
-              )}
-            </Box>
-          </Box>
-        </TooltipRow>
-        <TooltipRow label="L2G">
-          <Box display="flex" flexDirection="column" gap={0.25}>
-            <Box display="flex" gap={0.5}>
-              Top:{" "}
-              {datum.l2GPredictions?.rows?.[0]?.target ? (
-                <Link asyncTooltip to={`/target/${datum.l2GPredictions.rows[0].target.id}`}>
-                  {datum.l2GPredictions.rows[0].target.approvedSymbol}
-                </Link>
-              ) : (
-                naLabel
-              )}
-            </Box>
-            <Box display="flex" alignItems="center" gap={0.5}>
-              Score: {datum.l2GPredictions?.rows?.[0]?.score?.toFixed(3) ?? naLabel}
-            </Box>
-          </Box>
-        </TooltipRow>
-        <TooltipRow label="Credible set size">{datum.locusSize?.count ?? naLabel}</TooltipRow>
-      </TooltipTable>
-    </Box>
+    <PheWasTooltip
+      key={`${datum.credibleSetId}-${datum._pageId}`}
+      credibleSetId={datum.credibleSetId}
+      variantId={datum._pageId}
+    />
   );
 }

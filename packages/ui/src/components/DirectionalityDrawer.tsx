@@ -4,7 +4,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Box, ButtonBase, Divider, Drawer, IconButton, Paper, Typography } from "@mui/material";
+import { Box, ButtonBase, Drawer, IconButton, Paper, Typography } from "@mui/material";
 import { styled, useTheme } from "@mui/material/styles";
 import { naLabel } from "@ot/constants";
 import { useState } from "react";
@@ -136,7 +136,17 @@ export function DirectionalityList({ variantAnnotation }) {
   return <OtTable columns={columns} rows={variantAnnotation} showColumnVisibilityControl={false} />;
 }
 
-function DirectionalityDrawer({ variantAnnotation, customLabel, caption }) {
+type DirectionalityDrawerProps = {
+  variantAnnotation?: object[] | null;
+  customLabel?: string;
+  caption?: string;
+};
+
+function DirectionalityDrawer({
+  variantAnnotation,
+  customLabel,
+  caption,
+}: DirectionalityDrawerProps) {
   const [open, setOpen] = useState(false);
 
   if (!variantAnnotation || !variantAnnotation.length) {
@@ -156,7 +166,11 @@ function DirectionalityDrawer({ variantAnnotation, customLabel, caption }) {
 
   return (
     <>
-      <StyledButtonBase disableRipple onClick={toggleDrawer}>
+      <StyledButtonBase
+        disableRipple
+        onClick={toggleDrawer}
+        data-testid="directionality-drawer-trigger"
+      >
         <Typography variant="body2">
           {" "}
           {customLabel ||
@@ -166,11 +180,16 @@ function DirectionalityDrawer({ variantAnnotation, customLabel, caption }) {
         </Typography>
       </StyledButtonBase>
 
-      <StyledDrawer anchor="right" open={open} onClose={closeDrawer}>
+      <StyledDrawer
+        anchor="right"
+        open={open}
+        onClose={closeDrawer}
+        data-testid="directionality-drawer"
+      >
         <StyledPaperTitle elevation={0}>
           <Box display="flex" justifyContent="space-between" alignItems="center">
             <StyledTitleCaption>{caption}</StyledTitleCaption>
-            <IconButton onClick={closeDrawer}>
+            <IconButton onClick={closeDrawer} data-testid="drawer-close">
               <FontAwesomeIcon icon={faXmark} />
             </IconButton>
           </Box>

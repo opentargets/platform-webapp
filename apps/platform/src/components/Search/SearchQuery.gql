@@ -1,12 +1,15 @@
 query SearchQuery($queryString: String!, $size: Int!) {
   topHit: search(
     queryString: $queryString
-    entityNames: ["target", "disease", "drug", "variant", "study"]
+    entityNames: [target, disease, drug, variant, study]
     page: { index: 0, size: 1 }
   ) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Target {
           id
@@ -22,11 +25,17 @@ query SearchQuery($queryString: String!, $size: Int!) {
         }
 
         ... on Variant {
-          id
+          id: variantId
           variantDescription
           referenceAllele
           alternateAllele
           rsIds
+        }
+
+        ... on Drug {
+          id
+          name
+          description
         }
 
         ... on Study {
@@ -43,29 +52,21 @@ query SearchQuery($queryString: String!, $size: Int!) {
             credibleSetsCount: count
           }
         }
-
-        ... on Drug {
-          id
-          name
-          description
-          mechanismsOfAction {
-            rows {
-              mechanismOfAction
-            }
-          }
-        }
       }
     }
   }
 
   targets: search(
     queryString: $queryString
-    entityNames: ["target"]
+    entityNames: [target]
     page: { index: 0, size: $size }
   ) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Target {
           id
@@ -75,14 +76,18 @@ query SearchQuery($queryString: String!, $size: Int!) {
       }
     }
   }
+
   diseases: search(
     queryString: $queryString
-    entityNames: ["disease"]
+    entityNames: [disease]
     page: { index: 0, size: $size }
   ) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Disease {
           id
@@ -91,17 +96,21 @@ query SearchQuery($queryString: String!, $size: Int!) {
       }
     }
   }
+
   variants: search(
     queryString: $queryString
-    entityNames: ["variant"]
+    entityNames: [variant]
     page: { index: 0, size: $size }
   ) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Variant {
-          id
+          id: variantId
           variantDescription
           referenceAllele
           alternateAllele
@@ -110,14 +119,18 @@ query SearchQuery($queryString: String!, $size: Int!) {
       }
     }
   }
+
   studies: search(
     queryString: $queryString
-    entityNames: ["study"]
+    entityNames: [study]
     page: { index: 0, size: $size }
   ) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Study {
           id
@@ -132,10 +145,14 @@ query SearchQuery($queryString: String!, $size: Int!) {
       }
     }
   }
-  drugs: search(queryString: $queryString, entityNames: ["drug"], page: { index: 0, size: $size }) {
+
+  drugs: search(queryString: $queryString, entityNames: [drug], page: { index: 0, size: $size }) {
     hits {
       id
       entity
+      name
+      description
+      keywords
       object {
         ... on Drug {
           id

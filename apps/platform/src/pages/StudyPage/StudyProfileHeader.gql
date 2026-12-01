@@ -28,7 +28,7 @@ fragment StudyProfileHeaderFragment on Study {
     relativeSampleSize
   }
   hasSumstats
-  sumstatQCValues {
+  SumstatQCValues {
     QCCheckName
     QCCheckValue
   }

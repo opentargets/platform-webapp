@@ -1,144 +1,128 @@
-import { credsetConfidenceMap, naLabel, table5HChunkSize } from "@ot/constants";
-import { mantissaExponentComparator, variantComparator } from "@ot/utils";
+import { useQuery } from "@apollo/client";
 import {
+  credsetConfidenceLabels,
+  fineMappingMethodLabels,
+  naLabel,
+  SortDirection,
+  type TargetBodyProps,
+  TargetCredibleSetsSearchField,
+  TargetCredibleSetsSortField,
+  type TargetQtlCredibleSetsQuery,
+  type TargetQtlCredibleSetsQueryVariables,
+} from "@ot/constants";
+import {
+  Chip,
   ClinvarStars,
   DisplayVariantId,
   Link,
   Navigate,
-  OtTable,
+  type OtTableColumn,
+  OtTableServer,
   ScientificNotation,
   SectionItem,
   Tooltip,
-  useBatchQuery,
-  Chip,
 } from "ui";
+import { typedDocument } from "../../utils/typedDocument";
 import { definition } from ".";
 import Description from "./Description";
-import QTL_CREDIBLE_SETS_QUERY from "./QTLCredibleSetsQuery.gql";
+import QTL_CREDIBLE_SETS_QUERY_DOCUMENT from "./QTLCredibleSetsQuery.gql";
 
-const columns = [
+const QTL_CREDIBLE_SETS_QUERY = typedDocument<
+  TargetQtlCredibleSetsQuery,
+  TargetQtlCredibleSetsQueryVariables
+>(QTL_CREDIBLE_SETS_QUERY_DOCUMENT);
+
+type CredibleSetRow = NonNullable<
+  TargetQtlCredibleSetsQuery["target"]
+>["credibleSets"]["rows"][number];
+
+const PAGE_SIZE = 10;
+const DEFAULT_SORT = {
+  id: "pValue",
+  field: TargetCredibleSetsSortField.PValue,
+};
+
+const columns: OtTableColumn<CredibleSetRow>[] = [
   {
-    id: "studyLocusId",
+    id: "credibleSetId",
     label: "Credible set",
     enableHiding: false,
     sticky: true,
-    renderCell: ({ studyLocusId }: any) => (
-      <Navigate to={`/credible-set/${studyLocusId}`} />
+    // For now, attach all search fields to the first column. The tissue/cell has no
+    // column, so it is not searched.
+    searchFields: Object.values(TargetCredibleSetsSearchField).filter(
+      (field) => field !== TargetCredibleSetsSearchField.BiosampleName
     ),
+    renderCell: ({ credibleSetId }) => <Navigate to={`/credible-set/${credibleSetId}`} />,
   },
   {
     id: "leadVariant",
     label: "Lead variant",
     enableHiding: false,
-    comparator: variantComparator((d) => d.variant),
-    sortable: true,
-    filterValue: ({ variant: v }: any) =>
-      `${v?.chromosome}_${v?.position}_${v?.referenceAllele}_${v?.alternateAllele}`,
-    renderCell: ({ variant }: any) => {
-      if (!variant) return naLabel;
-      const { id: variantId, referenceAllele, alternateAllele } = variant;
+    sortField: TargetCredibleSetsSortField.LeadVariant,
+    renderCell: ({ leadVariantId, leadReferenceAllele, leadAlternateAllele }) => {
+      if (!leadVariantId) return naLabel;
       return (
-        <Link asyncTooltip to={`/variant/${variantId}`}>
+        <Link asyncTooltip to={`/variant/${leadVariantId}`}>
           <DisplayVariantId
-            variantId={variantId}
-            referenceAllele={referenceAllele}
-            alternateAllele={alternateAllele}
+            variantId={leadVariantId}
+            referenceAllele={leadReferenceAllele}
+            alternateAllele={leadAlternateAllele}
             expand={false}
           />
         </Link>
       );
     },
-    exportValue: ({ variant }: any) => variant?.id,
+    exportValue: ({ leadVariantId }) => leadVariantId,
   },
   {
-    id: "study.id",
+    id: "studyId",
     label: "Study",
-    renderCell: ({ study }: any) => {
-      if (!study) return naLabel;
+    sortField: TargetCredibleSetsSortField.Study,
+    renderCell: ({ studyId }) => {
+      if (!studyId) return naLabel;
       return (
-        <Link asyncTooltip to={`/study/${study.id}`}>
-          {study.id}
+        <Link asyncTooltip to={`/study/${studyId}`}>
+          {studyId}
         </Link>
       );
     },
   },
   {
-    id: "study.studyType",
+    id: "studyType",
     label: "Type",
-    renderCell: ({ study, isTransQtl }: any) => {
-      const type = study?.studyType;
-      if (!type) return naLabel;
+    sortField: TargetCredibleSetsSortField.StudyType,
+    renderCell: ({ studyType, isTransQtl }) => {
+      if (!studyType) return naLabel;
       return (
         <>
-          {`${type.slice(0, -3)}${type.slice(-3).toUpperCase()}`}{" "}
-          {isTransQtl && (
-            <Chip label="trans" />
-          )}
+          {`${studyType.slice(0, -3)}${studyType.slice(-3).toUpperCase()}`}{" "}
+          {isTransQtl && <Chip label="trans" />}
         </>
       );
     },
-    exportValue: ({ study, isTransQtl }: any) => {
-      const type = study?.studyType;
-      if (!type) return null;
-      return `${type.slice(0, -3)}${type.slice(-3).toUpperCase()}, isTrans:${isTransQtl}`;
+    exportValue: ({ studyType, isTransQtl }) => {
+      if (!studyType) return null;
+      return `${studyType.slice(0, -3)}${studyType.slice(-3).toUpperCase()}, isTrans:${isTransQtl}`;
     },
   },
   {
-    id: "study",
-    label: "Affected tissue/cell",
-    renderCell: ({ study }: any) => {
-      const biosampleId = study?.biosample?.biosampleId;
-      if (!biosampleId) return naLabel;
-      return (
-        <Link
-          external
-          to={`https://www.ebi.ac.uk/ols4/search?q=${biosampleId}`}
-        >
-          {study?.biosample?.biosampleName}
-        </Link>
-      );
-    },
-    exportValue: ({ study }: any) => {
-      return `[${study?.biosample?.biosampleId}]:${study?.biosample?.biosampleName}`;
-    },
-  },
-  {
-    id: "study.condition",
+    id: "condition",
     label: "Condition",
-    renderCell: ({ study }: any) => study?.condition || naLabel,
+    sortField: TargetCredibleSetsSortField.Condition,
+    renderCell: ({ condition }) => condition || naLabel,
   },
   {
     id: "pValue",
     label: "P-value",
     numeric: true,
-    comparator: (a: any, b: any) =>
-      mantissaExponentComparator(
-        a?.pValueMantissa,
-        a?.pValueExponent,
-        b?.pValueMantissa,
-        b?.pValueExponent,
-      ),
-    sortable: true,
-    filterValue: false,
-    renderCell: ({ pValueMantissa, pValueExponent }: any) => {
-      if (
-        typeof pValueMantissa !== "number" ||
-        typeof pValueExponent !== "number"
-      )
-        return naLabel;
-      return (
-        <ScientificNotation
-          number={[pValueMantissa, pValueExponent]}
-          dp={2}
-        />
-      );
+    sortField: DEFAULT_SORT.field,
+    renderCell: ({ pValueMantissa, pValueExponent }) => {
+      if (typeof pValueMantissa !== "number" || typeof pValueExponent !== "number") return naLabel;
+      return <ScientificNotation number={[pValueMantissa, pValueExponent]} dp={2} />;
     },
-    exportValue: ({ pValueMantissa, pValueExponent }: any) => {
-      if (
-        typeof pValueMantissa !== "number" ||
-        typeof pValueExponent !== "number"
-      )
-        return null;
+    exportValue: ({ pValueMantissa, pValueExponent }) => {
+      if (typeof pValueMantissa !== "number" || typeof pValueExponent !== "number") return null;
       return `${pValueMantissa}x10${pValueExponent}`;
     },
   },
@@ -146,10 +130,9 @@ const columns = [
     id: "beta",
     label: "Beta",
     numeric: true,
-    filterValue: false,
+    sortField: TargetCredibleSetsSortField.Beta,
     tooltip: "Beta with respect to the ALT allele",
-    sortable: true,
-    renderCell: ({ beta }: any) => {
+    renderCell: ({ beta }) => {
       if (typeof beta !== "number") return naLabel;
       return beta.toPrecision(3);
     },
@@ -159,8 +142,8 @@ const columns = [
     label: "Fine-mapping confidence",
     tooltip: (
       <>
-        Fine-mapping confidence based on the suitability of the
-        linkage-disequilibrium information and fine-mapping method. See{" "}
+        Fine-mapping confidence based on the suitability of the linkage-disequilibrium information
+        and fine-mapping method. See{" "}
         <Link
           external
           to="https://platform-docs.opentargets.org/credible-set#credible-set-confidence"
@@ -170,86 +153,75 @@ const columns = [
         for more details.
       </>
     ),
-    sortable: true,
-    comparator: (a, b) => {
-      return credsetConfidenceMap[a.confidence] - credsetConfidenceMap[b.confidence];
-    },
-    renderCell: ({ confidence }: any) => {
+    sortField: TargetCredibleSetsSortField.Confidence,
+    renderCell: ({ confidence }) => {
       if (!confidence) return naLabel;
       return (
-        <Tooltip title={confidence} style="">
-          <ClinvarStars num={credsetConfidenceMap[confidence]} />
+        <Tooltip title={credsetConfidenceLabels[confidence]} style="">
+          <ClinvarStars num={confidence} />
         </Tooltip>
       );
     },
-    filterValue: false,
   },
   {
-    id: "finemappingMethod",
+    id: "fineMappingMethod",
     label: "Fine-mapping method",
+    sortField: TargetCredibleSetsSortField.FineMappingMethod,
+    renderCell: ({ fineMappingMethod }) =>
+      fineMappingMethodLabels[fineMappingMethod] ?? fineMappingMethod,
+    exportValue: ({ fineMappingMethod }) =>
+      fineMappingMethodLabels[fineMappingMethod] ?? fineMappingMethod,
   },
   {
     id: "credibleSetSize",
     label: "Credible set size",
     numeric: true,
-    comparator: (a: any, b: any) => a.locus?.count - b.locus?.count,
-    sortable: true,
-    filterValue: false,
-    renderCell: ({ locus }: any) => {
-      return typeof locus?.count === "number"
-        ? locus.count.toLocaleString()
-        : naLabel;
-    },
-    exportValue: ({ locus }: any) => locus?.count,
+    sortField: TargetCredibleSetsSortField.LocusSize,
+    renderCell: ({ locusSize }) =>
+      typeof locusSize === "number" ? locusSize.toLocaleString() : naLabel,
+    exportValue: ({ locusSize }) => locusSize,
   },
 ];
 
-type BodyProps = {
-	id: string;
-	entity: string;
-};
+type Props = TargetBodyProps;
 
-function Body({ id, entity }: BodyProps) {
-	const variables = {
-		ensemblId: id,
-		size: table5HChunkSize,
-		index: 0,
-	};
+function Body({ id, entity }: Props) {
+  const variables = { ensemblId: id };
+  // first page only: drives the section loading/error state, the table fetches
+  // the same page from the Apollo cache and then paginates on its own
+  const request = useQuery(QTL_CREDIBLE_SETS_QUERY, {
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [{ key: DEFAULT_SORT.field, direction: SortDirection.Ascending }],
+    },
+  });
 
-	const request = useBatchQuery({
-		query: QTL_CREDIBLE_SETS_QUERY,
-		variables,
-		dataPath: "target.credibleSets",
-		size: table5HChunkSize,
-	});
- 
-	return (
-		<SectionItem
-			definition={definition}
-			entity={entity}
-			request={request}
-			showContentLoading
-			loadingMessage="Loading data. This may take some time..."
-			renderDescription={() => (
-				<Description targetSymbol={request.data?.target?.approvedSymbol} />
-			)}
-			renderBody={() => {
-				return (
-					<OtTable
-						dataDownloader
-						dataDownloaderFileStem={`${id}-qtl-credible-sets-target`}
-						showGlobalFilter
-						sortBy="pValue"
-						columns={columns}
-						rows={request.data?.target.credibleSets.rows}
-						loading={request.loading}
-						query={QTL_CREDIBLE_SETS_QUERY.loc.source.body}
-						variables={variables}
-					/>
-				);
-			}}
-		/>
-	);
+  return (
+    <SectionItem
+      definition={definition}
+      entity={entity}
+      request={request}
+      showContentLoading
+      renderDescription={() => (
+        <Description targetSymbol={request.data?.target?.approvedSymbol ?? ""} />
+      )}
+      renderBody={() => (
+        <OtTableServer<CredibleSetRow>
+          columns={columns}
+          query={QTL_CREDIBLE_SETS_QUERY}
+          variables={variables}
+          dataPath="target.credibleSets"
+          pageSize={PAGE_SIZE}
+          sortBy={DEFAULT_SORT.id}
+          order="asc"
+          dataDownloader
+          dataDownloaderFileStem={`${id}-qtl-credible-sets-target`}
+        />
+      )}
+    />
+  );
 }
 
 export default Body;

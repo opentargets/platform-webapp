@@ -1,41 +1,107 @@
+import { useQuery } from "@apollo/client";
 import {
   Link,
   SectionItem,
   ScientificNotation,
   DisplayVariantId,
-  OtTable,
-  useBatchQuery,
-  SectionLoader,
+  OtTableServer,
+  type OtTableColumn,
   Box,
   Chip,
 } from "ui";
-import { naLabel, table5HChunkSize } from "@ot/constants";
+import {
+  naLabel,
+  SortDirection,
+  type CredibleSetVariant,
+  type CredibleSetVariantsSearch,
+  CredibleSetVariantsSearchField,
+  type CredibleSetVariantsSort,
+  CredibleSetVariantsSortField,
+} from "@ot/constants";
 import { definition } from ".";
 import Description from "./Description";
-import VARIANTS_QUERY from "./VariantsQuery.gql";
-import { mantissaExponentComparator, variantComparator, identifiersOrgLink } from "@ot/utils";
+import VARIANTS_QUERY_DOCUMENT from "./VariantsQuery.gql";
+import { typedDocument } from "../../utils/typedDocument";
+import { identifiersOrgLink } from "@ot/utils";
+
+type VariantRow = Pick<
+  CredibleSetVariant,
+  | "variantId"
+  | "referenceAllele"
+  | "alternateAllele"
+  | "mostSevereConsequenceId"
+  | "mostSevereConsequenceLabel"
+  | "pValueMantissa"
+  | "pValueExponent"
+  | "reportedBeta"
+  | "reportedStandardError"
+  | "r2Overall"
+  | "posteriorProbability"
+  | "logBayesFactor"
+  | "sampleSize"
+  | "effectAlleleFrequency"
+  | "conditionalBeta"
+  | "conditionalStandardError"
+  | "rescaledAbsBeta"
+  | "rescaledStandardError"
+  | "rescaledDirection"
+>;
+
+type QueryData = {
+  credibleSet?: {
+    credibleSetId: string;
+    locusView: { count: number; rows: VariantRow[] };
+  } | null;
+};
+
+type QueryVariables = {
+  credibleSetId: string;
+  index: number;
+  size: number;
+  sort: CredibleSetVariantsSort[];
+  search?: CredibleSetVariantsSearch;
+};
+
+const VARIANTS_QUERY = typedDocument<QueryData, QueryVariables>(VARIANTS_QUERY_DOCUMENT);
+const PAGE_SIZE = 10;
+const DEFAULT_SORT = {
+  id: "posteriorProbability",
+  field: CredibleSetVariantsSortField.PosteriorProbability,
+  desc: true,
+};
+
+const REPORTED_GROUP = "Reported statistics";
+const FINE_MAPPING_GROUP = "Fine-mapping";
 
 type getColumnsType = {
   leadVariantId: string;
 };
 
-function formatVariantConsequenceLabel(label) {
+function formatVariantConsequenceLabel(label: string) {
   return label.replace(/_/g, " ");
 }
 
-function getColumns({ leadVariantId }: getColumnsType) {
+function formatEffect(beta?: number | null, standardError?: number | null) {
+  if (typeof beta !== "number") return null;
+  if (typeof standardError !== "number") return beta.toPrecision(3);
+  return `${beta.toPrecision(3)} [${standardError.toFixed(3)}]`;
+}
+
+function getRescaledBeta({ rescaledAbsBeta, rescaledDirection }: VariantRow) {
+  if (typeof rescaledAbsBeta !== "number") return null;
+  return rescaledDirection === -1 ? -rescaledAbsBeta : rescaledAbsBeta;
+}
+
+function getColumns({ leadVariantId }: getColumnsType): OtTableColumn<VariantRow>[] {
   return [
     {
-      id: "variant.id",
+      id: "variantId",
       label: "Variant",
       enableHiding: false,
-      comparator: variantComparator(d => d?.variant),
-      sortable: true,
-      filterValue: ({ variant: v }) =>
-        `${v?.chromosome}_${v?.position}_${v?.referenceAllele}_${v?.alternateAllele}`,
-      renderCell: ({ variant }) => {
-        if (!variant) return naLabel;
-        const { id: variantId, referenceAllele, alternateAllele } = variant;
+      sortField: CredibleSetVariantsSortField.Variant,
+      // For now, attach all search fields to the first column.
+      searchFields: Object.values(CredibleSetVariantsSearchField),
+      renderCell: ({ variantId, referenceAllele, alternateAllele }) => {
         const displayElement = (
           <Link asyncTooltip to={`/variant/${variantId}`}>
             <DisplayVariantId
@@ -56,21 +122,52 @@ function getColumns({ leadVariantId }: getColumnsType) {
         }
         return displayElement;
       },
-      exportValue: ({ variant }) => variant?.id,
+      exportValue: ({ variantId }) => variantId,
+    },
+    {
+      id: "sampleSize",
+      label: "Sample size",
+      group: REPORTED_GROUP,
+      numeric: true,
+      sortField: CredibleSetVariantsSortField.SampleSize,
+      tooltip: "Sample size for this variant",
+      renderCell: ({ sampleSize }) => {
+        if (typeof sampleSize !== "number") return naLabel;
+        return sampleSize.toLocaleString();
+      },
+    },
+    {
+      id: "effectAlleleFrequency",
+      label: "EAF",
+      group: REPORTED_GROUP,
+      numeric: true,
+      sortField: CredibleSetVariantsSortField.EffectAlleleFrequency,
+      tooltip: "Effect allele frequency of this variant",
+      renderCell: ({ effectAlleleFrequency }) => {
+        if (typeof effectAlleleFrequency !== "number") return naLabel;
+        return effectAlleleFrequency.toPrecision(3);
+      },
+    },
+    {
+      id: "reportedBeta",
+      label: "Effect",
+      exportLabel: "Univariate effect",
+      group: REPORTED_GROUP,
+      numeric: true,
+      sortField: CredibleSetVariantsSortField.ReportedBeta,
+      tooltip:
+        "Beta with respect to the ALT allele, as reported by the source, followed by its standard error in brackets. Not comparable across studies",
+      renderCell: ({ reportedBeta, reportedStandardError }) =>
+        formatEffect(reportedBeta, reportedStandardError) ?? naLabel,
+      exportValue: ({ reportedBeta, reportedStandardError }) =>
+        formatEffect(reportedBeta, reportedStandardError),
     },
     {
       id: "pValue",
       label: "P-value",
+      group: REPORTED_GROUP,
       numeric: true,
-      comparator: (a, b) =>
-        mantissaExponentComparator(
-          a?.pValueMantissa,
-          a?.pValueExponent,
-          b?.pValueMantissa,
-          b?.pValueExponent
-        ),
-      sortable: true,
-      filterValue: false,
+      sortField: CredibleSetVariantsSortField.PValue,
       renderCell: ({ pValueMantissa, pValueExponent }) => {
         if (typeof pValueMantissa !== "number" || typeof pValueExponent !== "number")
           return naLabel;
@@ -82,34 +179,36 @@ function getColumns({ leadVariantId }: getColumnsType) {
       },
     },
     {
-      id: "beta",
-      label: "Beta",
+      id: "conditionalBeta",
+      label: "Effect",
+      exportLabel: "Conditional effect",
+      group: FINE_MAPPING_GROUP,
       numeric: true,
-      filterValue: false,
-      sortable: true,
-      tooltip: "Beta with respect to the ALT allele",
-      renderCell: ({ beta }) => {
-        if (typeof beta !== "number") return naLabel;
-        return beta.toPrecision(3);
-      },
+      sortField: CredibleSetVariantsSortField.ConditionalBeta,
+      tooltip:
+        "Effect of this variant from fine-mapping, conditional on the other signals in the locus, followed by its standard error in brackets",
+      renderCell: ({ conditionalBeta, conditionalStandardError }) =>
+        formatEffect(conditionalBeta, conditionalStandardError) ?? naLabel,
+      exportValue: ({ conditionalBeta, conditionalStandardError }) =>
+        formatEffect(conditionalBeta, conditionalStandardError),
     },
     {
-      id: "standardError",
-      label: "Standard error",
+      id: "rescaledBeta",
+      label: "Rescaled effect",
+      group: FINE_MAPPING_GROUP,
       numeric: true,
-      filterValue: false,
+      sortField: CredibleSetVariantsSortField.RescaledAbsBeta,
       tooltip:
-        "Standard Error: Estimate of the standard deviation of the sampling distribution of the beta",
-      renderCell: ({ standardError }) => {
-        if (typeof standardError !== "number") return naLabel;
-        return standardError.toFixed(3);
-      },
+        "Effect rescaled to be comparable across studies (signed by its direction), followed by its standard error in brackets. Sorted by absolute size",
+      renderCell: row => formatEffect(getRescaledBeta(row), row.rescaledStandardError) ?? naLabel,
+      exportValue: row => formatEffect(getRescaledBeta(row), row.rescaledStandardError),
     },
     {
       id: "r2Overall",
       label: "LD (r²)",
-      filterValue: false,
+      group: FINE_MAPPING_GROUP,
       numeric: true,
+      sortField: CredibleSetVariantsSortField.R2Overall,
       tooltip: "Linkage disequilibrium with the lead variant",
       renderCell: ({ r2Overall }) => {
         if (typeof r2Overall !== "number") return naLabel;
@@ -117,59 +216,47 @@ function getColumns({ leadVariantId }: getColumnsType) {
       },
     },
     {
+      id: "logBayesFactor",
+      label: "log(BF)",
+      group: FINE_MAPPING_GROUP,
+      numeric: true,
+      tooltip:
+        "Natural logarithm of the Bayes Factor indicating relative likelihood of the variant being causal",
+      sortField: CredibleSetVariantsSortField.LogBayesFactor,
+      renderCell: ({ logBayesFactor }) => {
+        if (typeof logBayesFactor !== "number") return naLabel;
+        return logBayesFactor.toPrecision(3);
+      },
+    },
+    {
       id: "posteriorProbability",
-      label: "Posterior Probability",
-      filterValue: false,
+      label: "PIP",
+      exportLabel: "Posterior inclusion probability",
+      group: FINE_MAPPING_GROUP,
       numeric: true,
       tooltip:
         "Posterior inclusion probability that this variant is causal within the fine-mapped credible set",
-      comparator: (rowA, rowB) => {
-        const aPosterior = rowA?.posteriorProbability;
-        const bPosterior = rowB?.posteriorProbability;
-        if (aPosterior === bPosterior) {
-          if (rowA?.variant.id === leadVariantId) return 1;
-          else if (rowB?.variant.id === leadVariantId) return -1;
-          return 0;
-        }
-        return aPosterior - bPosterior;
-      },
-      sortable: true,
+      sortField: DEFAULT_SORT.field,
       renderCell: ({ posteriorProbability }) => {
         if (typeof posteriorProbability !== "number") return naLabel;
         return posteriorProbability.toPrecision(3);
       },
     },
     {
-      id: "logBF",
-      label: "log(BF)",
-      numeric: true,
-      tooltip:
-        "Natural logarithm of the Bayes Factor indicating relative likelihood of the variant being causal",
-      filterValue: false,
-      sortable: true,
-      renderCell: ({ logBF }) => {
-        if (typeof logBF !== "number") return naLabel;
-        return logBF.toPrecision(3);
-      },
-    },
-    {
-      id: "variant.mostSevereConsequence.label",
+      id: "mostSevereConsequenceLabel",
       label: "Predicted consequence",
       tooltip: "Most severe consequence of the variant. Source: Ensembl VEP",
-
-      renderCell: ({ variant }) => {
-        const mostSevereConsequence = variant?.mostSevereConsequence;
-        if (!mostSevereConsequence) return naLabel;
-        const displayElement = (
-          <Link external to={identifiersOrgLink("SO", mostSevereConsequence.id.slice(3))}>
-            {formatVariantConsequenceLabel(mostSevereConsequence.label)}
+      renderCell: ({ mostSevereConsequenceId, mostSevereConsequenceLabel }) => {
+        if (!mostSevereConsequenceLabel) return naLabel;
+        const label = formatVariantConsequenceLabel(mostSevereConsequenceLabel);
+        if (!mostSevereConsequenceId) return label;
+        return (
+          <Link external to={identifiersOrgLink("SO", mostSevereConsequenceId.slice(3))}>
+            {label}
           </Link>
         );
-        return displayElement;
       },
-      exportValue: ({ variant }) => {
-        return variant?.mostSevereConsequence.label;
-      },
+      exportValue: ({ mostSevereConsequenceLabel }) => mostSevereConsequenceLabel,
     },
   ];
 }
@@ -181,20 +268,20 @@ type BodyProps = {
 };
 
 function Body({ id, leadVariantId, entity }: BodyProps) {
-  const variables = {
-    studyLocusId: id,
-    size: table5HChunkSize,
-    index: 0,
-  };
-
-  const request = useBatchQuery({
-    query: VARIANTS_QUERY,
-    variables,
-    dataPath: "credibleSet.locus",
-    size: table5HChunkSize,
+  const variables = { credibleSetId: id };
+  const request = useQuery(VARIANTS_QUERY, {
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [
+        {
+          key: DEFAULT_SORT.field,
+          direction: DEFAULT_SORT.desc ? SortDirection.Descending : SortDirection.Ascending,
+        },
+      ],
+    },
   });
-
-  if (request.loading) return <SectionLoader />;
 
   const columns = getColumns({
     leadVariantId,
@@ -205,21 +292,19 @@ function Body({ id, leadVariantId, entity }: BodyProps) {
       definition={definition}
       entity={entity}
       request={request}
-      showContentLoading
-      loadingMessage="Loading data. This may take some time..."
       renderDescription={() => <Description />}
       renderBody={() => {
         return (
-          <OtTable
-            showGlobalFilter
+          <OtTableServer<VariantRow>
             dataDownloader
             dataDownloaderFileStem={`${id}-credibleset`}
-            sortBy="posteriorProbability"
-            order="desc"
+            dataPath="credibleSet.locusView"
+            pageSize={PAGE_SIZE}
+            sortBy={DEFAULT_SORT.id}
+            order={DEFAULT_SORT.desc ? "desc" : "asc"}
+            globalFilterPlaceholderText="Search variant ID or consequence…"
             columns={columns}
-            loading={request.loading}
-            rows={request.data?.credibleSet.locus.rows}
-            query={VARIANTS_QUERY.loc.source.body}
+            query={VARIANTS_QUERY}
             variables={variables}
           />
         );

@@ -1,32 +1,34 @@
-query VariantsQuery($studyLocusId: String!, $size: Int!, $index: Int!) {
-  credibleSet(studyLocusId: $studyLocusId) {
-    variant {
-      id
-      referenceAllele
-      alternateAllele
-    }
-    studyLocusId
-    locus(page: { size: $size, index: $index }) {
+query VariantsQuery(
+  $credibleSetId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $sort: [CredibleSetVariantsSort!]! = []
+  $search: CredibleSetVariantsSearch
+) {
+  credibleSet(credibleSetId: $credibleSetId) {
+    credibleSetId
+    locusView(page: { index: $index, size: $size }, sort: $sort, search: $search) {
       count
       rows {
-        logBF
+        variantId
+        referenceAllele
+        alternateAllele
+        mostSevereConsequenceId
+        mostSevereConsequenceLabel
+        logBayesFactor
         posteriorProbability
-        variant {
-          id
-          chromosome
-          position
-          referenceAllele
-          alternateAllele
-          mostSevereConsequence {
-            id
-            label
-          }
-        }
         pValueMantissa
         pValueExponent
-        beta
-        standardError
+        reportedBeta
+        reportedStandardError
         r2Overall
+        sampleSize
+        effectAlleleFrequency
+        conditionalBeta
+        conditionalStandardError
+        rescaledAbsBeta
+        rescaledStandardError
+        rescaledDirection
       }
     }
   }

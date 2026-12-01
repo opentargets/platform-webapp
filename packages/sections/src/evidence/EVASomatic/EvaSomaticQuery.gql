@@ -1,40 +1,28 @@
-query EvaSomaticQuery($ensemblId: String!, $efoId: String!, $size: Int!, $cursor: String) {
+query EvaSomaticQuery($ensemblId: String!, $efoId: String!, $index: Int! = 0, $size: Int! = 10) {
   disease(efoId: $efoId) {
     id
-    eva_somatic: evidences(
-      ensemblIds: [$ensemblId]
-      enableIndirect: true
-      datasourceIds: ["eva_somatic"]
-      size: $size
-      cursor: $cursor
-    ) {
-      cursor
-      count
-      rows {
-        disease {
-          id
-          name
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      evaSomatic(page: { index: $index, size: $size }) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          diseaseFromSource
+          cohortPhenotypes
+          variantId
+          variantHgvsId
+          variantReferenceAllele
+          variantAlternateAllele
+          variantRsId
+          directionOnTarget
+          directionOnTrait
+          studyId
+          clinicalSignificances
+          allelicRequirements
+          alleleOrigins
+          confidence
+          literature
         }
-        variant {
-          hgvsId
-        }
-        directionOnTarget
-        directionOnTrait
-        diseaseFromSource
-        variant {
-          id
-          hgvsId
-          referenceAllele
-          alternateAllele
-        }
-        variantRsId
-        studyId
-        clinicalSignificances
-        allelicRequirements
-        alleleOrigins
-        confidence
-        literature
-        cohortPhenotypes
       }
     }
   }

@@ -1,10 +1,7 @@
 fragment GenomicsEnglandSummaryFragment on Disease {
-  genomicsEngland: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["genomics_england"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    genomicsEnglandPanelApp(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

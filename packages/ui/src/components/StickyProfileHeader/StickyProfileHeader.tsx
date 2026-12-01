@@ -26,7 +26,7 @@ type WidgetDefinition = {
 };
 
 type StickyProfileHeaderProps = {
-  title: string;
+  title: ReactNode;
   Icon?: IconProp;
   externalLinks?: ReactNode;
   widgets: { definition: WidgetDefinition }[];
@@ -120,7 +120,10 @@ function StickyProfileHeader({
             )}
           </Box>
 
-          <WidgetSelector onClick={(event) => setAnchorEl(event.currentTarget)}>
+          <WidgetSelector
+            onClick={(event) => setAnchorEl(event.currentTarget)}
+            data-testid="sticky-section-selector"
+          >
             <Avatar sx={{ width: 24, height: 24, fontSize: "0.7rem", ...avatarSx(activeHasData) }}>
               {createShortName(activeWidget.definition)}
             </Avatar>

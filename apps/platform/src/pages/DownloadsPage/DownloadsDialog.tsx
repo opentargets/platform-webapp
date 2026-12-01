@@ -1,4 +1,4 @@
-import { Params, useNavigate, useParams } from "react-router";
+import { Params, useLocation, useNavigate, useParams } from "react-router";
 
 import DownloadsSchema from "./DownloadsSchema";
 import DownloadsAccessOptions from "./DownloadsAccessOptions";
@@ -19,6 +19,8 @@ function DownloadsDialog() {
   const { state } = useContext(DownloadsContext);
   const { downloadsRow, downloadsView }: Readonly<Params<string>> = useParams();
   const navigate = useNavigate();
+  // Keep the page's query string (e.g. ?view=network) across dialog navigation
+  const { search } = useLocation();
 
   const currentDataRow = useMemo(() => {
     return state.rows.filter(e => e["@id"] === `${downloadsRow}-fileset`);
@@ -41,12 +43,12 @@ function DownloadsDialog() {
   };
 
   function handleClose() {
-    navigate("/downloads");
+    navigate({ pathname: "/downloads", search });
   }
 
   function switchDisplayMode() {
-    if (downloadsView === "access") navigate(`/downloads/${downloadsRow}/schema`);
-    else navigate(`/downloads/${downloadsRow}/access`);
+    if (downloadsView === "access") navigate({ pathname: `/downloads/${downloadsRow}/schema`, search });
+    else navigate({ pathname: `/downloads/${downloadsRow}/access`, search });
   }
 
   function getDisplayText() {
@@ -63,6 +65,7 @@ function DownloadsDialog() {
   return (
     <Dialog
       open={true}
+      data-testid="dataset-dialog"
       onClose={handleClose}
       aria-labelledby="scroll-dialog-title"
       aria-describedby="scroll-dialog-description"
@@ -79,7 +82,12 @@ function DownloadsDialog() {
     >
       <DialogTitle id="scroll-dialog-title">
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-          <Typography variant="h6" component="div" sx={{ fontWeight: "bold" }}>
+          <Typography
+            variant="h6"
+            component="div"
+            data-testid="dataset-dialog-title"
+            sx={{ fontWeight: "bold" }}
+          >
             Dataset: {downloadsRow}
           </Typography>
           <CopyUrlButton tooltipTitle={`Copy URL for ${downloadsRow} dataset `} />
@@ -89,8 +97,10 @@ function DownloadsDialog() {
         {VEIW_MAP[downloadsView]}
       </DialogContent>
       <DialogActions sx={{ mb: 2, mx: 2, display: "flex", justifyContent: "space-between" }}>
-        <Button onClick={switchDisplayMode}>{getDisplayText()}</Button>
-        <Button onClick={handleClose}>Close</Button>
+        <Button onClick={switchDisplayMode} data-testid="dataset-dialog-switch">{getDisplayText()}</Button>
+        <Button onClick={handleClose} data-testid="dataset-dialog-close">
+          Close
+        </Button>
       </DialogActions>
     </Dialog>
   );

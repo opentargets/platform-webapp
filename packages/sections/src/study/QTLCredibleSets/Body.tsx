@@ -1,63 +1,103 @@
 import { useQuery } from "@apollo/client";
 import {
-  Link,
-  SectionItem,
-  ScientificNotation,
-  DisplayVariantId,
-  OtTable,
-  Navigate,
-  Tooltip,
+  credsetConfidenceLabels,
+  fineMappingMethodLabels,
+  naLabel,
+  SortDirection,
+  type StudyCredibleSet,
+  type StudyCredibleSetsSearch,
+  StudyCredibleSetsSearchField,
+  type StudyCredibleSetsSort,
+  StudyCredibleSetsSortField,
+} from "@ot/constants";
+import type { ReactElement } from "react";
+import {
   ClinvarStars,
+  DisplayVariantId,
+  Link,
+  Navigate,
+  type OtTableColumn,
+  OtTableServer,
+  ScientificNotation,
+  SectionItem,
+  Tooltip,
 } from "ui";
-import { naLabel, credsetConfidenceMap } from "@ot/constants";
+import { typedDocument } from "../../utils/typedDocument";
 import { definition } from ".";
 import Description from "./Description";
-import QTL_CREDIBLE_SETS_QUERY from "./QTLCredibleSetsQuery.gql";
-import { mantissaExponentComparator, nullishComparator, variantComparator } from "@ot/utils";
+import QTL_CREDIBLE_SETS_QUERY_DOCUMENT from "./QTLCredibleSetsQuery.gql";
 
-const columns = [
+type StudyRow = Pick<
+  StudyCredibleSet,
+  | "credibleSetId"
+  | "leadVariantId"
+  | "leadReferenceAllele"
+  | "leadAlternateAllele"
+  | "pValueMantissa"
+  | "pValueExponent"
+  | "beta"
+  | "locusSize"
+  | "fineMappingMethod"
+  | "confidence"
+>;
+
+type QueryData = {
+  study?: {
+    id: string;
+    credibleSetsView: { count: number; rows: StudyRow[] };
+  } | null;
+};
+
+type QueryVariables = {
+  studyId: string;
+  index: number;
+  size: number;
+  sort: StudyCredibleSetsSort[];
+  search?: StudyCredibleSetsSearch;
+};
+
+const QTL_CREDIBLE_SETS_QUERY = typedDocument<QueryData, QueryVariables>(
+  QTL_CREDIBLE_SETS_QUERY_DOCUMENT
+);
+
+const PAGE_SIZE = 10;
+const DEFAULT_SORT = {
+  id: "pValue",
+  field: StudyCredibleSetsSortField.PValue,
+};
+
+const columns: OtTableColumn<StudyRow>[] = [
   {
-    id: "studyLocusId",
+    id: "credibleSetId",
     label: "Credible set",
     sticky: true,
-    renderCell: ({ studyLocusId }) => <Navigate to={`/credible-set/${studyLocusId}`} />,
+    renderCell: ({ credibleSetId }) => <Navigate to={`/credible-set/${credibleSetId}`} />,
   },
   {
     id: "leadVariant",
     label: "Lead variant",
-    comparator: variantComparator(d => d?.variant),
-    sortable: true,
-    filterValue: ({ variant: v }) =>
-      `${v?.chromosome}_${v?.position}_${v?.referenceAllele}_${v?.alternateAllele}`,
-    renderCell: ({ variant }) => {
-      if (!variant) return naLabel;
-      const { id: variantId, referenceAllele, alternateAllele } = variant;
+    sortField: StudyCredibleSetsSortField.LeadVariant,
+    searchFields: [StudyCredibleSetsSearchField.LeadVariantId],
+    renderCell: ({ leadVariantId, leadReferenceAllele, leadAlternateAllele }) => {
+      if (!leadVariantId) return naLabel;
       return (
-        <Link asyncTooltip to={`/variant/${variantId}`}>
+        <Link asyncTooltip to={`/variant/${leadVariantId}`}>
           <DisplayVariantId
-            variantId={variantId}
-            referenceAllele={referenceAllele}
-            alternateAllele={alternateAllele}
+            variantId={leadVariantId}
+            referenceAllele={leadReferenceAllele}
+            alternateAllele={leadAlternateAllele}
             expand={false}
           />
         </Link>
       );
     },
-    exportValue: ({ variant }) => variant?.id,
+    exportValue: ({ leadVariantId }) => leadVariantId,
   },
   {
     id: "pValue",
     label: "P-value",
     numeric: true,
-    comparator: (a, b) =>
-      mantissaExponentComparator(
-        a?.pValueMantissa,
-        a?.pValueExponent,
-        b?.pValueMantissa,
-        b?.pValueExponent
-      ),
-    sortable: true,
-    filterValue: false,
+    sortField: DEFAULT_SORT.field,
     renderCell: ({ pValueMantissa, pValueExponent }) => {
       if (typeof pValueMantissa !== "number" || typeof pValueExponent !== "number") return naLabel;
       return <ScientificNotation number={[pValueMantissa, pValueExponent]} dp={2} />;
@@ -71,8 +111,7 @@ const columns = [
     id: "beta",
     label: "Beta",
     numeric: true,
-    sortable: true,
-    filterValue: false,
+    sortField: StudyCredibleSetsSortField.Beta,
     tooltip: "Beta with respect to the ALT allele",
     renderCell: ({ beta }) => {
       if (typeof beta !== "number") return naLabel;
@@ -80,8 +119,12 @@ const columns = [
     },
   },
   {
-    id: "finemappingMethod",
+    id: "fineMappingMethod",
     label: "Fine-mapping method",
+    renderCell: ({ fineMappingMethod }) =>
+      fineMappingMethodLabels[fineMappingMethod] ?? fineMappingMethod ?? naLabel,
+    exportValue: ({ fineMappingMethod }) =>
+      fineMappingMethodLabels[fineMappingMethod] ?? fineMappingMethod,
   },
   {
     id: "confidence",
@@ -99,33 +142,25 @@ const columns = [
         for more details.
       </>
     ),
-    sortable: true,
-    comparator: nullishComparator(
-      (a, b) => a - b,
-      row => credsetConfidenceMap?.[row.confidence],
-      false
-    ),
+    sortField: StudyCredibleSetsSortField.Confidence,
     renderCell: ({ confidence }) => {
       if (!confidence) return naLabel;
       return (
-        <Tooltip title={confidence} style="">
-          <ClinvarStars num={credsetConfidenceMap[confidence]} />
+        <Tooltip title={credsetConfidenceLabels[confidence]} style="">
+          <ClinvarStars num={confidence} />
         </Tooltip>
       );
     },
-    filterValue: ({ confidence }) => credsetConfidenceMap[confidence],
   },
   {
     id: "credibleSetSize",
     label: "Credible set size",
-    comparator: (a, b) => a.locus?.count - b.locus?.count,
-    sortable: true,
+    sortField: StudyCredibleSetsSortField.LocusSize,
     numeric: true,
-    filterValue: false,
-    renderCell: ({ locus }) => {
-      return typeof locus?.count === "number" ? locus.count.toLocaleString() : naLabel;
+    renderCell: ({ locusSize }) => {
+      return typeof locusSize === "number" ? locusSize.toLocaleString() : naLabel;
     },
-    exportValue: ({ locus }) => locus?.count,
+    exportValue: ({ locusSize }) => locusSize,
   },
 ];
 
@@ -134,13 +169,15 @@ type BodyProps = {
   entity: string;
 };
 
-function Body({ id, entity }: BodyProps) {
-  const variables = {
-    studyId: id,
-  };
-
+function Body({ id, entity }: BodyProps): ReactElement {
+  const variables = { studyId: id };
   const request = useQuery(QTL_CREDIBLE_SETS_QUERY, {
-    variables,
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [{ key: DEFAULT_SORT.field, direction: SortDirection.Ascending }],
+    },
   });
 
   return (
@@ -148,17 +185,18 @@ function Body({ id, entity }: BodyProps) {
       definition={definition}
       entity={entity}
       request={request}
-      renderDescription={() => <Description studyId={request.data?.study.id} />}
+      renderDescription={() => <Description studyId={id} />}
       renderBody={() => (
-        <OtTable
+        <OtTableServer<StudyRow>
           dataDownloader
           dataDownloaderFileStem={`${id}-qtl-credible-sets-studies`}
-          showGlobalFilter
-          sortBy="pValue"
+          dataPath="study.credibleSetsView"
+          pageSize={PAGE_SIZE}
+          sortBy={DEFAULT_SORT.id}
+          order="asc"
+          globalFilterPlaceholderText="Search lead variant ID"
           columns={columns}
-          loading={request.loading}
-          rows={request.data?.study.credibleSets.rows}
-          query={QTL_CREDIBLE_SETS_QUERY.loc.source.body}
+          query={QTL_CREDIBLE_SETS_QUERY}
           variables={variables}
         />
       )}

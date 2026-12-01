@@ -1,10 +1,7 @@
 fragment ClinGenSummaryFragment on Disease {
-  clingenSummary: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["clingen"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    clingen(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

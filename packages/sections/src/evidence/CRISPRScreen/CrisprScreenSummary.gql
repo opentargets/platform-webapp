@@ -1,10 +1,7 @@
 fragment CrisprScreenSummary on Disease {
-  CrisprScreenSummary: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["crispr_screen"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    crisprScreen(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

@@ -1,10 +1,7 @@
 fragment IntOgenSummaryFragment on Disease {
-  intOgen: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["intogen"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    intogen(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

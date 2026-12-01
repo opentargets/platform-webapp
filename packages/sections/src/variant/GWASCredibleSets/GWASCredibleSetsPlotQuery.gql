@@ -1,0 +1,21 @@
+query VariantGWASCredibleSetsPlotQuery($variantId: String!) {
+  variant(variantId: $variantId) {
+    referenceAllele
+    alternateAllele
+    credibleSetsView(
+      studyTypes: [gwas]
+      page: { index: 0, size: 10000 }
+    ) {
+      rows {
+        credibleSetId
+        pValueMantissa
+        pValueExponent
+        beta
+        leadVariantId
+        diseaseTherapeuticAreas {
+          id
+        }
+      }
+    }
+  }
+}

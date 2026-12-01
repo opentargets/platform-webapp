@@ -1,10 +1,7 @@
 fragment IMCPSummaryFragment on Disease {
-  impc: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["impc"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    impc(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

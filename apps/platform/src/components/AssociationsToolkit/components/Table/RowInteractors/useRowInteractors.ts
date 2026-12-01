@@ -5,6 +5,7 @@ import {
   getInteractorIds,
   getInitialLoadingData,
   INTERACTORS_SOURCES,
+  getAssociationsQueryVariables,
 } from "../../../associationsUtils";
 import { columnAdvanceControl } from "../../../types";
 
@@ -35,9 +36,7 @@ interface UseRowInteractorsOptions {
   id?: string;
   index?: number;
   size?: number;
-  filter?: string;
   source?: string;
-  enableIndirect?: boolean;
   datasources?: columnAdvanceControl[];
   rowsFilter?: string[];
   entityInteractors?: string | null;
@@ -56,9 +55,7 @@ function useRowInteractors({
     id = "",
     index = 0,
     size = 50,
-    filter = "",
     source = INTERACTORS_SOURCES.INTACT,
-    enableIndirect = false,
     datasources = [],
     rowsFilter = [],
     entityInteractors = null,
@@ -83,18 +80,7 @@ function useRowInteractors({
       const rowInteractorsId = id;
       const rowInteractorsSource = source;
 
-      const targetRowInteractorsRequest = await client.query({
-        query,
-        variables: {
-          scoreThreshold,
-          sourceDatabase: rowInteractorsSource,
-          ensgId: rowInteractorsId,
-          index: 0,
-          size: 3000,
-        },
-      });
-
-      if (!targetRowInteractorsRequest?.data?.target?.interactions?.rows) {
+      const setEmpty = (error: boolean) => {
         if (isCurrent) {
           setState({
             interactorsMetadata: { count: 0 },
@@ -102,54 +88,68 @@ function useRowInteractors({
             initialLoading: false,
             count: 0,
             data: [],
+            error,
+          });
+        }
+      };
+
+      try {
+        const targetRowInteractorsRequest = await client.query({
+          query,
+          variables: {
+            scoreThreshold,
+            sourceDatabase: rowInteractorsSource,
+            ensgId: rowInteractorsId,
+            index: 0,
+            size: 3000,
+          },
+        });
+
+        const interactorsIds = getInteractorIds(targetRowInteractorsRequest);
+
+        // No interactors means nothing to look up. The associations query can't be asked for
+        // them anyway: the API rejects a page size of 0, and an empty `Bs` means no filter.
+        if (interactorsIds.length === 0) {
+          setEmpty(false);
+          return;
+        }
+
+        const interactorsAssociationsRequest = await client.query({
+          query: associationsQuery,
+          variables: getAssociationsQueryVariables({
+            id: diseaseId!,
+            index,
+            size: interactorsIds.length,
+            sortBy,
+            rowsFilter: interactorsIds as string[],
+            entitySearch,
+            datasources,
+          }),
+        });
+
+        const interactorsAssociations = getAssociationsData(
+          entity!,
+          interactorsAssociationsRequest.data
+        );
+
+        const interactorsAssociationsWithScore = addInteractorScore(
+          interactorsAssociations,
+          targetRowInteractorsRequest.data.target.interactions.rows
+        );
+
+        if (isCurrent) {
+          setState({
+            interactorsMetadata: targetRowInteractorsRequest.data.target.interactions,
+            loading: false,
+            initialLoading: false,
+            count: interactorsAssociationsWithScore.length,
+            data: interactorsAssociationsWithScore,
             error: false,
           });
         }
-        return;
-      }
-
-      const interactorsIds = getInteractorIds(targetRowInteractorsRequest);
-
-      const interactorsAssociationsRequest = await client.query({
-        query: associationsQuery,
-        variables: {
-          id: diseaseId,
-          index,
-          size: interactorsIds.length,
-          filter,
-          sortBy,
-          enableIndirect,
-          isDirect: !enableIndirect,
-          rowsFilter: interactorsIds,
-          entitySearch,
-          datasources: datasources.map(el => ({
-            id: el.id,
-            weight: el.weight,
-            propagate: el.propagate,
-            required: el.required,
-          })),
-        },
-      });
-
-      const interactorsAssociations = getAssociationsData(
-        entity!,
-        interactorsAssociationsRequest.data
-      );
-
-      const interactorsAssociationsWithScore = addInteractorScore(
-        interactorsAssociations,
-        targetRowInteractorsRequest.data.target.interactions.rows
-      );
-
-      if (isCurrent) {
-        setState({
-          interactorsMetadata: targetRowInteractorsRequest.data.target.interactions,
-          loading: false,
-          initialLoading: false,
-          count: interactorsAssociationsWithScore.length,
-          data: interactorsAssociationsWithScore,
-          error: false,
-        });
+      } catch {
+        // A failed request would otherwise leave the panel loading forever.
+        setEmpty(true);
       }
     }
     if (isCurrent) getInteractors();

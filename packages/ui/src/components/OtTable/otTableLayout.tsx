@@ -10,10 +10,8 @@ export const OtTableContainer = styled("table")(({ theme }) => ({
       "&:hover": {
         backgroundColor: "transparent",
       },
-      "&:first-of-type:not(:last-child)": {
-        "& th:not(:last-child)": {
-          borderRight: `1px solid ${theme.palette.grey[300]}`,
-        },
+      "&:not(:last-child)": {
+        borderBottom: "none",
       },
     },
   },
@@ -33,7 +31,7 @@ export const OtTableContainer = styled("table")(({ theme }) => ({
 
 export const OtTableHeader = styled("div", {
   shouldForwardProp: (prop) => prop !== "canBeSorted" && prop !== "numeric",
-})(({ theme, canBeSorted, numeric }) =>
+})<{ canBeSorted?: boolean; numeric?: boolean }>(({ theme, canBeSorted, numeric }) =>
   theme.unstable_sx({
     display: "flex",
     flexDirection: "row",
@@ -61,8 +59,23 @@ export const FontAwesomeIconPadded = styled(FontAwesomeIcon)(({ theme }) => ({
 }));
 
 export const OtTH = styled("th", {
-  shouldForwardProp: (prop) => prop !== "stickyColumn",
-})(({ theme, stickyColumn }) => ({
+  shouldForwardProp: (prop) => prop !== "stickyColumn" && prop !== "isGroupHeader",
+})<{ stickyColumn?: boolean; isGroupHeader?: boolean }>(({ theme, stickyColumn, isGroupHeader }) => ({
+  ...(isGroupHeader && {
+    position: "relative",
+    "& > div": {
+      justifyContent: "center",
+    },
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      bottom: 0,
+      left: "8px",
+      right: "16px",
+      borderBottom: `1px solid ${theme.palette.grey[600]}`,
+      pointerEvents: "none",
+    },
+  }),
   ...(stickyColumn && {
     left: "0",
     position: "sticky",
@@ -73,7 +86,7 @@ export const OtTH = styled("th", {
 
 export const OtTD = styled("td", {
   shouldForwardProp: (prop) => prop !== "stickyColumn",
-})(({ theme, stickyColumn }) => ({
+})<{ stickyColumn?: boolean }>(({ theme, stickyColumn }) => ({
   ...(stickyColumn && {
     left: "0",
     position: "sticky",
@@ -84,20 +97,21 @@ export const OtTD = styled("td", {
 
 export const OtTR = styled("tr", {
   shouldForwardProp: (prop) => prop !== "enableRowSelection" && prop !== "isSelected",
-})(({ theme, enableRowSelection, isSelected }) =>
-  theme.unstable_sx({
-    ...(enableRowSelection && {
-      cursor: "pointer",
-    }),
-    ...(isSelected && {
-      backgroundColor: theme.palette.grey[100],
-    }),
-  })
+})<{ enableRowSelection?: boolean; isSelected?: boolean }>(
+  ({ theme, enableRowSelection, isSelected }) =>
+    theme.unstable_sx({
+      ...(enableRowSelection && {
+        cursor: "pointer",
+      }),
+      ...(isSelected && {
+        backgroundColor: theme.palette.grey[100],
+      }),
+    })
 );
 
 export const OtTableHeaderText = styled(Box, {
   shouldForwardProp: (prop) => prop !== "verticalHeader",
-})(({ theme, verticalHeader }) =>
+})<{ verticalHeader?: boolean }>(({ theme, verticalHeader }) =>
   theme.unstable_sx({
     typography: "subtitle2",
     ...(verticalHeader && {
@@ -111,7 +125,7 @@ export const OtTableHeaderText = styled(Box, {
 
 export const OtTableCellContainer = styled(Box, {
   shouldForwardProp: (prop) => prop !== "numeric",
-})(({ theme, numeric }) =>
+})<{ numeric?: boolean }>(({ theme, numeric }) =>
   theme.unstable_sx({
     typography: "body2",
     ...(numeric && {

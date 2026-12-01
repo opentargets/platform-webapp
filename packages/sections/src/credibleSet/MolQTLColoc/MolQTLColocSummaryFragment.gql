@@ -1,5 +1,5 @@
 fragment MolQTLColocSummaryFragment on CredibleSet {
-  molqtlcolocalisation: colocalisation(
+  molqtlcolocalisation: colocalisationView(
     studyTypes: [scsqtl, sceqtl, scpqtl, sctuqtl, sqtl, eqtl, pqtl, tuqtl]
     page: { size: 1, index: 0 }
   ) {

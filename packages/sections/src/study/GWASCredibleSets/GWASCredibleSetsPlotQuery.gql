@@ -1,0 +1,13 @@
+query StudyGWASCredibleSetsPlotQuery($studyId: String!) {
+  study(studyId: $studyId) {
+    credibleSetsView(page: { index: 0, size: 10000 }) {
+      rows {
+        credibleSetId
+        leadChromosome
+        leadPosition
+        pValueMantissa
+        pValueExponent
+      }
+    }
+  }
+}

@@ -1,13 +1,13 @@
-import { gql } from "@apollo/client";
 import type { ApolloClient, NormalizedCacheObject } from "@apollo/client";
+import { gql } from "@apollo/client";
 import type { Gene } from "../../../types";
 
 /**
  * Query to map gene symbols to target IDs using the mapIds endpoint
  */
 const MAP_IDS_QUERY = gql`
-  query MapIdsToTargets($queryTerms: [String!]!) {
-    mapIds(queryTerms: $queryTerms, entityNames: ["target"]) {
+  query MapIdsToTargets($queryTerms: [String!]!, $entityNames: [EntityType!]) {
+    mapIds(queryTerms: $queryTerms, entityNames: $entityNames) {
       mappings {
         hits {
           id
@@ -47,7 +47,7 @@ async function fetchMapIdsChunk(
 ): Promise<MapIdsMapping[]> {
   const result = await client.query({
     query: MAP_IDS_QUERY,
-    variables: { queryTerms },
+    variables: { queryTerms, entityNames: ["target"] },
   });
   return result.data?.mapIds?.mappings || [];
 }

@@ -1,24 +1,24 @@
-query QTLCredibleSetsQuery($studyId: String!) {
+query StudyQTLCredibleSetsQuery(
+  $studyId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $sort: [StudyCredibleSetsSort!]! = []
+  $search: StudyCredibleSetsSearch
+) {
   study(studyId: $studyId) {
     id
-    credibleSets(page: { size: 2000, index: 0 }) {
+    credibleSetsView(page: { index: $index, size: $size }, sort: $sort, search: $search) {
       count
       rows {
-        studyLocusId
-        variant {
-          id
-          chromosome
-          position
-          referenceAllele
-          alternateAllele
-        }
+        credibleSetId
+        leadVariantId
+        leadReferenceAllele
+        leadAlternateAllele
         pValueMantissa
         pValueExponent
         beta
-        locus {
-          count
-        }
-        finemappingMethod
+        locusSize
+        fineMappingMethod
         confidence
       }
     }

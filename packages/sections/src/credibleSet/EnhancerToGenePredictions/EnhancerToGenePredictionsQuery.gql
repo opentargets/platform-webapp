@@ -1,11 +1,17 @@
-query EnhancerToGenePredictionsQuery($studyLocusId: String!) {
-  credibleSet(studyLocusId: $studyLocusId) {
-    studyLocusId
-    variant {
-      id
+query CredibleSetEnhancerToGenePredictionsQuery(
+  $credibleSetId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $sort: [EnhancerToGeneSort!]! = []
+  $search: EnhancerToGeneSearch
+) {
+  credibleSet(credibleSetId: $credibleSetId) {
+    credibleSetId
+    leadVariant {
+      variantId
       referenceAllele
       alternateAllele
-      enhancerToGenes(page: { size: 3000, index: 0 }) {
+      enhancerToGene(page: { index: $index, size: $size }, sort: $sort, search: $search) {
         count
         rows {
           chromosome

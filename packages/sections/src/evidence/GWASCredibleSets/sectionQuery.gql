@@ -1,47 +1,36 @@
-query GwasCredibleSetsQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
-  target(ensemblId: $ensemblId) {
-    approvedSymbol
-  }
+query EvidenceGWASCredibleSetsQuery(
+  $ensemblId: String!
+  $efoId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $sort: [EvidenceGwasCredibleSetsSort!]! = []
+  $search: EvidenceGwasCredibleSetsSearch
+) {
   disease(efoId: $efoId) {
     id
-    name
-    gwasCredibleSets: evidences(
-      ensemblIds: [$ensemblId]
-      enableIndirect: true
-      datasourceIds: ["gwas_credible_sets"]
-      size: $size
-    ) {
-      count
-      rows {
-        disease {
-          id
-          name
-        }
-        credibleSet {
-          studyLocusId
-          study {
-            traitFromSource
-            id
-            projectId
-            publicationFirstAuthor
-            publicationDate
-            pubmedId
-            nSamples
-          }
-          variant {
-            id
-            chromosome
-            position
-            referenceAllele
-            alternateAllele
-          }
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      gwasCredibleSets(page: { index: $index, size: $size }, sort: $sort, search: $search) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          credibleSetId
+          leadVariantId
+          leadReferenceAllele
+          leadAlternateAllele
           pValueMantissa
           pValueExponent
           beta
-          finemappingMethod
+          fineMappingMethod
           confidence
+          studyId
+          traitFromSource
+          publicationFirstAuthor
+          publicationDate
+          pubmedId
+          nSamples
+          score
         }
-        score
       }
     }
   }

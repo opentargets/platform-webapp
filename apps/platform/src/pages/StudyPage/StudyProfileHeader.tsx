@@ -30,14 +30,14 @@ function ProfileHeader() {
     publicationJournal,
     pubmedId,
     hasSumstats,
-    sumstatQCValues,
+    SumstatQCValues,
     nSamples,
     initialSampleSize,
     traitFromSource,
-    backgroundTraits,
     diseases,
-    projectId,
     target,
+    projectId,
+    backgroundTraits,
     nCases,
     nControls,
     cohorts,
@@ -88,7 +88,7 @@ function ProfileHeader() {
                 {projectId?.replace(/_/gi, " ")}
               </Field>
             )}
-            {target?.id && (
+             {target?.id && (
               <Field testId="field-affected-gene" loading={loading} title="Affected gene">
                 <Link to={`../target/${target.id}`}>{target.approvedSymbol}</Link>
               </Field>
@@ -125,9 +125,9 @@ function ProfileHeader() {
         <Field testId="field-summary-statistics" loading={loading} title="Summary statistics">
           {!hasSumstats ? (
             "Not Available"
-          ) : sumstatQCValues?.length > 0 ? (
+          ) : SumstatQCValues?.length > 0 ? (
             <DetailPopover title="Available">
-              <SummaryStatsTable sumstatQCValues={sumstatQCValues} />
+              <SummaryStatsTable sumstatQCValues={SumstatQCValues} />
             </DetailPopover>
           ) : (
             "Available"
