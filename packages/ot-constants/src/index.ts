@@ -365,6 +365,36 @@ export const clinicalReportsSourcesInfo = {
   },
 };
 
+// Resources that distribute clinical report data fetched from the primary source,
+// keyed by the ClinicalReport.provider enum. The API serialises the enum with the
+// resource's own casing (ChEMBL, not CHEMBL), so the keys must match it exactly.
+export const clinicalReportsProvidersInfo: Record<string, { name: string; url: string }> = {
+  AACT: {
+    name: "AACT",
+    url: "https://aact.ctti-clinicaltrials.org/",
+  },
+  ChEMBL: {
+    name: "ChEMBL",
+    url: "https://www.ebi.ac.uk/chembl/",
+  },
+  EMA: {
+    name: "EMA",
+    url: "https://www.ema.europa.eu/en/medicines",
+  },
+  FDA: {
+    name: "FDA",
+    url: "https://www.accessdata.fda.gov/scripts/cder/daf/",
+  },
+  PMDA: {
+    name: "PMDA",
+    url: "https://www.pmda.go.jp/english/about-pmda/index.html",
+  },
+  TTD: {
+    name: "TTD",
+    url: "https://ttd.idrblab.cn/",
+  },
+};
+
 // ClinVar Star Mapping
 export const clinvarStarMap: { [key: string]: number } = {
   "practice guideline": 4,
