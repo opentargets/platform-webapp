@@ -14,7 +14,7 @@ export const DEFAULT_ARGS: Record<string, string> = {
   chemblId: "CHEMBL3353410", // osimertinib
   variantId: "1_55039974_G_T", // PCSK9 missense
   studyId: "GCST90475211", // heart attack GWAS
-  studyLocusId: "1aac7a781b1395adad7daa04e5d13970",
+  studyLocusId: "f5a0b12ccd6f57a272deded4a82dbe77",
 };
 
 /** Per-tool overrides, merged over the defaults */

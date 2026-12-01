@@ -254,7 +254,6 @@ export { default as RecordsCards } from "@ot/ui/components/ClinicalReports/Recor
 export { default as HeatmapTable } from "@ot/ui/components/HeatmapTable/HeatmapTable";
 /** OtTable: real component from @ot/ui (direct path, bypassing barrel) */
 export { default as OtTable } from "@ot/ui/components/OtTable/OtTable";
-export { default as OtTableOffsetPagination } from "@ot/ui/components/OtTable/OtTableOffsetPagination";
 export { default as OtTableServer } from "@ot/ui/components/OtTable/OtTableServer";
 /** SectionItem: real component — shows full section chrome (title, description, body) */
 export { default as SectionItem } from "@ot/ui/components/Section/SectionItem";

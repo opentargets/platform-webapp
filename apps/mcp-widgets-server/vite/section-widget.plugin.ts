@@ -80,7 +80,7 @@ const PLATFORM_API_QUERY = {
   return `
 ${entryImports}
 import React from "react";
-import Body from "@ot/sections/${def.sectionPath}/Body";
+import Body from ${JSON.stringify(def.bodyPath ?? `@ot/sections/${def.sectionPath}/Body`)};
 import { mountWidget } from "@widget-shared/createWidgetEntry";
 ${platformApiSetup}
 mountWidget({

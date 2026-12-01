@@ -33,7 +33,7 @@ const BASE_DEDUPE = [
   "@mui/system",
   "@apollo/client",
   "graphql",
-  "react-router-dom",
+  "react-router",
   "lodash",
 ];
 

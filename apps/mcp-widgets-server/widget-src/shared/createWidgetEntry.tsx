@@ -19,7 +19,7 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
 import { theme } from "@ot/config";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 
 // __OT_API_URL__ is injected at build time by Vite's define (from OT_API_URL in .env).
 // window.__OT_API_URL__ can override it at runtime (set by the HTML shell script).

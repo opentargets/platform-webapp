@@ -43,6 +43,12 @@ export type SectionDef = {
    * the platform's page-level query). The widget entry wraps Body in PlatformApiProvider,
    * querying `rootField` (which must use `$id`) with the section's Summary fragment.
    */
+  /**
+   * Module rendered instead of the section's own Body, for sections whose Body takes props
+   * other than { id, label, entity } (normally supplied by the platform page). Resolved like
+   * any import in the widget build, e.g. "@widget-shared/sections/SharedTraitStudiesBody".
+   */
+  bodyPath?: string;
   platformApi?: {
     /** Root query field, e.g. "variant(variantId: $id)" */
     rootField: string;
@@ -685,6 +691,7 @@ export const SECTION_REGISTRY: SectionDef[] = [
     description:
       "Shows other GWAS studies that share the same disease or phenotype associations as a given study, with sample sizes, cohorts, and publications.",
     inputParams: STUDY_INPUT,
+    bodyPath: "@widget-shared/sections/SharedTraitStudiesBody",
   },
 
   // ── VARIANT ──────────────────────────────────────────────────────────────────
