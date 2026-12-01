@@ -16,6 +16,7 @@ type Props = DiseaseBodyProps;
 function Body({ id: efoId, label: name, entity }: Props) {
   // first page only: drives the section loading/error state, the table fetches
   // the same page from the Apollo cache and then paginates on its own
+  // The query's default sort is most advanced first; the cards have no sort control.
   const request = useQuery(DRUGS_QUERY, {
     variables: { efoId, index: 0, size: DRUGS_PAGE_SIZE },
   });
