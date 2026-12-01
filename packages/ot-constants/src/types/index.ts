@@ -854,8 +854,12 @@ export type CredibleSetColocalisation = {
   isTransQtl: Scalars['Boolean']['output'];
   /** Chromosome of the lead variant. */
   leadChromosome: Chromosome;
+  /** Alternate allele of the lead variant. */
+  leadAlternateAllele?: Maybe<Scalars['String']['output']>;
   /** Position of the lead variant (`GRCh38`). */
   leadPosition: Scalars['Int']['output'];
+  /** Reference allele of the lead variant. */
+  leadReferenceAllele?: Maybe<Scalars['String']['output']>;
   /** Lead variant of the other credible set. */
   leadVariantId: Scalars['String']['output'];
   /** Number of variants intersecting between the two credible sets. */
@@ -903,6 +907,7 @@ export type CredibleSetColocalisationsSearch = {
  */
 export enum CredibleSetColocalisationsSearchField {
   BiosampleName = 'BIOSAMPLE_NAME',
+  Condition = 'CONDITION',
   LeadVariantId = 'LEAD_VARIANT_ID',
   PublicationFirstAuthor = 'PUBLICATION_FIRST_AUTHOR',
   StudyId = 'STUDY_ID',

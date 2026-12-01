@@ -41,11 +41,9 @@ type ColocalisationRow = Pick<
   | "h4"
   | "clpp"
   | "betaRatioSignAverage"
-> & {
-  // TODO: Pick these fields from CredibleSetColocalisation once generated types are updated.
-  leadReferenceAllele?: string | null;
-  leadAlternateAllele?: string | null;
-};
+  | "leadReferenceAllele"
+  | "leadAlternateAllele"
+>;
 
 type QueryData = {
   credibleSet?: {

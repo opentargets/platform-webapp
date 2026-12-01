@@ -46,11 +46,9 @@ type ColocalisationRow = Pick<
   | "h4"
   | "clpp"
   | "betaRatioSignAverage"
-> & {
-  // TODO: Pick these fields from CredibleSetColocalisation once generated types are updated.
-  leadReferenceAllele?: string | null;
-  leadAlternateAllele?: string | null;
-};
+  | "leadReferenceAllele"
+  | "leadAlternateAllele"
+>;
 
 type QueryData = {
   credibleSet?: {
@@ -64,10 +62,7 @@ type QueryVariables = {
   index: number;
   size: number;
   sort: CredibleSetColocalisationsSort[];
-  // TODO: Use CredibleSetColocalisationsSearch directly once generated types include CONDITION.
-  search?: Omit<CredibleSetColocalisationsSearch, "fields"> & {
-    fields?: (CredibleSetColocalisationsSearchField | "CONDITION")[];
-  };
+  search?: CredibleSetColocalisationsSearch;
 };
 
 const MOLQTL_COLOC_QUERY = typedDocument<QueryData, QueryVariables>(MOLQTL_COLOC_QUERY_DOCUMENT);
@@ -86,8 +81,7 @@ const columns: OtTableColumn<ColocalisationRow>[] = [
     // Attach the molQTL search fields to the first column.
     searchFields: [
       CredibleSetColocalisationsSearchField.StudyId,
-      // TODO: Use CredibleSetColocalisationsSearchField.Condition after type regeneration.
-      "CONDITION",
+      CredibleSetColocalisationsSearchField.Condition,
       CredibleSetColocalisationsSearchField.TargetApprovedSymbol,
       CredibleSetColocalisationsSearchField.BiosampleName,
       CredibleSetColocalisationsSearchField.LeadVariantId,
