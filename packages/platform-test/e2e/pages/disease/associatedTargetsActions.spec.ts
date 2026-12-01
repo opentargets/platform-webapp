@@ -785,10 +785,7 @@ test.describe("Disease associations: export", () => {
     await expect(queryEditor.locator("textarea")).toBeFocused();
   });
 
-  test("typing in the download dialog keeps focus in the dialog", async ({
-    page,
-    testConfig,
-  }) => {
+  test("typing in the download dialog keeps focus in the dialog", async ({ page, testConfig }) => {
     const aotf = new AssociationsTable(page);
     await aotf.gotoDisease(testConfig.disease.primary);
     const dialog = await aotf.openDownloadDialog();
