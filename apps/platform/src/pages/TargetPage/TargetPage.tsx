@@ -27,6 +27,11 @@ function TargetPage(): ReactElement {
   const location = useLocation();
   const { ensgId } = useParams<TargetURLParams>();
   const data = useLoaderData<typeof loader>();
+  const subRoute = (useParams()["*"] ?? "").replace(/\/+$/, "");
+
+  if (!!subRoute && subRoute !== "associations") {
+    return <NotFoundPage />;
+  }
 
   if (data && !data.target) {
     return <NotFoundPage />;

@@ -7,7 +7,6 @@ import {
   useReducer,
   useRef,
 } from "react";
-import { usePermissions } from "ui";
 import {
   fetchLibrariesFailure,
   fetchLibrariesRequest,
@@ -38,7 +37,6 @@ interface GeneEnrichmentProviderProps {
 
 export function GeneEnrichmentProvider({ children }: GeneEnrichmentProviderProps): ReactElement {
   const [state, dispatch] = useReducer(geneEnrichmentReducer, initialState);
-  const { isPartnerPreview } = usePermissions();
   const hasHydratedRef = useRef(false);
 
   // Restore run history persisted earlier in this tab (IndexedDB — GSEA
@@ -68,7 +66,6 @@ export function GeneEnrichmentProvider({ children }: GeneEnrichmentProviderProps
   }, [state.runs, state.activeRunId]);
 
   useEffect(() => {
-    // if (!isPartnerPreview) return;
     async function fetchLibraries() {
       dispatch(fetchLibrariesRequest());
       try {
@@ -82,7 +79,7 @@ export function GeneEnrichmentProvider({ children }: GeneEnrichmentProviderProps
       }
     }
     fetchLibraries();
-  }, [isPartnerPreview]);
+  }, []);
 
   return (
     <GeneEnrichmentStateContext.Provider value={state}>

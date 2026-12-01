@@ -11,7 +11,7 @@ type Target = {
   id: string;
   approvedSymbol: string;
   biotype: string;
-  canonicalTranscript?: any;
+  transcripts: any;
   genomicLocation: GenomicLocation;
 };
 

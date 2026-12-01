@@ -1,7 +1,7 @@
 import {
   Link,
   SectionItem,
-  // DisplayVariantId,
+  DisplayVariantId,
   ScientificNotation,
   OtTableServer,
   type OtTableColumn,
@@ -41,6 +41,8 @@ type ColocalisationRow = Pick<
   | "h4"
   | "clpp"
   | "betaRatioSignAverage"
+  | "leadReferenceAllele"
+  | "leadAlternateAllele"
 >;
 
 type QueryData = {
@@ -114,19 +116,20 @@ const columns: OtTableColumn<ColocalisationRow>[] = [
     id: "leadVariantId",
     label: "Lead Variant",
     sortField: CredibleSetColocalisationsSortField.LeadVariant,
-    renderCell: ({ leadVariantId }) => {
+    renderCell: ({ leadVariantId, leadReferenceAllele, leadAlternateAllele }) => {
       if (!leadVariantId) return naLabel;
       return (
         <Link asyncTooltip to={`/variant/${leadVariantId}`}>
-          {/* Restore DisplayVariantId when colocalisationView exposes the lead alleles.
-          <DisplayVariantId
-            variantId={leadVariantId}
-            referenceAllele={leadReferenceAllele}
-            alternateAllele={leadAlternateAllele}
-            expand={false}
-          />
-          */}
-          {leadVariantId}
+          {leadReferenceAllele && leadAlternateAllele ? (
+            <DisplayVariantId
+              variantId={leadVariantId}
+              referenceAllele={leadReferenceAllele}
+              alternateAllele={leadAlternateAllele}
+              expand={false}
+            />
+          ) : (
+            leadVariantId
+          )}
         </Link>
       );
     },
