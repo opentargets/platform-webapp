@@ -86,10 +86,13 @@ function FieldRow({ label, children }: any) {
   );
 }
 
-function dedupOnId(rows: any, propertyName: any) {
+// dedup on the resolved entity id, falling back to the source name for ungrounded items
+function dedupOnId(rows: any, propertyName: any, fromSourceName: any) {
   return [
     ...new Map(
-      (rows || []).filter((d: any) => d[propertyName]?.id).map((d: any) => [d[propertyName].id, d])
+      (rows || [])
+        .filter((d: any) => d[propertyName]?.id || d[fromSourceName])
+        .map((d: any) => [d[propertyName]?.id ?? `source:${d[fromSourceName]}`, d])
     ).values(),
   ];
 }
@@ -171,7 +174,7 @@ function RecordDetails({ recordId, recordDetailQuery = RECORD_DETAIL_QUERY }) {
   } = details;
 
   const sourceInfo = clinicalReportsSourcesInfo[source];
-  const dedupedDiseases: any = dedupOnId(diseases, "disease");
+  const dedupedDiseases: any = dedupOnId(diseases, "disease", "diseaseFromSource");
   // the API no longer resolves a drug entity on the report, only its source name
   const dedupedDrugs: ClinicalReportDrug[] = [
     ...new Map<string, ClinicalReportDrug>(
