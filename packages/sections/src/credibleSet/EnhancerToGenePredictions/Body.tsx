@@ -1,10 +1,9 @@
 import { useQuery } from "@apollo/client";
 import { Link, SectionItem, OtTableServer, type OtTableColumn, Tooltip } from "ui";
 import {
-  type EnhancerToGene,
-  type EnhancerToGeneSearch,
+  type CredibleSetEnhancerToGenePredictionsQuery,
+  type CredibleSetEnhancerToGenePredictionsQueryVariables,
   EnhancerToGeneSearchField,
-  type EnhancerToGeneSort,
   EnhancerToGeneSortField,
   naLabel,
   SortDirection,
@@ -15,45 +14,14 @@ import Description from "./Description";
 import ENHANCER_TO_GENE_PREDICTIONS_QUERY_DOCUMENT from "./EnhancerToGenePredictionsQuery.gql";
 import { typedDocument } from "../../utils/typedDocument";
 
-interface Target {
-  id: string;
-  approvedSymbol: string;
-  approvedName: string;
-}
+type E2GRow = NonNullable<
+  NonNullable<CredibleSetEnhancerToGenePredictionsQuery["credibleSet"]>["leadVariant"]
+>["enhancerToGene"]["rows"][number];
 
-interface Biosample {
-  biosampleId: string;
-  biosampleName: string;
-}
-
-type E2GRow = Omit<EnhancerToGene, "target" | "biosample" | "qualityControls"> & {
-  target?: Target | null;
-  biosample?: Biosample | null;
-};
-
-type QueryData = {
-  credibleSet?: {
-    credibleSetId: string;
-    leadVariant?: {
-      variantId: string;
-      referenceAllele: string;
-      alternateAllele: string;
-      enhancerToGene: { count: number; rows: E2GRow[] };
-    } | null;
-  } | null;
-};
-
-type QueryVariables = {
-  credibleSetId: string;
-  index: number;
-  size: number;
-  sort: EnhancerToGeneSort[];
-  search?: EnhancerToGeneSearch;
-};
-
-const ENHANCER_TO_GENE_PREDICTIONS_QUERY = typedDocument<QueryData, QueryVariables>(
-  ENHANCER_TO_GENE_PREDICTIONS_QUERY_DOCUMENT
-);
+const ENHANCER_TO_GENE_PREDICTIONS_QUERY = typedDocument<
+  CredibleSetEnhancerToGenePredictionsQuery,
+  CredibleSetEnhancerToGenePredictionsQueryVariables
+>(ENHANCER_TO_GENE_PREDICTIONS_QUERY_DOCUMENT);
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {
   id: "score",

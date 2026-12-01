@@ -1,13 +1,12 @@
 import { useTheme } from "@mui/material";
 import * as PlotLib from "@observablehq/plot";
-import { chromosomeInfo, type StudyCredibleSet } from "@ot/constants";
+import { chromosomeInfo, type StudyGwasCredibleSetsPlotQuery } from "@ot/constants";
 import { ObsPlot, Skeleton, Typography } from "ui";
 import ManhattanTooltip from "./ManhattanTooltip";
 
-export type ManhattanPlotRow = Pick<
-  StudyCredibleSet,
-  "credibleSetId" | "leadChromosome" | "leadPosition" | "pValueMantissa" | "pValueExponent"
->;
+export type ManhattanPlotRow = NonNullable<
+  StudyGwasCredibleSetsPlotQuery["study"]
+>["credibleSetsView"]["rows"][number];
 
 type PlotRow = ManhattanPlotRow & {
   pValueMantissa: number;

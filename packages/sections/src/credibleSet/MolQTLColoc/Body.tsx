@@ -10,11 +10,10 @@ import {
   Chip,
 } from "ui";
 import {
-  type CredibleSetColocalisation,
-  type CredibleSetColocalisationsSearch,
   CredibleSetColocalisationsSearchField,
-  type CredibleSetColocalisationsSort,
   CredibleSetColocalisationsSortField,
+  type MolQtlColocQuery,
+  type MolQtlColocQueryVariables,
   naLabel,
   SortDirection,
 } from "@ot/constants";
@@ -26,46 +25,13 @@ import { getStudyTypeDisplay } from "@ot/utils";
 import type { ReactElement } from "react";
 import { useQuery } from "@apollo/client";
 
-type ColocalisationRow = Pick<
-  CredibleSetColocalisation,
-  | "otherCredibleSetId"
-  | "studyId"
-  | "studyType"
-  | "isTransQtl"
-  | "targetId"
-  | "targetApprovedSymbol"
-  | "biosampleId"
-  | "biosampleName"
-  | "condition"
-  | "leadVariantId"
-  | "pValueMantissa"
-  | "pValueExponent"
-  | "numberColocalisingVariants"
-  | "colocalisationMethod"
-  | "h3"
-  | "h4"
-  | "clpp"
-  | "betaRatioSignAverage"
-  | "leadReferenceAllele"
-  | "leadAlternateAllele"
->;
+type ColocalisationRow = NonNullable<
+  MolQtlColocQuery["credibleSet"]
+>["molqtlcolocalisation"]["rows"][number];
 
-type QueryData = {
-  credibleSet?: {
-    credibleSetId: string;
-    molqtlcolocalisation: { count: number; rows: ColocalisationRow[] };
-  } | null;
-};
-
-type QueryVariables = {
-  credibleSetId: string;
-  index: number;
-  size: number;
-  sort: CredibleSetColocalisationsSort[];
-  search?: CredibleSetColocalisationsSearch;
-};
-
-const MOLQTL_COLOC_QUERY = typedDocument<QueryData, QueryVariables>(MOLQTL_COLOC_QUERY_DOCUMENT);
+const MOLQTL_COLOC_QUERY = typedDocument<MolQtlColocQuery, MolQtlColocQueryVariables>(
+  MOLQTL_COLOC_QUERY_DOCUMENT
+);
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {
   id: "h4",
