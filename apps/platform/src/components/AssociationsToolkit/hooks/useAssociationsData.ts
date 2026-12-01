@@ -62,6 +62,7 @@ function useAssociationsData({
   options: UseAssociationsDataOptions;
 }): AssociationsDataState {
   const [state, setState] = useState<AssociationsDataState>(getInitialState(laodingCount));
+  const rowsFilterKey = rowsFilter.join(",");
 
   useEffect(() => {
     if (size === 0) {
@@ -71,31 +72,34 @@ function useAssociationsData({
     let isCurrent = true;
     const fetchData = async () => {
       setState(prev => ({ ...prev, loading: true }));
-      const resData = await client.query({
-        query,
-        variables: getAssociationsQueryVariables({
-          id,
-          index,
-          size,
-          sortBy,
-          datasources,
-          rowsFilter,
-          facetFilters,
-          entitySearch,
-          includeMeasurements,
-        }),
-      });
-      const parsedData = getAssociationsData(entity!, resData.data);
-      const dataCount = getAllDataCount(entity!, resData.data);
-
-      if (isCurrent) {
+      try {
+        const resData = await client.query({
+          query,
+          variables: getAssociationsQueryVariables({
+            id,
+            index,
+            size,
+            sortBy,
+            datasources,
+            rowsFilter,
+            facetFilters,
+            entitySearch,
+            includeMeasurements,
+          }),
+        });
+        if (!isCurrent) return;
         setState({
-          count: dataCount,
-          data: parsedData,
+          count: getAllDataCount(entity!, resData.data),
+          data: getAssociationsData(entity!, resData.data),
           loading: false,
           initialLoading: false,
           error: false,
         });
+      } catch (err) {
+        // Without this a failed request left the rows in a permanent loading state.
+        console.error("Associations query failed", err);
+        if (!isCurrent) return;
+        setState({ count: 0, data: [], loading: false, initialLoading: false, error: true });
       }
     };
     fetchData();
@@ -113,6 +117,9 @@ function useAssociationsData({
     facetFilters,
     entitySearch,
     includeMeasurements,
+    // Keyed by value: callers pass a fresh array, and the list can change without
+    // its length changing (swap one pinned id for another).
+    rowsFilterKey,
   ]);
 
   return state;
