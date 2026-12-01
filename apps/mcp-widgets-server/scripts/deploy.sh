@@ -61,7 +61,7 @@ gcloud run deploy "$SERVICE" \
   --memory 512Mi \
   --min-instances 0 \
   --max-instances 1 \
-  --concurrency 80 \
+  --concurrency 250 \
   --session-affinity \
   --cpu-boost \
   --timeout 3600 \

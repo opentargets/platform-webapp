@@ -12,7 +12,8 @@ export interface WidgetResource {
 /** Talks to the widget server the way a chat host does: tools/call, then resources/read. */
 export async function connectMcp() {
   const client = new Client({ name: "ot-render-test", version: "0.0.0" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(MCP_URL)));
+  const transport = new StreamableHTTPClientTransport(new URL(MCP_URL));
+  await client.connect(transport);
 
   return {
     async callTool(name: string, args: Record<string, unknown>) {
@@ -32,7 +33,11 @@ export async function connectMcp() {
       };
     },
 
-    close: () => client.close(),
+    /** Ends the session on the server too, so it doesn't keep holding a request slot */
+    async close() {
+      await transport.terminateSession();
+      await client.close();
+    },
   };
 }
 

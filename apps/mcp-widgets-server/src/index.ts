@@ -17,6 +17,29 @@ app.use(cors({ origin: "*", exposedHeaders: ["mcp-session-id"] }));
 // ----- MCP transport (stateful sessions over HTTP) -----
 
 const transports = new Map<string, StreamableHTTPServerTransport>();
+/** When each session last made a request */
+const lastSeen = new Map<string, number>();
+
+/**
+ * Sessions idle this long are closed. Each open session can hold an SSE stream, and every
+ * stream takes one of the instance's request slots until Cloud Run's request timeout, so
+ * clients that vanish without a DELETE would otherwise fill the single instance and turn
+ * every new request into a 429. A client that comes back gets a 404 and starts a new session.
+ */
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+
+function touch(sessionId: string | undefined) {
+  if (sessionId && transports.has(sessionId)) lastSeen.set(sessionId, Date.now());
+}
+
+setInterval(() => {
+  const cutoff = Date.now() - SESSION_IDLE_MS;
+  for (const [sessionId, seen] of lastSeen) {
+    if (seen >= cutoff) continue;
+    log("INFO", "closing idle session", { event: "session_idle" });
+    transports.get(sessionId)?.close();
+  }
+}, 60 * 1000).unref();
 
 app.post("/mcp", async (req, res) => {
   const sessionId = req.headers["mcp-session-id"] as string | undefined;
@@ -35,17 +58,20 @@ app.post("/mcp", async (req, res) => {
       sessionIdGenerator: () => randomUUID(),
       onsessioninitialized: (sid) => {
         transports.set(sid, transport!);
+        touch(sid);
         log("INFO", "session opened", { event: "session_open", sessions: transports.size });
       },
     });
     transport.onclose = () => {
       if (!transport?.sessionId) return;
       transports.delete(transport.sessionId);
+      lastSeen.delete(transport.sessionId);
       log("INFO", "session closed", { event: "session_close", sessions: transports.size });
     };
     await createMcpServer().connect(transport);
   }
 
+  touch(sessionId);
   await transport.handleRequest(req, res, req.body);
 });
 
@@ -56,6 +82,7 @@ app.get("/mcp", async (req, res) => {
     res.status(404).json({ error: "Session not found" });
     return;
   }
+  touch(sessionId);
   await transport.handleRequest(req, res);
 });
 
@@ -66,6 +93,7 @@ app.delete("/mcp", async (req, res) => {
     res.status(404).json({ error: "Session not found" });
     return;
   }
+  touch(sessionId);
   await transport.handleRequest(req, res);
 });
 
