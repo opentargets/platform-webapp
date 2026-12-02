@@ -1,5 +1,6 @@
 import { Link, BtnGroup, CodeBlock, Box, Typography } from "ui";
 import { singleBtnGroupObj } from "ui/src/components/BtnGroup";
+import { ftpToFtpScheme } from "./context/downloadsSelectors";
 
 const FTP = "ftp-location";
 const GCP = "gcp-location";
@@ -151,7 +152,9 @@ function FtpLocation({ link }: { link: string }) {
 }
 
 function WgetScript({ link }: { link: string }) {
-  const ftpLink = link.replace("http", "ftp");
+  // Replace the whole scheme: a plain "http" -> "ftp" swap turned the https location
+  // staging serves into "ftps://" (opentargets/issues#4738).
+  const ftpLink = ftpToFtpScheme(link);
   const WgetCmd = `wget --recursive --no-parent --no-host-directories --cut-dirs 6 ${ftpLink} .`;
 
   return (

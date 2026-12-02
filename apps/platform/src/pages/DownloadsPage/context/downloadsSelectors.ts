@@ -107,8 +107,8 @@ const stripTrailingSlash = (url: string): string => url.replace(/\/+$/, "");
 const ftpToRsyncModule = (base: string): string =>
   `rsync.ebi.ac.uk::${base.replace(/^(?:https?|ftp):\/\/ftp\.ebi\.ac\.uk\//, "")}`;
 
-/** "http://ftp.ebi.ac.uk/pub/…" -> "ftp://ftp.ebi.ac.uk/pub/…" */
-const ftpToFtpScheme = (base: string): string => base.replace(/^https?:\/\//, "ftp://");
+/** "http(s)://ftp.ebi.ac.uk/pub/…" -> "ftp://ftp.ebi.ac.uk/pub/…" */
+export const ftpToFtpScheme = (base: string): string => base.replace(/^https?:\/\//, "ftp://");
 
 /** Number of path segments wget must drop so datasets land directly in "." (6 for /pub/databases/opentargets/platform/<release>/output). */
 const wgetCutDirs = (base: string): number =>
