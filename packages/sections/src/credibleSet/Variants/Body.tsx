@@ -302,7 +302,6 @@ function Body({ id, leadVariantId, entity }: BodyProps) {
             pageSize={PAGE_SIZE}
             sortBy={DEFAULT_SORT.id}
             order={DEFAULT_SORT.desc ? "desc" : "asc"}
-            globalFilterPlaceholderText="Search variant ID or consequence…"
             columns={columns}
             query={VARIANTS_QUERY}
             variables={variables}

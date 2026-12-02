@@ -194,7 +194,6 @@ function Body({ id, entity }: BodyProps): ReactElement {
           pageSize={PAGE_SIZE}
           sortBy={DEFAULT_SORT.id}
           order="asc"
-          globalFilterPlaceholderText="Search lead variant ID"
           columns={columns}
           query={QTL_CREDIBLE_SETS_QUERY}
           variables={variables}

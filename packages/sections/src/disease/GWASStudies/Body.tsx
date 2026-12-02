@@ -162,7 +162,6 @@ function Body({ id: efoId, label: diseaseName }: BodyProps): ReactElement {
           pageSize={PAGE_SIZE}
           sortBy={DEFAULT_SORT.id}
           order="desc"
-          globalFilterPlaceholderText="Search studies..."
           dataDownloader
           dataDownloaderFileStem={`${efoId}-gwas-studies`}
         />

@@ -233,7 +233,6 @@ export function Body({ studyId, diseaseIds }: BodyProps): ReactElement {
             dataDownloaderFileStem={`${studyId}-shared-trait-studies`}
             query={SHARED_TRAIT_STUDIES_QUERY}
             variables={variables}
-            globalFilterPlaceholderText="Search studies, traits or authors..."
           />
         );
       }}
