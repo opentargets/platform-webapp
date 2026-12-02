@@ -11,6 +11,7 @@ export type MenuLink = { name: string; href: string; external: boolean };
 
 /** The main menu of a public deployment, in the order the header shows it. */
 export const MAIN_MENU: readonly MenuLink[] = [
+  { name: "GSEA Analysis", href: "/analysis", external: false },
   { name: "Metrics", href: "/metrics", external: false },
   {
     name: "Documentation",
@@ -23,12 +24,7 @@ export const MAIN_MENU: readonly MenuLink[] = [
 ];
 
 /** Menu entries that only the Partner Preview Platform shows. */
-export const PARTNER_ONLY_MENU = [
-  "Projects",
-  "GSEA Analysis",
-  "PPP Documentation",
-  "Contact us",
-] as const;
+export const PARTNER_ONLY_MENU = ["Projects", "PPP Documentation", "Contact us"] as const;
 
 export type FooterSection = { heading: string; links: readonly { label: string; href: string }[] };
 
