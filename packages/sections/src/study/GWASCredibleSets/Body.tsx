@@ -1,13 +1,14 @@
 import { useQuery } from "@apollo/client";
 import {
+  type StudyGwasCredibleSetsPlotQuery,
+  type StudyGwasCredibleSetsPlotQueryVariables,
+  type StudyGwasCredibleSetsQuery,
+  type StudyGwasCredibleSetsQueryVariables,
   credsetConfidenceLabels,
   fineMappingMethodLabels,
   naLabel,
   SortDirection,
-  type StudyCredibleSet,
-  type StudyCredibleSetsSearch,
   StudyCredibleSetsSearchField,
-  type StudyCredibleSetsSort,
   StudyCredibleSetsSortField,
 } from "@ot/constants";
 import type { ReactElement } from "react";
@@ -30,47 +31,20 @@ import { definition } from ".";
 import Description from "./Description";
 import GWAS_CREDIBLE_SETS_PLOT_QUERY_DOCUMENT from "./GWASCredibleSetsPlotQuery.gql";
 import GWAS_CREDIBLE_SETS_QUERY_DOCUMENT from "./GWASCredibleSetsQuery.gql";
-import ManhattanPlot, { type ManhattanPlotRow } from "./ManhattanPlot";
+import ManhattanPlot from "./ManhattanPlot";
 
-type StudyRow = Pick<
-  StudyCredibleSet,
-  | "credibleSetId"
-  | "leadVariantId"
-  | "leadReferenceAllele"
-  | "leadAlternateAllele"
-  | "pValueMantissa"
-  | "pValueExponent"
-  | "beta"
-  | "locusSize"
-  | "fineMappingMethod"
-  | "confidence"
-  | "topL2GGeneId"
-  | "topL2GApprovedSymbol"
-  | "topL2GScore"
->;
+type StudyRow = NonNullable<
+  StudyGwasCredibleSetsQuery["study"]
+>["credibleSetsView"]["rows"][number];
 
-type QueryData = {
-  study?: {
-    id: string;
-    credibleSetsView: { count: number; rows: StudyRow[] };
-  } | null;
-};
-
-type QueryVariables = {
-  studyId: string;
-  index: number;
-  size: number;
-  sort: StudyCredibleSetsSort[];
-  search?: StudyCredibleSetsSearch;
-};
-
-const GWAS_CREDIBLE_SETS_QUERY = typedDocument<QueryData, QueryVariables>(
-  GWAS_CREDIBLE_SETS_QUERY_DOCUMENT
-);
+const GWAS_CREDIBLE_SETS_QUERY = typedDocument<
+  StudyGwasCredibleSetsQuery,
+  StudyGwasCredibleSetsQueryVariables
+>(GWAS_CREDIBLE_SETS_QUERY_DOCUMENT);
 
 const GWAS_CREDIBLE_SETS_PLOT_QUERY = typedDocument<
-  { study?: { credibleSetsView: { rows: ManhattanPlotRow[] } } | null },
-  { studyId: string }
+  StudyGwasCredibleSetsPlotQuery,
+  StudyGwasCredibleSetsPlotQueryVariables
 >(GWAS_CREDIBLE_SETS_PLOT_QUERY_DOCUMENT);
 
 const PAGE_SIZE = 10;

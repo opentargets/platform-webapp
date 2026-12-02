@@ -103,8 +103,13 @@ export const getCommonScripts = (rows: DownloadRow[]): ScriptType[] => {
 /** `locationURLs` values end in "/" (e.g. "gs://…/26.09/output/"); the scripts want a bare base. */
 const stripTrailingSlash = (url: string): string => url.replace(/\/+$/, "");
 
-/** "http://ftp.ebi.ac.uk/pub/…/output" -> "rsync.ebi.ac.uk::pub/…/output" */
-const ftpToRsyncModule = (base: string): string =>
+/**
+ * "http(s)://ftp.ebi.ac.uk/pub/…/output" -> "rsync.ebi.ac.uk::pub/…/output".
+ * The location URL's scheme differs between deployments (http on production, https on
+ * staging), so every scheme is handled; a literal "http://" match left the https URL in
+ * the rsync command whole (opentargets/issues#4737).
+ */
+export const ftpToRsyncModule = (base: string): string =>
   `rsync.ebi.ac.uk::${base.replace(/^(?:https?|ftp):\/\/ftp\.ebi\.ac\.uk\//, "")}`;
 
 /** "http(s)://ftp.ebi.ac.uk/pub/…" -> "ftp://ftp.ebi.ac.uk/pub/…" */

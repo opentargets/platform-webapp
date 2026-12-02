@@ -1,6 +1,8 @@
 import { useQuery } from "@apollo/client";
-import { Link, SectionItem, OtTableServer, Tooltip } from "ui";
+import { Link, SectionItem, OtTableServer, type OtTableColumn, Tooltip } from "ui";
 import {
+  type VariantEnhancerToGenePredictionsQuery,
+  type VariantEnhancerToGenePredictionsQueryVariables,
   EnhancerToGeneSearchField,
   EnhancerToGeneSortField,
   naLabel,
@@ -9,18 +11,17 @@ import {
 import { definition } from ".";
 
 import Description from "./Description";
-import ENHANCER_TO_GENE_PREDICTIONS_QUERY from "./EnhancerToGenePredictionsQuery.gql";
+import ENHANCER_TO_GENE_PREDICTIONS_QUERY_DOCUMENT from "./EnhancerToGenePredictionsQuery.gql";
+import { typedDocument } from "../../utils/typedDocument";
 
-interface Target {
-  id: string;
-  approvedSymbol: string;
-  approvedName: string;
-}
+type E2GRow = NonNullable<
+  VariantEnhancerToGenePredictionsQuery["variant"]
+>["enhancerToGene"]["rows"][number];
 
-interface Biosample {
-  biosampleId: string;
-  biosampleName: string;
-}
+const ENHANCER_TO_GENE_PREDICTIONS_QUERY = typedDocument<
+  VariantEnhancerToGenePredictionsQuery,
+  VariantEnhancerToGenePredictionsQueryVariables
+>(ENHANCER_TO_GENE_PREDICTIONS_QUERY_DOCUMENT);
 
 const DEFAULT_SORT = {
   id: "score",
@@ -28,7 +29,7 @@ const DEFAULT_SORT = {
   desc: true,
 };
 
-const columns = [
+const columns: OtTableColumn<E2GRow>[] = [
   {
     id: "target",
     label: "Gene",
@@ -36,7 +37,7 @@ const columns = [
     sticky: true,
     // For now, attach all search fields to the first column.
     searchFields: Object.values(EnhancerToGeneSearchField),
-    renderCell: ({ target }: { target?: Target | null }) => {
+    renderCell: ({ target }) => {
       if (!target) return naLabel;
       return (
         <Link asyncTooltip to={`/target/${target.id}`}>
@@ -44,16 +45,13 @@ const columns = [
         </Link>
       );
     },
-    exportValue: ({ target }: { target?: Target | null }) => target?.approvedSymbol ?? "",
+    exportValue: ({ target }) => target?.approvedSymbol ?? "",
   },
   {
     id: "biosample",
     label: "Affected tissue/cell",
     enableHiding: false,
-    renderCell: ({ biosample, biosampleFromSourceId }: {
-      biosample?: Biosample | null;
-      biosampleFromSourceId?: string | null;
-    }) => {
+    renderCell: ({ biosample, biosampleFromSourceId }) => {
       const label = biosample?.biosampleName || biosample?.biosampleId;
       if (!label) return naLabel;
       return (
@@ -66,15 +64,13 @@ const columns = [
         </Tooltip>
       );
     },
-    exportValue: ({ biosample }: {
-      biosample?: Biosample | null;
-    }) => biosample?.biosampleName || biosample?.biosampleId || "",
+    exportValue: ({ biosample }) => biosample?.biosampleName || biosample?.biosampleId || "",
   },
   {
     id: "intervalType",
     label: "Interval type",
     sortField: EnhancerToGeneSortField.IntervalType,
-    renderCell: ({ intervalType }: { intervalType: string }) => {
+    renderCell: ({ intervalType }) => {
       if (!intervalType) return naLabel;
       return intervalType;
     },
@@ -82,7 +78,7 @@ const columns = [
   {
     id: "studyId",
     label: "Study",
-    renderCell: ({ studyId }: { studyId: string }) => {
+    renderCell: ({ studyId }) => {
       if (!studyId) return naLabel;
       return (
         <Link
@@ -99,40 +95,31 @@ const columns = [
     label: "Distance from start site (bp)",
     numeric: true,
     sortField: EnhancerToGeneSortField.DistanceToTss,
-    renderCell: ({ distanceToTss }: { distanceToTss: number }) => {
+    renderCell: ({ distanceToTss }) => {
       if (distanceToTss === null || distanceToTss === undefined) return naLabel;
       return `${distanceToTss.toLocaleString()}`;
     },
-    exportValue: ({ distanceToTss }: { distanceToTss: number }) =>
-      distanceToTss ?? "",
+    exportValue: ({ distanceToTss }) => distanceToTss ?? "",
   },
   {
     id: "size",
     label: "Interval size (bp)",
     numeric: true,
     sortField: EnhancerToGeneSortField.IntervalSize,
-    renderCell: ({ start, end }: { start: number; end: number }) => {
+    renderCell: ({ start, end }) => {
       if (start == null || end == null) return naLabel;
       return `${(end - start + 1).toLocaleString()}`;
     },
-    exportValue: ({ start, end }: { start: number; end: number }) =>
+    exportValue: ({ start, end }) =>
       start == null || end == null ? "" : end - start + 1,
   },
   {
     id: "start_end",
     label: "Interval range",
     numeric: true,
-    exportValue: ({ chromosome, start, end }: { chromosome: string; start: number; end: number }) =>
+    exportValue: ({ chromosome, start, end }) =>
       chromosome == null || start == null || end == null ? "" : `${chromosome}:${start}-${end}`,
-    renderCell: ({
-      chromosome,
-      start,
-      end,
-    }: {
-      chromosome: string;
-      start: number;
-      end: number;
-    }) => {
+    renderCell: ({ chromosome, start, end }) => {
       if (chromosome == null || start == null || end == null) return naLabel;
       return `${chromosome}:${start.toLocaleString()}-${end.toLocaleString()}`;
     },
@@ -149,7 +136,7 @@ const columns = [
         3D chromatin data
       </>
     ),
-    renderCell: ({ score }: { score: number }) => {
+    renderCell: ({ score }) => {
       if (score === null || score === undefined) return naLabel;
       return score.toFixed(3);
     },

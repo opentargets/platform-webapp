@@ -13,7 +13,7 @@ import type { OtTableSearchProps } from "./table.types";
 
 function OtTableSearch({
   setGlobalSearchTerm,
-  placeholderText = "Search all columns...",
+  placeholderText = "Search",
 }: OtTableSearchProps): ReactElement {
   const [globalFilter, setGlobalFilter] = useState("");
 

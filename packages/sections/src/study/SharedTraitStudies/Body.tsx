@@ -1,10 +1,9 @@
 import { useQuery } from "@apollo/client";
 import {
-  type DiseaseStudiesSearch,
+  type SharedTraitStudiesQuery,
+  type SharedTraitStudiesQueryVariables,
   DiseaseStudiesSearchField,
-  type DiseaseStudiesSort,
   DiseaseStudiesSortField,
-  type DiseaseStudy,
   naLabel,
   SortDirection,
 } from "@ot/constants";
@@ -25,37 +24,12 @@ import { definition } from ".";
 import Description from "./Description";
 import SHARED_TRAIT_STUDIES_QUERY_DOCUMENT from "./SharedTraitStudiesQuery.gql";
 
-type StudyRow = Pick<
-  DiseaseStudy,
-  | "id"
-  | "traitFromSource"
-  | "projectId"
-  | "diseaseIds"
-  | "diseaseNames"
-  | "publicationFirstAuthor"
-  | "publicationDate"
-  | "nSamples"
-  | "cohorts"
-  | "ldPopulationStructure"
-  | "pubmedId"
->;
+type StudyRow = SharedTraitStudiesQuery["sharedTraitStudies"]["studiesView"]["rows"][number];
 
-type QueryData = {
-  sharedTraitStudies: { studiesView: { count: number; rows: StudyRow[] } };
-};
-
-type QueryVariables = {
-  studyId: string;
-  diseaseIds: string[];
-  index: number;
-  size: number;
-  sort: DiseaseStudiesSort[];
-  search?: DiseaseStudiesSearch;
-};
-
-const SHARED_TRAIT_STUDIES_QUERY = typedDocument<QueryData, QueryVariables>(
-  SHARED_TRAIT_STUDIES_QUERY_DOCUMENT
-);
+const SHARED_TRAIT_STUDIES_QUERY = typedDocument<
+  SharedTraitStudiesQuery,
+  SharedTraitStudiesQueryVariables
+>(SHARED_TRAIT_STUDIES_QUERY_DOCUMENT);
 
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {
@@ -233,7 +207,6 @@ export function Body({ studyId, diseaseIds }: BodyProps): ReactElement {
             dataDownloaderFileStem={`${studyId}-shared-trait-studies`}
             query={SHARED_TRAIT_STUDIES_QUERY}
             variables={variables}
-            globalFilterPlaceholderText="Search studies, traits or authors..."
           />
         );
       }}
