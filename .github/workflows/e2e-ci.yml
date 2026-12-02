@@ -213,20 +213,15 @@ jobs:
           PLAYWRIGHT_TEST_BASE_URL: ${{ github.event.inputs.base_url || format('https://{0}--ot-platform.netlify.app', needs.get_branch_name.outputs.deploy_alias) }}
           TEST_CONFIG_URL: ${{ github.event.inputs.test_config_url }}
           TEST_SCENARIO: ${{ github.event.inputs.test_scenario }}
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
         run: |
-          # The full suite runs when asked for, and on a pull request that changes the
-          # tests themselves. Every other pull request runs the smoke subset.
+          # Every pull request runs the smoke subset. The full suite (1,600+ tests)
+          # only runs when asked for through workflow_dispatch with test_scope=all:
+          # on a pull request it does not finish inside this job's 90-minute limit,
+          # so the old rule (full suite when the PR touches the tests) only ever
+          # produced a cancelled run with no results.
           SCOPE="smoke"
           if [[ "$EVENT_NAME" == "workflow_dispatch" && "$TEST_SCOPE" == "all" ]]; then
             SCOPE="all"
-          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
-            if gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' \
-              | grep -q '^packages/platform-test/'; then
-              SCOPE="all"
-            fi
           fi
           echo "E2E_SCOPE=$SCOPE" >> "$GITHUB_ENV"
           if [[ "$SCOPE" == "all" ]]; then

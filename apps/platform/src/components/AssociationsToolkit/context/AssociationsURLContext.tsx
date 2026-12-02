@@ -26,18 +26,23 @@ export function AssociationsURLProvider({ children }: { children: ReactNode }) {
     (v: string) => v
   );
 
+  // Pinned and uploaded ids live in the URL fragment: the browser never sends it to
+  // the server, so lists of hundreds of ids cannot hit the web host's URI length limit
+  // (nginx returns 414 above ~8 KB). Older `?pinned=` links are migrated on load.
   const [pinnedEntries, setPinnedEntries] = useStateParams(
     [],
     "pinned",
     (arr: string[]) => arr.join(","),
-    (str: string) => str.split(",")
+    (str: string) => str.split(","),
+    { location: "hash" }
   );
 
   const [uploadedEntries, setUploadedEntries] = useStateParams(
     [],
     "uploaded",
     (arr: string[]) => arr.join(","),
-    (str: string) => str.split(",")
+    (str: string) => str.split(","),
+    { location: "hash" }
   );
 
   const [activeHeadersControlls, setActiveHeadersControlls] = useStateParams(

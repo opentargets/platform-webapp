@@ -165,7 +165,12 @@ export function AssociationsQueryProvider({
           params.set(key, value);
         }
       });
-      navigate({ pathname: locationRef.current.pathname, search: params.toString() });
+      // Keep the fragment: pinned/uploaded ids live there (see AssociationsURLContext).
+      navigate({
+        pathname: locationRef.current.pathname,
+        search: params.toString(),
+        hash: locationRef.current.hash,
+      });
     },
     [navigate]
   );

@@ -116,16 +116,17 @@ export function getGeneTargetUrl(
 
 /**
  * Build the disease associations (AOTF) link with pinned targets.
- * Matches the route `/disease/:efoId/associations` and the `pinned` URL param
- * the associations page reads as a comma-separated list of Ensembl IDs.
+ * Matches the route `/disease/:efoId/associations` and the `pinned` param the
+ * associations page reads from the URL fragment as a comma-separated list of
+ * Ensembl IDs. The fragment is never sent to the server, so a list of hundreds of
+ * ids does not trip the web host's URI length limit (a `?pinned=` query did: 414).
  * @returns the URL, or `null` when there is no disease to link to
  */
 export function buildAOTFLink(diseaseId: string | undefined, targetIds: string[]): string | null {
   if (!diseaseId || diseaseId === "standalone") return null;
   const base = `/disease/${diseaseId}/associations`;
   if (targetIds.length === 0) return base;
-  const params = new URLSearchParams({ pinned: targetIds.join(",") });
-  return `${base}?${params.toString()}`;
+  return `${base}#pinned=${targetIds.join(",")}`;
 }
 
 /**
