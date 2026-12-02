@@ -16,6 +16,7 @@ type Props = DiseaseBodyProps;
 function Body({ id: efoId, label: name, entity }: Props) {
   // first page only: drives the section loading/error state, the table fetches
   // the same page from the Apollo cache and then paginates on its own
+  // The query's default sort is most advanced first; the cards have no sort control.
   const request = useQuery(DRUGS_QUERY, {
     variables: { efoId, index: 0, size: DRUGS_PAGE_SIZE },
   });
@@ -41,6 +42,8 @@ function Body({ id: efoId, label: name, entity }: Props) {
     recordsByStage,
     maxClinicalStage,
     loadingRecords,
+    prefetchRecords,
+    getPrefetchHandlers,
   } = useClinicalReportsMasterDetail<DrugRow>({
     getClinicalReportsIds,
     getMaxClinicalStage,
@@ -60,7 +63,13 @@ function Body({ id: efoId, label: name, entity }: Props) {
           <ClinicalReportsMasterDetailFrame
             master={
               count > 0 && (
-                <DrugsTable efoId={efoId} selectedRow={selectedRow} selectRow={selectRow} />
+                <DrugsTable
+                  efoId={efoId}
+                  selectedRow={selectedRow}
+                  selectRow={selectRow}
+                  prefetchRecords={prefetchRecords}
+                  getPrefetchHandlers={getPrefetchHandlers}
+                />
               )
             }
             detail={

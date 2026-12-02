@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Box, Typography } from "ui";
-import { NetworkLayout, NetworkScope } from "../../types/downloadTypes";
+import { NetworkScope } from "../../types/downloadTypes";
 import type { GraphController } from "../../graph/types";
 import { CONTROL_BORDER, RADIUS } from "../tokens";
 
@@ -9,8 +9,6 @@ interface CanvasHeaderProps {
   scope: NetworkScope;
   basketCount: number;
   onScopeChange: (scope: NetworkScope) => void;
-  layout: NetworkLayout;
-  onLayoutChange: (layout: NetworkLayout) => void;
   hint: string;
   selectedLabel: string | null;
   onClearSelection: () => void;
@@ -22,8 +20,6 @@ function CanvasHeader({
   scope,
   basketCount,
   onScopeChange,
-  layout,
-  onLayoutChange,
   hint,
   selectedLabel,
   onClearSelection,
@@ -42,8 +38,11 @@ function CanvasHeader({
       })}
     >
       <BasketScopeSwitch scope={scope} basketCount={basketCount} onChange={onScopeChange} />
-      <LayoutSwitch layout={layout} onChange={onLayoutChange} />
-      <Typography component="span" sx={theme => ({ fontSize: ".75rem", color: theme.palette.grey[600] })}>
+      <Typography
+        component="span"
+        data-testid="network-hint"
+        sx={theme => ({ fontSize: ".75rem", color: theme.palette.grey[600] })}
+      >
         {hint}
       </Typography>
       {selectedLabel && <SelectedChip label={selectedLabel} onClear={onClearSelection} />}
@@ -55,7 +54,7 @@ function CanvasHeader({
 
 /* ------------------------------------------------------------------ */
 
-/** Pill styling shared by both radio groups (scope and layout) */
+/** Pill styling of the scope radio group */
 const segmentSx = (selected: boolean, disabled = false) => (theme: any) => ({
   font: "inherit",
   fontSize: ".8125rem",
@@ -79,35 +78,6 @@ const segmentGroupSx = (theme: any) => ({
   backgroundColor: theme.palette.grey[200],
 });
 
-const LAYOUT_LABELS: Record<NetworkLayout, string> = { stacked: "Stacked", radial: "Radial" };
-
-/** Stacked category lanes (default, listed first) vs radial hub-and-spoke (see graph/utils/stackedLayout.ts) */
-export function LayoutSwitch({
-  layout,
-  onChange,
-}: {
-  layout: NetworkLayout;
-  onChange: (layout: NetworkLayout) => void;
-}) {
-  return (
-    <Box role="radiogroup" aria-label="Layout" sx={segmentGroupSx}>
-      {(Object.keys(LAYOUT_LABELS) as NetworkLayout[]).map(option => (
-        <Box
-          key={option}
-          component="button"
-          type="button"
-          role="radio"
-          aria-checked={layout === option}
-          onClick={() => onChange(option)}
-          sx={segmentSx(layout === option)}
-        >
-          {LAYOUT_LABELS[option]}
-        </Box>
-      ))}
-    </Box>
-  );
-}
-
 interface BasketScopeSwitchProps {
   scope: NetworkScope;
   basketCount: number;
@@ -120,6 +90,7 @@ export function BasketScopeSwitch({ scope, basketCount, onChange }: BasketScopeS
     <Box
       role="radiogroup"
       aria-label="Datasets shown"
+      data-testid="network-scope"
       sx={segmentGroupSx}
     >
       <Box
@@ -127,6 +98,7 @@ export function BasketScopeSwitch({ scope, basketCount, onChange }: BasketScopeS
         type="button"
         role="radio"
         aria-checked={scope === "all"}
+        data-testid="network-scope-all"
         onClick={() => onChange("all")}
         sx={segmentSx(scope === "all")}
       >
@@ -137,6 +109,7 @@ export function BasketScopeSwitch({ scope, basketCount, onChange }: BasketScopeS
         type="button"
         role="radio"
         aria-checked={scope === "basket"}
+        data-testid="network-scope-basket"
         aria-disabled={basketDisabled || undefined}
         onClick={() => {
           if (!basketDisabled) onChange("basket");
@@ -154,6 +127,7 @@ export function BasketScopeSwitch({ scope, basketCount, onChange }: BasketScopeS
 export function SelectedChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <Box
+      data-testid="network-selected-chip"
       sx={theme => ({
         display: "inline-flex",
         alignItems: "center",
@@ -177,6 +151,7 @@ export function SelectedChip({ label, onClear }: { label: string; onClear: () =>
         type="button"
         onClick={onClear}
         aria-label="Clear selection"
+        data-testid="network-selected-clear"
         sx={{
           display: "inline-flex",
           alignItems: "center",
@@ -221,13 +196,13 @@ export function CanvasControls({ controller }: { controller: GraphController | n
   const disabled = !controller;
   return (
     <Box role="group" aria-label="Canvas controls" sx={{ display: "inline-flex" }}>
-      <Box component="button" type="button" aria-label="Zoom out" disabled={disabled} onClick={() => controller?.zoomOut()} sx={buttonSx}>
+      <Box component="button" type="button" aria-label="Zoom out" data-testid="network-zoom-out" disabled={disabled} onClick={() => controller?.zoomOut()} sx={buttonSx}>
         −
       </Box>
-      <Box component="button" type="button" aria-label="Zoom in" disabled={disabled} onClick={() => controller?.zoomIn()} sx={buttonSx}>
+      <Box component="button" type="button" aria-label="Zoom in" data-testid="network-zoom-in" disabled={disabled} onClick={() => controller?.zoomIn()} sx={buttonSx}>
         +
       </Box>
-      <Box component="button" type="button" disabled={disabled} onClick={() => controller?.fit()} sx={buttonSx}>
+      <Box component="button" type="button" data-testid="network-zoom-fit" disabled={disabled} onClick={() => controller?.fit()} sx={buttonSx}>
         Fit
       </Box>
     </Box>

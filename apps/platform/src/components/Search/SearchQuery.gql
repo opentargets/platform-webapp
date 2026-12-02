@@ -11,14 +11,34 @@ query SearchQuery($queryString: String!, $size: Int!) {
       description
       keywords
       object {
+        ... on Target {
+          id
+          approvedSymbol
+          approvedName
+          functionDescriptions
+        }
+
         ... on Disease {
           id
           name
           description
         }
 
+        ... on Variant {
+          id: variantId
+          variantDescription
+          referenceAllele
+          alternateAllele
+          rsIds
+        }
+
+        ... on Drug {
+          id
+          name
+          description
+        }
+
         ... on Study {
-          # entity
           id
           hasSumstats
           traitFromSource
@@ -46,6 +66,13 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      object {
+        ... on Target {
+          id
+          approvedSymbol
+          approvedName
+        }
+      }
     }
   }
 
@@ -80,6 +107,15 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      object {
+        ... on Variant {
+          id: variantId
+          variantDescription
+          referenceAllele
+          alternateAllele
+          rsIds
+        }
+      }
     }
   }
 
@@ -116,6 +152,12 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      object {
+        ... on Drug {
+          id
+          name
+        }
+      }
     }
   }
 }

@@ -140,7 +140,6 @@ export const mainMenuItems: MenuItem[] = config.profile.mainMenuItems ?? [
   {
     name: "GSEA Analysis",
     url: "/analysis",
-    showOnlyPartner: true,
     external: false,
   },
   {
@@ -272,6 +271,10 @@ export const clinicalReportsSourcesInfo = {
     name: "Aggregate Content of ClinicalTrials.gov",
     url: "https://aact.ctti-clinicaltrials.org/",
   },
+  "ClinicalTrials.gov": {
+    name: "ClinicalTrials.gov",
+    url: "https://clinicaltrials.gov/",
+  },
   TTD: {
     name: "Therapeutic Target Database",
     url: "https://ttd.idrblab.cn/",
@@ -295,6 +298,10 @@ export const clinicalReportsSourcesInfo = {
   FDA: {
     name: "Food and Drug Administration",
     url: "https://www.fda.gov/",
+  },
+  "Drugs@FDA": {
+    name: "Drugs@FDA",
+    url: "https://www.accessdata.fda.gov/scripts/cder/daf/",
   },
   USAN: {
     name: "United States Adopted Names",
@@ -358,6 +365,36 @@ export const clinicalReportsSourcesInfo = {
   },
 };
 
+// Resources that distribute clinical report data fetched from the primary source,
+// keyed by the ClinicalReport.provider enum. The API serialises the enum with the
+// resource's own casing (ChEMBL, not CHEMBL), so the keys must match it exactly.
+export const clinicalReportsProvidersInfo: Record<string, { name: string; url: string }> = {
+  AACT: {
+    name: "AACT",
+    url: "https://aact.ctti-clinicaltrials.org/",
+  },
+  ChEMBL: {
+    name: "ChEMBL",
+    url: "https://www.ebi.ac.uk/chembl/",
+  },
+  EMA: {
+    name: "EMA",
+    url: "https://www.ema.europa.eu/en/medicines",
+  },
+  FDA: {
+    name: "FDA",
+    url: "https://www.accessdata.fda.gov/scripts/cder/daf/",
+  },
+  PMDA: {
+    name: "PMDA",
+    url: "https://www.pmda.go.jp/english/about-pmda/index.html",
+  },
+  TTD: {
+    name: "TTD",
+    url: "https://ttd.idrblab.cn/",
+  },
+};
+
 // ClinVar Star Mapping
 export const clinvarStarMap: { [key: string]: number } = {
   "practice guideline": 4,
@@ -370,14 +407,6 @@ export const clinvarStarMap: { [key: string]: number } = {
   "no assertion provided": 0,
 };
 
-// Credset Confidence Mapping
-export const credsetConfidenceMap: { [key: string]: number } = {
-  "SuSiE fine-mapped credible set with in-sample LD": 4,
-  "SuSiE fine-mapped credible set with out-of-sample LD": 3,
-  "PICS fine-mapped credible set extracted from summary statistics": 2,
-  "PICS fine-mapped credible set based on reported top hit": 1,
-};
-
 // Credible set confidence: the API returns the level itself (0 to 4), which is
 // also the number of stars shown; these are the descriptions for each level
 export const credsetConfidenceLabels: { [level: number]: string } = {
@@ -388,11 +417,15 @@ export const credsetConfidenceLabels: { [level: number]: string } = {
   0: "Unknown confidence",
 };
 
-// Display names for the API's FineMappingMethod enum
+// Display names for the fine-mapping method. The API's FineMappingMethod enum names are
+// PICS / SUSIE / SUSIE_INF, but the field is serialised as the raw data value (SuSiE_inf),
+// which GraphQL cannot spell with a hyphen, so both spellings are mapped.
 export const fineMappingMethodLabels: { [method: string]: string } = {
   PICS: "PICS",
   SUSIE: "SuSiE",
   SUSIE_INF: "SuSiE-inf",
+  SuSiE: "SuSiE",
+  SuSiE_inf: "SuSiE-inf",
 };
 
 // Format Mapping
@@ -582,6 +615,12 @@ export const chromosomeInfo = [
   { chromosome: "X", length: 156040895 },
   { chromosome: "Y", length: 57227415 },
 ];
+
+// The API returns Variant.chromosome as a Chromosome enum value ("chr1", "chrx",
+// "chrmt") but target and transcript locations as plain names ("1", "X").
+// Convert either form to the plain name used by chromosomeInfo.
+export const chromosomeName = (chromosome?: string | null): string | undefined =>
+  chromosome ? chromosome.replace(/^chr/i, "").toUpperCase() : undefined;
 
 export * from "./alphaFold";
 export * from "./colorSchemas";

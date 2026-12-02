@@ -10,12 +10,13 @@ import {
   Navigate,
   Box,
   Chip,
+  Typography,
 } from "ui";
 import { definition } from ".";
 import Description from "./Description";
 import GWAS_CREDIBLE_SETS_TABLE_QUERY from "./GWASCredibleSetsTableQuery.gql";
 import { Fragment } from "react/jsx-runtime";
-// import PheWasPlot from "./PheWasPlot";
+import PheWasPlot from "./PheWasPlot";
 import {
   credsetConfidenceLabels,
   fineMappingMethodLabels,
@@ -25,7 +26,7 @@ import {
   VariantCredibleSetsSortField,
 } from "@ot/constants";
 import { useQuery } from "@apollo/client";
-// import GWAS_CREDIBLE_SETS_PLOT_QUERY from "./GWASCredibleSetsPlotQuery.gql";
+import GWAS_CREDIBLE_SETS_PLOT_QUERY from "./GWASCredibleSetsPlotQuery.gql";
 
 type getColumnsType = {
   id: string;
@@ -48,7 +49,15 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
       enableHiding: false,
       // For now add all search fields to first column - if move to column-based
       // search, move these fields to their corresponding columns
-      searchFields: Object.values(VariantCredibleSetsSearchField),
+      searchFields: [
+        VariantCredibleSetsSearchField.LeadVariantId,
+        VariantCredibleSetsSearchField.TraitFromSource,
+        VariantCredibleSetsSearchField.DiseaseNames,
+        VariantCredibleSetsSearchField.DiseaseIds,
+        VariantCredibleSetsSearchField.StudyId,
+        VariantCredibleSetsSearchField.FineMappingMethod,
+        VariantCredibleSetsSearchField.TopL2GApprovedSymbol,
+      ],
       renderCell: ({ credibleSetId }) => <Navigate to={`/credible-set/${credibleSetId}`} />,
     },
     {
@@ -147,6 +156,7 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
       id: "beta",
       label: "Beta",
       numeric: true,
+      sortField: VariantCredibleSetsSortField.Beta,
       tooltip: "Beta with respect to the ALT allele",
       renderCell: ({ beta }) => {
         if (typeof beta !== "number") return naLabel;
@@ -155,8 +165,9 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
     },
     {
       id: "posteriorProbability",
-      label: "Posterior probability",
+      label: "PIP",
       numeric: true,
+      sortField: VariantCredibleSetsSortField.PosteriorProbability,
       tooltip: (
         <>
           Posterior inclusion probability that the fixed page variant (
@@ -198,7 +209,7 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
         </>
       ),
       renderCell: ({ confidence }) => {
-        if (!confidence) return naLabel;
+        if (confidence == null) return naLabel;
         return (
           <Tooltip title={credsetConfidenceLabels[confidence]} style="">
             <ClinvarStars num={confidence} />
@@ -258,6 +269,7 @@ function getColumns({ id, referenceAllele, alternateAllele }: getColumnsType) {
       id: "credibleSetSize",
       label: "Credible set size",
       numeric: true,
+      sortField: VariantCredibleSetsSortField.CredibleSetSize,
       renderCell: ({ locusSize }) => {
         return typeof locusSize === "number" ? locusSize.toLocaleString() : naLabel;
       },
@@ -301,13 +313,11 @@ function Body({ id, entity }: BodyProps) {
           alternateAllele={request.data?.variant.alternateAllele}
         />
       )}
-      // renderChart={() => {
-      //   return (
-      //     <Box mb={1} ml={2}>
-      //       <Plot variantId={id} />
-      //     </Box>
-      //   );
-      // }}
+      renderChart={() => (
+        <Box mb={1} ml={2}>
+          <Plot variantId={id} />
+        </Box>
+      )}
       renderBody={() => {
         const columns = getColumns({
           id,
@@ -332,20 +342,28 @@ function Body({ id, entity }: BodyProps) {
   );
 }
 
-// function Plot({ variantId }: { variantId: string }) {
-//   const { data, loading } = useQuery(GWAS_CREDIBLE_SETS_PLOT_QUERY, {
-//     variables: { variantId },
-//   });
-//
-//   return (
-//     <PheWasPlot
-//       loading={loading}
-//       data={data?.variant?.gwasCredibleSets?.rows}
-//       pageId={variantId}
-//       pageReferenceAllele={data?.variant?.referenceAllele}
-//       pageAlternateAllele={data?.variant?.alternateAllele}
-//     />
-//   );
-// }
+function Plot({ variantId }: { variantId: string }) {
+  const { data, loading, error } = useQuery(GWAS_CREDIBLE_SETS_PLOT_QUERY, {
+    variables: { variantId },
+  });
+
+  if (error) {
+    return (
+      <Typography  align="center" mt={1}>
+        Unable to load the GWAS credible sets plot
+      </Typography>
+    );
+  }
+
+  return (
+    <PheWasPlot
+      loading={loading}
+      data={data?.variant?.credibleSetsView?.rows}
+      pageId={variantId}
+      pageReferenceAllele={data?.variant?.referenceAllele}
+      pageAlternateAllele={data?.variant?.alternateAllele}
+    />
+  );
+}
 
 export default Body;

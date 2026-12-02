@@ -18,7 +18,7 @@ import type { IconProp } from "@fortawesome/fontawesome-svg-core";
 const CREDIBLE_SET = "credibleSet";
 
 const credibleSetProfileWidgets = new Map<string, Widget>([
-  // [CredibleSet.CredibleSetGenomicRegion.definition.id, CredibleSet.CredibleSetGenomicRegion],
+  [CredibleSet.CredibleSetGenomicRegion.definition.id, CredibleSet.CredibleSetGenomicRegion],
   [CredibleSet.Locus2Gene.definition.id, CredibleSet.Locus2Gene],
   [CredibleSet.EnhancerToGenePredictions.definition.id, CredibleSet.EnhancerToGenePredictions],
   [CredibleSet.GWASColoc.definition.id, CredibleSet.GWASColoc],
@@ -35,9 +35,10 @@ type ProfileProps = {
   externalLinks?: ReactNode;
 };
 
-const credibleSetProfileWidgetsSummaries = Array.from(credibleSetProfileWidgets.values()).map(
-  widget => widget.Summary
-);
+const credibleSetProfileWidgetsSummaries = [
+  CredibleSet.Variants.Summary,
+  ...Array.from(credibleSetProfileWidgets.values()).map(widget => widget.Summary),
+];
 
 const CREDIBLE_SET_PROFILE_SUMMARY_FRAGMENT = summaryUtils.createSummaryFragment(
   credibleSetProfileWidgetsSummaries,

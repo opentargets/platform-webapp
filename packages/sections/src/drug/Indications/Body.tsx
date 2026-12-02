@@ -20,6 +20,7 @@ type Props = DrugBodyProps;
 function Body({ id: chemblId, label: name, entity }: Props) {
   // first page only: drives the section loading/error state, the table fetches
   // the same page from the Apollo cache and then paginates on its own
+  // The query's default sort is most advanced first; the cards have no sort control.
   const request = useQuery(INDICATIONS_QUERY, {
     variables: { chemblId, index: 0, size: INDICATIONS_PAGE_SIZE },
   });
@@ -45,6 +46,8 @@ function Body({ id: chemblId, label: name, entity }: Props) {
     recordsByStage,
     maxClinicalStage,
     loadingRecords,
+    prefetchRecords,
+    getPrefetchHandlers,
   } = useClinicalReportsMasterDetail<IndicationRow>({
     getClinicalReportsIds,
     getMaxClinicalStage,
@@ -68,6 +71,8 @@ function Body({ id: chemblId, label: name, entity }: Props) {
                   chemblId={chemblId}
                   selectedRow={selectedRow}
                   selectRow={selectRow}
+                  prefetchRecords={prefetchRecords}
+                  getPrefetchHandlers={getPrefetchHandlers}
                 />
               )
             }

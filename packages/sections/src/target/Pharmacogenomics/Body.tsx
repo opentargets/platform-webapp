@@ -6,6 +6,9 @@ import { useTheme } from "@mui/material/styles";
 import {
   naLabel,
   PHARM_GKB_COLOR,
+  PharmacogenomicsSearchField,
+  PharmacogenomicsSortField,
+  SortDirection,
   type TargetBodyProps,
   type TargetPharmacogenomicsQuery,
   type TargetPharmacogenomicsQueryVariables,
@@ -40,6 +43,15 @@ type PharmacogenomicsRow = NonNullable<
 >["pharmacogenomics"]["rows"][number];
 
 const PAGE_SIZE = 10;
+const DEFAULT_SORT = {
+  id: "evidenceLevel",
+  field: PharmacogenomicsSortField.EvidenceLevel,
+};
+// the target is the page entity and has no column, so its field is not searched
+const SEARCH_FIELDS = Object.values(PharmacogenomicsSearchField).filter(
+  (field) =>
+    field !== PharmacogenomicsSearchField.TargetApprovedSymbol
+);
 
 const getLevelElementClassName = (level: string) => {
   switch (level) {
@@ -79,6 +91,8 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "variantRsId",
       label: "rsID",
+      // For now, attach all search fields to the first column.
+      searchFields: SEARCH_FIELDS,
       enableHiding: false,
       renderCell: ({ variantRsId }) =>
         variantRsId ? (
@@ -95,6 +109,8 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "starAllele",
       label: "Star Allele",
+      exportValue: ({ haplotypeId, haplotypeFromSourceId }) =>
+        haplotypeId || haplotypeFromSourceId || "",
       renderCell: ({ haplotypeId, haplotypeFromSourceId }) => {
         const displayId = haplotypeId || haplotypeFromSourceId || naLabel;
         const LinkComponent = haplotypeFromSourceId && (
@@ -121,15 +137,14 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
           for more details.
         </>
       ),
-      renderCell: ({ genotypeId }) => {
+      renderCell: ({ genotypeId, variantId }) => {
         if (!genotypeId) return naLabel;
         const [chr, pos, ref, alt] = genotypeId.split(",")[0].split("_");
-        if (!chr || !pos || !ref || !alt) return genotypeId;
-        const variantId = `${chr}_${pos}_${ref}_${alt}`;
+        if (!chr || !pos || !ref || !alt || !variantId) return genotypeId;
         return (
           <Link asyncTooltip to={`/variant/${variantId}`}>
             <DisplayVariantId
-              variantId={variantId}
+              variantId={`${chr}_${pos}_${ref}_${alt}`}
               referenceAllele={ref}
               alternateAllele={alt}
               expand={false}
@@ -142,6 +157,8 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "variantConsequence",
       label: "Variant Consequence",
+      exportValue: ({ variantFunctionalConsequence }) =>
+        variantFunctionalConsequence ? sentenceCase(variantFunctionalConsequence.label) : "",
       renderCell: ({ variantFunctionalConsequence, genotypeId }) => {
         const pvparams = genotypeId?.split(",")[0].split("_") || [];
         return (
@@ -173,6 +190,13 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "drug",
       label: "Drug(s)",
+      exportValue: ({ drugs }) =>
+        drugs
+          .filter((d) => d.drugId || d.drugFromSource)
+          .map(({ drugFromSource, drugId }) =>
+            drugFromSource && drugId ? `${drugFromSource} (${drugId})` : drugFromSource || drugId
+          )
+          .join("; "),
       renderCell: ({ drugs }) => {
         if (drugs.length === 0) return naLabel;
 
@@ -194,6 +218,7 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "drugResponse",
       label: "Drug Response Phenotype",
+      exportValue: ({ phenotypeText }) => phenotypeText ?? "",
       renderCell: ({ phenotypeText, phenotypeFromSourceId, genotypeAnnotationText }) => {
         let phenotypeTextElement: ReactNode = phenotypeText || naLabel;
 
@@ -216,12 +241,20 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "drugResponseCategory",
       label: "Drug Response Category",
+      exportValue: ({ pgxCategory }) => pgxCategory ?? "",
       renderCell: ({ pgxCategory }) => pgxCategory || naLabel,
       filterValue: ({ pgxCategory }) => pgxCategory,
     },
     {
       id: "directionality",
       label: "Directionality",
+      exportValue: ({ variantAnnotation }) =>
+        (variantAnnotation ?? [])
+          .map(({ directionality, effectDescription, literature }) =>
+            [directionality, effectDescription, literature].filter(Boolean).join(" | ")
+          )
+          .filter(Boolean)
+          .join("; "),
       renderCell: ({ variantAnnotation }) => (
         <DirectionalityDrawer variantAnnotation={variantAnnotation} caption="Directionality" />
       ),
@@ -237,8 +270,7 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "evidenceLevel",
       label: "Confidence Level",
-      sortable: true,
-      comparator: (a, b) => a.evidenceLevel.localeCompare(b.evidenceLevel),
+      sortField: DEFAULT_SORT.field,
       tooltip: (
         <>
           As defined by
@@ -271,6 +303,8 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
     {
       id: "source",
       label: "Source",
+      exportValue: ({ studyId }) =>
+        studyId ? `https://www.pharmgkb.org/clinicalAnnotation/${studyId}` : "",
       renderCell: ({ studyId }) =>
         studyId ? (
           <Link external to={`https://www.pharmgkb.org/clinicalAnnotation/${studyId}`}>
@@ -301,7 +335,12 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
   // first page only: drives the section loading/error state, the table fetches
   // the same page from the Apollo cache and then paginates on its own
   const request = useQuery(PHARMACOGENOMICS_QUERY, {
-    variables: { ...variables, index: 0, size: PAGE_SIZE },
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [{ key: DEFAULT_SORT.field, direction: SortDirection.Ascending }],
+    },
   });
 
   return (
@@ -317,7 +356,8 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
           variables={variables}
           dataPath="target.pharmacogenomics"
           pageSize={PAGE_SIZE}
-          sortBy="evidenceLevel"
+          sortBy={DEFAULT_SORT.id}
+          order="asc"
           dataDownloader
           dataDownloaderFileStem={`${ensemblId}-pharmacogenomics-${entity}`}
         />
