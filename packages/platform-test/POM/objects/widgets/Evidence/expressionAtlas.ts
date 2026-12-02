@@ -27,6 +27,7 @@ export const EA_HEADERS = [
   "Experiment ID",
   "Experiment details",
   "Experiment confidence",
+  "Log2 fold change",
   "Percentile",
   "p-value",
 ] as const;
@@ -35,8 +36,9 @@ export const EA_COLUMN = {
   experiment: 1,
   details: 2,
   confidence: 3,
-  percentile: 4,
-  pValue: 5,
+  log2FoldChange: 4,
+  percentile: 5,
+  pValue: 6,
 } as const;
 /** The picker lists every column; only the experiment id is locked. */
 export const EA_LOCKED = ["Experiment ID"] as const;
