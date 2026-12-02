@@ -178,11 +178,12 @@ test.describe("Evidence page: Expression Atlas", () => {
       list,
       `expression-atlas-${FGFR3_NEOPLASM_EA.ensgId}-${FGFR3_NEOPLASM_EA.efoId}`
     );
-    expect(header.slice(0, 5)).toEqual([
+    expect(header.slice(0, 6)).toEqual([
       "diseasePhenotype",
       "experimentId",
       "experimentDetails",
       "experimentConfidence",
+      "log2FoldChangeValue",
       "percentile",
     ]);
     expect(header).toHaveLength(EA_HEADERS.length);
