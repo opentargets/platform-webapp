@@ -193,7 +193,6 @@ function DrugsTable({
         dataDownloaderFileStem="drugs-and-clinical-candidates"
         dataDownloaderColumns={dataDownloaderColumns}
         showColumnVisibilityControl={false}
-        globalFilterPlaceholderText="Search drugs..."
         getSelectedRows={(rowsInfo: Row<DrugRow>[]) => {
           if (!(rowsInfo?.length > 0)) return;
 
