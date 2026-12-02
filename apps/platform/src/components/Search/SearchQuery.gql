@@ -10,6 +10,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Target {
           id
@@ -66,6 +67,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Target {
           id
@@ -87,6 +89,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Disease {
           id
@@ -107,6 +110,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Variant {
           id: variantId
@@ -130,6 +134,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Study {
           id
@@ -152,6 +157,7 @@ query SearchQuery($queryString: String!, $size: Int!) {
       name
       description
       keywords
+      highlights
       object {
         ... on Drug {
           id
