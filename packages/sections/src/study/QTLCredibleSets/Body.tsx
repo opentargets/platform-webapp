@@ -1,13 +1,12 @@
 import { useQuery } from "@apollo/client";
 import {
+  type StudyQtlCredibleSetsQuery,
+  type StudyQtlCredibleSetsQueryVariables,
   credsetConfidenceLabels,
   fineMappingMethodLabels,
   naLabel,
   SortDirection,
-  type StudyCredibleSet,
-  type StudyCredibleSetsSearch,
   StudyCredibleSetsSearchField,
-  type StudyCredibleSetsSort,
   StudyCredibleSetsSortField,
 } from "@ot/constants";
 import type { ReactElement } from "react";
@@ -27,38 +26,12 @@ import { definition } from ".";
 import Description from "./Description";
 import QTL_CREDIBLE_SETS_QUERY_DOCUMENT from "./QTLCredibleSetsQuery.gql";
 
-type StudyRow = Pick<
-  StudyCredibleSet,
-  | "credibleSetId"
-  | "leadVariantId"
-  | "leadReferenceAllele"
-  | "leadAlternateAllele"
-  | "pValueMantissa"
-  | "pValueExponent"
-  | "beta"
-  | "locusSize"
-  | "fineMappingMethod"
-  | "confidence"
->;
+type StudyRow = NonNullable<StudyQtlCredibleSetsQuery["study"]>["credibleSetsView"]["rows"][number];
 
-type QueryData = {
-  study?: {
-    id: string;
-    credibleSetsView: { count: number; rows: StudyRow[] };
-  } | null;
-};
-
-type QueryVariables = {
-  studyId: string;
-  index: number;
-  size: number;
-  sort: StudyCredibleSetsSort[];
-  search?: StudyCredibleSetsSearch;
-};
-
-const QTL_CREDIBLE_SETS_QUERY = typedDocument<QueryData, QueryVariables>(
-  QTL_CREDIBLE_SETS_QUERY_DOCUMENT
-);
+const QTL_CREDIBLE_SETS_QUERY = typedDocument<
+  StudyQtlCredibleSetsQuery,
+  StudyQtlCredibleSetsQueryVariables
+>(QTL_CREDIBLE_SETS_QUERY_DOCUMENT);
 
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {

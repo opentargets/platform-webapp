@@ -1,12 +1,10 @@
 import { useQuery } from "@apollo/client";
 import {
-  type CredibleSet,
+  type StudyGwasCredibleSetsTooltipQuery,
+  type StudyGwasCredibleSetsTooltipQueryVariables,
   credsetConfidenceLabels,
   fineMappingMethodLabels,
-  type L2Gprediction,
   naLabel,
-  type Target,
-  type Variant,
 } from "@ot/constants";
 import {
   Box,
@@ -24,27 +22,9 @@ import {
 import { typedDocument } from "../../utils/typedDocument";
 import GWAS_CREDIBLE_SETS_TOOLTIP_QUERY_DOCUMENT from "./GWASCredibleSetsTooltipQuery.gql";
 
-type TooltipCredibleSet = Pick<
-  CredibleSet,
-  | "credibleSetId"
-  | "leadPValueMantissa"
-  | "leadPValueExponent"
-  | "leadBeta"
-  | "fineMappingMethod"
-  | "confidence"
-  | "locusSize"
-> & {
-  leadVariant?: Pick<Variant, "variantId" | "referenceAllele" | "alternateAllele"> | null;
-  l2GPredictions: {
-    rows: (Pick<L2Gprediction, "score"> & {
-      target?: Pick<Target, "id" | "approvedSymbol"> | null;
-    })[];
-  };
-};
-
 const GWAS_CREDIBLE_SETS_TOOLTIP_QUERY = typedDocument<
-  { credibleSet?: TooltipCredibleSet | null },
-  { credibleSetId: string }
+  StudyGwasCredibleSetsTooltipQuery,
+  StudyGwasCredibleSetsTooltipQueryVariables
 >(GWAS_CREDIBLE_SETS_TOOLTIP_QUERY_DOCUMENT);
 
 const TOOLTIP_ROWS = [

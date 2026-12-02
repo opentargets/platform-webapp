@@ -9,11 +9,10 @@ import {
   Navigate,
 } from "ui";
 import {
-  type CredibleSetColocalisation,
-  type CredibleSetColocalisationsSearch,
   CredibleSetColocalisationsSearchField,
-  type CredibleSetColocalisationsSort,
   CredibleSetColocalisationsSortField,
+  type GwasColocQuery,
+  type GwasColocQueryVariables,
   naLabel,
   SortDirection,
 } from "@ot/constants";
@@ -25,42 +24,13 @@ import { getStudyCategory } from "@ot/utils";
 import type { ReactElement } from "react";
 import { useQuery } from "@apollo/client";
 
-type ColocalisationRow = Pick<
-  CredibleSetColocalisation,
-  | "otherCredibleSetId"
-  | "studyId"
-  | "projectId"
-  | "traitFromSource"
-  | "publicationFirstAuthor"
-  | "leadVariantId"
-  | "pValueMantissa"
-  | "pValueExponent"
-  | "numberColocalisingVariants"
-  | "colocalisationMethod"
-  | "h3"
-  | "h4"
-  | "clpp"
-  | "betaRatioSignAverage"
-  | "leadReferenceAllele"
-  | "leadAlternateAllele"
->;
+type ColocalisationRow = NonNullable<
+  GwasColocQuery["credibleSet"]
+>["colocalisationView"]["rows"][number];
 
-type QueryData = {
-  credibleSet?: {
-    credibleSetId: string;
-    colocalisationView: { count: number; rows: ColocalisationRow[] };
-  } | null;
-};
-
-type QueryVariables = {
-  credibleSetId: string;
-  index: number;
-  size: number;
-  sort: CredibleSetColocalisationsSort[];
-  search?: CredibleSetColocalisationsSearch;
-};
-
-const GWAS_COLOC_QUERY = typedDocument<QueryData, QueryVariables>(GWAS_COLOC_QUERY_DOCUMENT);
+const GWAS_COLOC_QUERY = typedDocument<GwasColocQuery, GwasColocQueryVariables>(
+  GWAS_COLOC_QUERY_DOCUMENT
+);
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {
   id: "h4",
