@@ -10,6 +10,29 @@
  * reassign every hue after it.
  */
 
+/**
+ * Categories assigned by dataset id for datasets whose RecordSet description
+ * carries no "[Category]" tag. The Open Targets projects (OTAR) dataset is
+ * filed under Disease, where the UI shows the projects (disease page section).
+ */
+const UNTAGGED_DATASET_CATEGORIES: Record<string, string[]> = {
+  otar: ['Disease'],
+};
+
+/**
+ * The categories a dataset belongs to: those in its description's trailing
+ * "[A, B]" tag, or the fixed assignment above for datasets that ship untagged.
+ * Shared by the card view and the network graph so a dataset is labelled and
+ * coloured the same in both.
+ */
+export const resolveCategories = (id: string, description = ''): string[] => {
+  const match = description.match(/\[(.*?)\]/);
+  if (match && match[0] !== '[]') {
+    return match[1].split(',').map(c => c.trim()).filter(Boolean);
+  }
+  return UNTAGGED_DATASET_CATEGORIES[id] ?? [];
+};
+
 const CATEGORY_COLORS: Record<string, string> = {
   'Target-Disease': '#F0BA70',
   Target: '#F55D73',
