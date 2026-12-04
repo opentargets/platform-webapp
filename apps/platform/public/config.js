@@ -1,5 +1,6 @@
 // Default configuration is defined within the application bundle.
-// Deployments replace this file (see staging.platform.opentargets.org/config.js);
-// Netlify previews serve it as-is, and their build env still bakes in the
-// api.staging.platform.opentargets.xyz host, whose OpenSearch is unreachable.
-var configUrlApi = "https://api.staging.platform.opentargets.org/api/v4/graphql";
+// Deployments replace this file (see platform.opentargets.org/config.js);
+// Netlify previews serve it as-is. The main API host serves the current
+// release at /graphql; /api/v4/graphql on the same host stays pinned to the
+// previous (Scala) release for existing external clients.
+var configUrlApi = "https://api.platform.opentargets.org/graphql";

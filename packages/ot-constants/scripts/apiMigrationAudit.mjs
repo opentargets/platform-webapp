@@ -31,8 +31,8 @@
  *                      analysis, shared (repeatable)
  *   --all              every document under apps/platform/src and packages/{ui,sections}/src
  *   --include <dir>    extra directory (relative to the repo root) to scan (repeatable)
- *   --old <url>        old API endpoint (default: $OLD_API_URL or the production v4 API)
- *   --new <url>        new API endpoint (default: $NEW_API_URL or the latest dev API)
+ *   --old <url>        old API endpoint (default: $OLD_API_URL or the previous release pinned at /api/v4/graphql)
+ *   --new <url>        new API endpoint (default: $NEW_API_URL or the current production API at /graphql)
  *   --out <dir>        output directory (default: apps/platform/migrations, git-ignored)
  *   --no-types         skip graphql-codegen (schema fetch + diff only, much faster)
  *   --reuse-schemas    do not refetch schemas that already exist in <out>
@@ -67,7 +67,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "../../..");
 
 const DEFAULT_OLD = "https://api.platform.opentargets.org/api/v4/graphql";
-const DEFAULT_NEW = "https://api.platform.opentargets.xyz/api/v4/graphql";
+const DEFAULT_NEW = "https://api.platform.opentargets.org/graphql";
 
 const PAGES = {
 	disease: [

@@ -11,7 +11,7 @@ export const getEnvironmentConfig = (env: Environment): Config => {
       gitVersion: "",
     },
     production: {
-      urlApi: "https://api.platform.opentargets.org",
+      urlApi: "https://api.platform.opentargets.org/graphql",
       urlAiApi: "https://ai.platform.opentargets.org",
       urlPathwaysApi: "",
       profile: {},
