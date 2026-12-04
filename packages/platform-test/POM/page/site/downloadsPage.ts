@@ -9,6 +9,7 @@ export const DOWNLOADS_CATEGORIES = [
   "Genetics",
   "Disease",
   "Literature",
+  "Open Targets Projects",
 ] as const;
 export type DownloadsCategory = (typeof DOWNLOADS_CATEGORIES)[number];
 

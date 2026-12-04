@@ -10,6 +10,30 @@
  * reassign every hue after it.
  */
 
+/**
+ * Category label for the Open Targets projects (OTAR) datasets. Their
+ * RecordSet descriptions carry no "[Category]" tag, so they are assigned
+ * here instead of parsed; coloured with the platform's primary blue.
+ */
+export const OT_PROJECTS_CATEGORY = 'Open Targets Projects';
+
+/** Dataset ids that belong to the Open Targets projects category. */
+const OT_PROJECTS_DATASET_IDS = new Set(['otar']);
+
+/**
+ * The categories a dataset belongs to: those in its description's trailing
+ * "[A, B]" tag, or the Open Targets projects category for the OTAR datasets,
+ * which ship untagged. Shared by the card view and the network graph so a
+ * dataset is labelled and coloured the same in both.
+ */
+export const resolveCategories = (id: string, description = ''): string[] => {
+  const match = description.match(/\[(.*?)\]/);
+  if (match && match[0] !== '[]') {
+    return match[1].split(',').map(c => c.trim()).filter(Boolean);
+  }
+  return OT_PROJECTS_DATASET_IDS.has(id) ? [OT_PROJECTS_CATEGORY] : [];
+};
+
 const CATEGORY_COLORS: Record<string, string> = {
   'Target-Disease': '#F0BA70',
   Target: '#F55D73',
@@ -18,6 +42,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Genetics: '#078F91',
   Ontology: '#447899',
   Literature: '#B18FC5',
+  [OT_PROJECTS_CATEGORY]: '#3489ca',
 };
 
 const OVERFLOW_COLOR = '#757575';

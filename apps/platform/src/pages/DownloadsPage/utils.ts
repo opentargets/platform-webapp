@@ -1,3 +1,5 @@
+import { resolveCategories } from "./categoryColors";
+
 export const buildSchema = (obj, delimiter = "") => {
   let schema = "";
   let descriptionArray = [];
@@ -185,16 +187,14 @@ export const getFieldProperty = (column) => {
  *********************************************/
 
 export const addCategoriesToData = (data) => {
-  const results = new Set();
+  const results = new Set<string>();
   const newData = [];
   for (const item of data) {
-    const categories = item.description.match(/\[(.*?)\]/);
-    item.categories = [];
-    if (categories && categories[0] !== "[]") {
-      item.categories = [...categories[1].split(", ")];
-      item.description = item.description.replace(categories[0], "");
-      results.add(...categories[1].split(","));
-    }
+    const id = item["@id"].replace(/-fileset$/, "");
+    const tag = item.description.match(/\[(.*?)\]/);
+    item.categories = resolveCategories(id, item.description);
+    if (tag) item.description = item.description.replace(tag[0], "");
+    for (const category of item.categories) results.add(category);
     newData.push(item);
   }
   return { allDisplayRows: newData, allUniqueCategories: [...results] };
