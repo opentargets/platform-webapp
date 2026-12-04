@@ -32,7 +32,7 @@ jobs:
       - name: Generate GraphQL types
         run: yarn generateAPITypes
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://dev.opentargets.xyz/api/v4/graphql' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.platform.opentargets.org/graphql' }}
       
       - name: Check for changes
         id: check_changes

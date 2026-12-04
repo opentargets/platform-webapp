@@ -6,7 +6,7 @@ This repository holds the new [Open Targets Platform](https://www.targetvalidati
 
 It is a Single Page Application built on [React](https://reactjs.org/) using [Apollo GraphQL](https://www.apollographql.com/docs/react/v3.0-beta) for the data fetching and management and the [Material-UI](https://material-ui.com/) component collection.
 
-If you are interested in the backend, you can take a look at the [GraphQL Endpoint Browser](https://api-beta-dot-open-targets-eu-dev.appspot.com/api/v4/graphql/browser) and the [GraphQL Endpoint Schema](https://api-beta-dot-open-targets-eu-dev.appspot.com/api/v4/graphql/browser).
+If you are interested in the backend, you can take a look at the [GraphQL Endpoint Browser](https://api.platform.opentargets.org/graphql) and the [GraphQL Endpoint Schema](https://api.platform.opentargets.org/graphql/schema).
 
 ## Development environment
 
