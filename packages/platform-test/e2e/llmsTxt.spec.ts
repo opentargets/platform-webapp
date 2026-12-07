@@ -38,8 +38,8 @@ test.describe("/llms.txt", () => {
     const body = await (await request.get("/llms.txt")).text();
 
     for (const url of [
-      "https://api.platform.opentargets.org/api/v4/graphql",
-      "https://api.platform.opentargets.org/api/v4/graphql/schema",
+      "https://api.platform.opentargets.org/graphql",
+      "https://api.platform.opentargets.org/graphql/schema",
       "https://platform-docs.opentargets.org/data-access/graphql-api",
       "http://mcp.platform.opentargets.org/mcp",
       "https://platform.opentargets.org/downloads",
