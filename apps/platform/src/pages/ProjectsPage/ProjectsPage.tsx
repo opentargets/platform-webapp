@@ -23,13 +23,21 @@ const FILTER_GROUPS = [
   },
 ];
 
+function compareProjectNumbersDescending(a, b) {
+  return Number(b.otar_code.replace(/^OTAR/, "")) - Number(a.otar_code.replace(/^OTAR/, ""));
+}
+
 function sortProjects(projects, sortBy) {
   return [...projects].sort((a, b) => {
+    let primaryComparison = 0;
     if (sortBy === "integrated_into_PPP") {
-      if (a.integrated_into_PPP === b.integrated_into_PPP) return 0;
-      return a.integrated_into_PPP === "Y" ? -1 : 1;
+      if (a.integrated_into_PPP !== b.integrated_into_PPP) {
+        primaryComparison = a.integrated_into_PPP === "Y" ? -1 : 1;
+      }
+    } else {
+      primaryComparison = (a[sortBy] ?? "").localeCompare(b[sortBy] ?? "");
     }
-    return (a[sortBy] ?? "").localeCompare(b[sortBy] ?? "");
+    return primaryComparison || compareProjectNumbersDescending(a, b);
   });
 }
 
