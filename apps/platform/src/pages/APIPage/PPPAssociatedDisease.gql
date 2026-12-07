@@ -2,6 +2,14 @@ query APIPagePPPAssociatedDisease {
   disease(efoId: "MONDO_0005180") {
     id
     name
+    otarProjects {
+      count
+      rows {
+        projectName
+        status
+        integratesInPPP
+      }
+    }
     associatedTargets {
       count
       rows {

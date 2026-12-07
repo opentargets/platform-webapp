@@ -1,5 +1,6 @@
 import { getConfig } from "@ot/config";
 import dataSources from "../static_datasets/dataSourcesAssoc";
+import { METRICS_SORT_FIELD } from "../static_datasets/rowMetrics";
 
 const { isPartnerPreview } = getConfig().profile;
 
@@ -46,8 +47,10 @@ export const getDatasourcePolicyOverrides = (
     .filter(({ id }) => isPartnerPreview || !PRIVATE_DATASOURCE_IDS.has(id))
     .map(({ id, weight, required }) => ({ id, policy: { weight, required } }));
 
+// `sortBy` is a table column id: metric columns (Novelty Trend) sort by an API key of
+// another name, the rest by their own id
 export const getAssociationSort = (sortBy = "score", desc = true): AssociationSort => ({
-  key: sortBy,
+  key: METRICS_SORT_FIELD[sortBy] ?? sortBy,
   direction: desc ? "DESCENDING" : "ASCENDING",
 });
 

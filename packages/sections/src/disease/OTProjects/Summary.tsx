@@ -12,8 +12,8 @@ function Summary() {
       request={request}
       renderSummary={({ otarProjects }) => (
         <>
-          {otarProjects.length} OTAR project
-          {otarProjects.length === 1 ? "" : "s"}
+          {otarProjects.count} OTAR project
+          {otarProjects.count === 1 ? "" : "s"}
         </>
       )}
     />

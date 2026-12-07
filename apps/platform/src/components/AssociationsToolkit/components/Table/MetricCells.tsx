@@ -3,7 +3,11 @@ import { useTheme } from "@mui/material";
 import { Box, Skeleton } from "ui";
 import * as Plot from "@observablehq/plot";
 import AssocTooltip from "./AssocTooltip";
-import { useAotfQueryState } from "../../context/AssociationsQueryContext";
+import { useRowNoveltySeries } from "../../context/NoveltySeriesContext";
+import {
+  type NoveltyPoint,
+  SPARKLINE_YEARS,
+} from "../../hooks/noveltySparklines/useNoveltySparklines";
 import {
   FocusActionType,
   FocusElementTable,
@@ -11,10 +15,8 @@ import {
   useAssociationsFocusDispatch,
 } from "../../context/AssociationsFocusContext";
 
-type TimeSeriesPoint = { year: number; novelty: number };
-
 type NoveltySparklineProps = {
-  data: TimeSeriesPoint[];
+  data: NoveltyPoint[];
 };
 
 function NoveltySparkline({ data }: NoveltySparklineProps) {
@@ -28,7 +30,7 @@ function NoveltySparkline({ data }: NoveltySparklineProps) {
     const gradientId = "novelty-sparkline-gradient";
 
     const currentYear = new Date().getFullYear();
-    const startYear = currentYear - 25;
+    const startYear = currentYear - SPARKLINE_YEARS;
     const paddedData =
       data.length > 0 && data[0].year > startYear
         ? [{ year: startYear, novelty: 0 }, ...data]
@@ -129,14 +131,10 @@ type NoveltyGaugeCellProps = {
 };
 
 export function NoveltyGaugeCell({ value, row, loading = false, table = "" }: NoveltyGaugeCellProps) {
-  const { entity } = useAotfQueryState();
   const dispatch = useAssociationsFocusDispatch();
   const focusState = useAssociationsFocus();
-
-  const timeSeries: TimeSeriesPoint[] =
-    entity === "target"
-      ? ((row.disease as any)?.associationTimeSeries?.rows ?? [])
-      : ((row.target as any)?.associationTimeSeries?.rows ?? []);
+  // fetched apart from the row, by useNoveltySparklines
+  const timeSeries = useRowNoveltySeries(row.id as string);
 
   const hasData = timeSeries.length > 0;
 

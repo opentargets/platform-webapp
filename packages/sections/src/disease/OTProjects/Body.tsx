@@ -1,4 +1,4 @@
-import { Link, SectionItem, OtTable } from "ui";
+import { Link, SectionItem, OtTableServer, type OtTableColumn } from "ui";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
@@ -6,11 +6,26 @@ import { useTheme } from "@mui/material/styles";
 import { useQuery } from "@apollo/client";
 
 import Description from "./Description";
-import { defaultRowsPerPageOptions, type DiseaseBodyProps} from "@ot/constants";
+import { defaultRowsPerPageOptions, type DiseaseBodyProps, type OtarProject } from "@ot/constants";
 import { definition } from ".";
-import OT_PROJECTS_QUERY from "./OTProjectsQuery.gql";
+import { typedDocument } from "../../utils/typedDocument";
+import OT_PROJECTS_QUERY_DOCUMENT from "./OTProjectsQuery.gql";
 
-const getColumns = primaryColor => [
+type ProjectRow = Pick<
+  OtarProject,
+  "otarCode" | "status" | "projectName" | "reference" | "integratesInPPP"
+>;
+
+type QueryData = {
+  disease?: { id: string; otarProjects: { count: number; rows: ProjectRow[] } } | null;
+};
+
+type QueryVariables = { efoId: string; index: number; size: number };
+
+const OT_PROJECTS_QUERY = typedDocument<QueryData, QueryVariables>(OT_PROJECTS_QUERY_DOCUMENT);
+const PAGE_SIZE = 10;
+
+const getColumns = (primaryColor: string): OtTableColumn<ProjectRow>[] => [
   {
     id: "projectName",
     label: "Project name",
@@ -41,8 +56,11 @@ type Props = DiseaseBodyProps;
 
 function Body({ label, id: efoId, entity }: Props) {
   const theme = useTheme();
+  const variables = { efoId };
+  // first page only: drives the section loading/error state, the table fetches
+  // the same page from the Apollo cache and then paginates on its own
   const request = useQuery(OT_PROJECTS_QUERY, {
-    variables: { efoId },
+    variables: { ...variables, index: 0, size: PAGE_SIZE },
   });
 
   return (
@@ -52,14 +70,16 @@ function Body({ label, id: efoId, entity }: Props) {
       entity={entity}
       renderDescription={() => <Description name={label} />}
       renderBody={() => (
-        <OtTable
+        <OtTableServer<ProjectRow>
+          query={OT_PROJECTS_QUERY}
+          columns={getColumns(theme.palette.primary.main)}
           showGlobalFilter
           dataDownloader
           dataDownloaderFileStem={`${efoId}-otprojects`}
-          columns={getColumns(theme.palette.primary.main)}
-          rows={request.data?.disease.otarProjects}
-          rowsPerPageOptions={defaultRowsPerPageOptions}
-          loading={request.loading}
+          dataPath="disease.otarProjects"
+          pageSize={PAGE_SIZE}
+          pageSizeOptions={defaultRowsPerPageOptions}
+          variables={variables}
         />
       )}
     />

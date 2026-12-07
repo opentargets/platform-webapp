@@ -1,0 +1,31 @@
+query NoveltySparklinesDiseaseQuery(
+  $id: String!
+  $rowIds: [String!]!
+  $size: Int!
+  $isDirect: Boolean!
+  $startYear: Int!
+  $seriesSize: Int!
+) {
+  disease(efoId: $id) {
+    id
+    associatedTargets(Bs: $rowIds, page: { index: 0, size: $size }) {
+      rows {
+        target {
+          id
+          associationTimeSeries(
+            efoId: $id
+            isDirect: $isDirect
+            aggregationTypes: [overall]
+            startYear: $startYear
+            page: { index: 0, size: $seriesSize }
+          ) {
+            rows {
+              year
+              novelty
+            }
+          }
+        }
+      }
+    }
+  }
+}

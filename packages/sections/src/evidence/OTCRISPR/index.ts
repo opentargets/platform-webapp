@@ -1,13 +1,13 @@
 import { lazy } from "react";
 import { isPrivateEvidenceSection } from "@ot/constants";
-import { EvidenceData } from "../types";
+import { type EvidenceData, hasEvidence } from "../types";
 
 const id = "ot_crispr";
 export const definition = {
   id,
   name: "Open Targets CRISPR",
   shortName: "OT",
-  hasData: (data: EvidenceData) => (data.OtCrisprSummary?.count || 0) > 0,
+  hasData: (data: EvidenceData) => hasEvidence(data, "otCrispr"),
   isPrivate: isPrivateEvidenceSection(id),
 };
 

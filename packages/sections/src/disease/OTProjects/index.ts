@@ -7,7 +7,8 @@ export const definition = {
   id,
   name: "Open Targets Projects",
   shortName: "OP",
-  hasData: (data: any) => data.otarProjects?.length > 0,
+  hasData: (data: { otarProjects?: { count: number } | null }) =>
+    (data.otarProjects?.count ?? 0) > 0,
   isPrivate: isPrivateDiseaseSection(id),
 };
 

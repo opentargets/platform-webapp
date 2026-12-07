@@ -1,31 +1,29 @@
-query CrisprQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+query OtCrisprQuery(
+  $ensemblId: String!
+  $efoId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $search: EvidenceOtCrisprSearch
+) {
   disease(efoId: $efoId) {
     id
-    OtCrisprSummary: evidences(
-      ensemblIds: [$ensemblId]
-      enableIndirect: true
-      datasourceIds: ["ot_crispr"]
-      size: $size
-    ) {
-      count
-      rows {
-        disease {
-          id
-          name
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      otCrispr(page: { index: $index, size: $size }, search: $search) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          projectId
+          contrast
+          studyOverview
+          cellType
+          cellLineBackground
+          crisprScreenLibrary
+          statisticalTestTail
+          resourceScore
+          log2FoldChangeValue
+          releaseVersion
         }
-        projectId
-        contrast
-        studyOverview
-        cellType
-        cellLineBackground
-        crisprScreenLibrary
-        statisticalTestTail
-        resourceScore
-        log2FoldChangeValue
-        diseaseCellLines {
-          name
-        }
-        releaseVersion
       }
     }
   }

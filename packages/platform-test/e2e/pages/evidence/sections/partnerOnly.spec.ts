@@ -7,13 +7,13 @@ import { expectSections, sectionLocator } from "../../../../utils/sections";
 /**
  * Open Targets CRISPR, ENCORE and Validation CRISPR are partner-only evidence sections.
  *
- * Two things keep them off the public site. The evidence page profile
- * (apps/platform/src/pages/EvidencePage/Profile.tsx) does not register them at all, because
- * the public API's Datasource enum lacks their datasources and asking for them would fail
- * the whole profile query. And the `platform` profile script (`/profiles/platform.js`) lists
- * them in `partnerEvidenceSectionIds` with `isPartnerPreview` false, which makes the sections
- * renderer drop any widget marked private. So the page must show none of them and must never
- * ask the API for their data.
+ * The `platform` profile script (`/profiles/platform.js`) lists them in
+ * `partnerEvidenceSectionIds` with `isPartnerPreview` false, which marks them private. The
+ * evidence page profile (apps/platform/src/pages/EvidencePage/Profile.tsx) then leaves private
+ * widgets out of its profile query, because only the partner API has their evidence views
+ * (`otCrispr`, `encore`, `otCrisprValidation`) and asking the public API for them would fail
+ * the whole query; and the sections renderer drops them too. So the page must show none of
+ * them and must never ask the API for their data.
  */
 const PARTNER_SECTIONS = [
   { id: "ot_crispr", name: "Open Targets CRISPR", datasource: "ot_crispr" },

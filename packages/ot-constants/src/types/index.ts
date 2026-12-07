@@ -355,7 +355,7 @@ export enum Chromosome {
 export type ClinicalDiseaseListItem = {
   __typename?: 'ClinicalDiseaseListItem';
   /** Disease in the clinical report. */
-  disease: Disease;
+  disease?: Maybe<Disease>;
   /** Disease name as reported in the source. */
   diseaseFromSource: Scalars['String']['output'];
 };
@@ -1096,6 +1096,15 @@ export enum Datasource {
    */
   CrisprScreen = 'crispr_screen',
   /**
+   * Target-disease evidence derived from dual CRISPR screenings performed in cancer cell
+   * lines.
+   *
+   * **PPP-Only data source**.
+   *
+   * See <https://home.opentargets.org/OTAR2062>.
+   */
+  Encore = 'encore',
+  /**
    * Target-disease co-occurrences mined from Europe PMC literature via deep-learning NER,
    * aggregated per publication with a confidence assessment.
    * See <https://platform-docs.opentargets.org/evidence#europe-pmc>.
@@ -1161,6 +1170,21 @@ export enum Datasource {
    * See <https://platform-docs.opentargets.org/evidence#orphanet>.
    */
   Orphanet = 'orphanet',
+  /**
+   * Pre-publication target-disease evidence derived from Open Targets CRISPR screenings.
+   *
+   * **PPP-Only data source**.
+   */
+  OtCrispr = 'ot_crispr',
+  /**
+   * Pre-publication orthogonal validation of primary project target-disease evidence performed
+   * by the Open Targets Validation Lab.
+   *
+   * **PPP-Only data source**.
+   *
+   * See <https://home.opentargets.org/OTAR2059>.
+   */
+  OtCrisprValidation = 'ot_crispr_validation',
   /**
    * Reactome-curated reaction pathways affected by disease, linking target to disease via
    * protein-coding mutation or altered expression.
@@ -1281,6 +1305,11 @@ export type Disease = {
   name: Scalars['String']['output'];
   /** List of obsoleted terms. */
   obsoleteTerms: Array<Scalars['String']['output']>;
+  /**
+   * Open Targets (OTAR) projects linked to this disease. Data only available in Partner Platform
+   * Preview (PPP).
+   */
+  otarProjects: ProjectPage;
   /** Direct parent terms in the disease ontology. */
   parents: Array<Disease>;
   /**
@@ -1394,6 +1423,17 @@ export type DiseaseLiteratureOcurrencesArgs = {
  * causality relationship with a human target. The EMBL-EBI Experimental Factor Ontology (EFO)
  * (slim version) is used as scaffold for the disease or phenotype entity.
  */
+export type DiseaseOtarProjectsArgs = {
+  page?: Page;
+};
+
+
+/**
+ * Core annotation for diseases or phenotypes. A disease or phenotype in the Platform is understood
+ * as any disease, phenotype, biological process or measurement that might have any type of
+ * causality relationship with a human target. The EMBL-EBI Experimental Factor Ontology (EFO)
+ * (slim version) is used as scaffold for the disease or phenotype entity.
+ */
 export type DiseasePhenotypesArgs = {
   page?: Page;
 };
@@ -1417,8 +1457,18 @@ export type DiseaseAssociation = {
   __typename?: 'DiseaseAssociation';
   /** Association scores computed for every datasource (e.g., IMPC, ChEMBL, Gene2Phenotype). */
   datasourceScores: Array<Score>;
+  /**
+   * Association scores computed for every datatype (e.g., genetic association, literature),
+   * combining the scores of the datasources in each datatype.
+   */
+  datatypeScores: Array<Score>;
   /** Associated disease entity. */
   disease?: Maybe<Disease>;
+  /**
+   * A measure of how novel the target–disease association is, calculated based on the
+   * accumulation of direct evidence over time.
+   */
+  novelty?: Maybe<Scalars['Float']['output']>;
   /**
    * Overall association score aggregated across all evidence types. A higher score indicates a
    * stronger association between target and disease. Scores are normalized to a range of 0-1.
@@ -2686,6 +2736,100 @@ export enum EvidenceCrisprSortField {
 }
 
 /**
+ * An ENCORE evidence, as shown in the evidence page's ENCORE table.
+ *
+ * Rows are decoded by position, so field order must match the column order of
+ * `src/sql/evidence/encore.sql`. Update both together.
+ */
+export type EvidenceEncore = {
+  __typename?: 'EvidenceEncore';
+  /** Biomarkers of the cell lines. */
+  biomarkerList: Array<NameDescription>;
+  /** Cancer cell lines screened. */
+  diseaseCellLines: Array<DiseaseCellLine>;
+  /** Identifier of the disease for which the target is associated in this evidence. */
+  diseaseId: Scalars['String']['output'];
+  /** Name of the disease. Empty if the disease isn't found. */
+  diseaseName: Scalars['String']['output'];
+  /** Z-normalised HSA score of the synergy between the gene pair. */
+  geneticInteractionScore?: Maybe<Scalars['Float']['output']>;
+  /** Type of the genetic interaction, e.g. `antagonistic`. */
+  geneticInteractionType?: Maybe<Scalars['String']['output']>;
+  /** Identifier of the disease/target evidence. */
+  id: Scalars['String']['output'];
+  /** Symbol of the target's interaction partner in the gene pair, as reported by the source. */
+  interactingTargetFromSourceId?: Maybe<Scalars['String']['output']>;
+  /**
+   * Role of the interacting target in the screen: `Library`, `Anchor`, `Paralog` or
+   * `GIControl`.
+   */
+  interactingTargetRole?: Maybe<Scalars['String']['output']>;
+  /** Log fold change of the cell count. Negative means an excess of cell death. */
+  phenotypicConsequenceLogFoldChange?: Maybe<Scalars['Float']['output']>;
+  /** P-value of the cell count log fold change. */
+  phenotypicConsequencePValue?: Maybe<Scalars['Float']['output']>;
+  /** OTAR project code, e.g. `OTAR2062`. */
+  projectId?: Maybe<Scalars['String']['output']>;
+  /** Release version of the ENCORE data. */
+  releaseVersion?: Maybe<Scalars['String']['output']>;
+  /** Score of the evidence reflecting the strength of the disease/target relationship. */
+  score: Scalars['Float']['output'];
+  /** Statistical method of the genetic interaction score, e.g. `HSA_Z`. */
+  statisticalMethod?: Maybe<Scalars['String']['output']>;
+  /** Approved symbol of the target. Empty if the target isn't found. */
+  targetApprovedSymbol: Scalars['String']['output'];
+  /** Identifier of the target for which the disease is associated in this evidence. */
+  targetId: Scalars['String']['output'];
+  /** Role of the target in the screen: `Library`, `Anchor`, `Paralog` or `GIControl`. */
+  targetRole?: Maybe<Scalars['String']['output']>;
+  /** Validation lab readouts of the gene pair. Empty if it wasn't screened. */
+  validationReadouts: Array<EvidenceValidationReadout>;
+};
+
+/** The result of a paginated query, containing the total number of items and the items. */
+export type EvidenceEncorePage = {
+  __typename?: 'EvidenceEncorePage';
+  count: Scalars['Int']['output'];
+  rows: Array<EvidenceEncore>;
+};
+
+/** Case-insensitive text search. */
+export type EvidenceEncoreSearch = {
+  /** Fields to search in. Defaults to all of them. */
+  fields?: Array<EvidenceEncoreSearchField>;
+  /** Text to look for. Matches if any of `fields` contains it. */
+  text: Scalars['String']['input'];
+};
+
+/** Text fields that `search` can match against: the text shown in the table. */
+export enum EvidenceEncoreSearchField {
+  Biomarkers = 'BIOMARKERS',
+  CellLines = 'CELL_LINES',
+  DiseaseName = 'DISEASE_NAME',
+  GeneticInteractionType = 'GENETIC_INTERACTION_TYPE',
+  InteractingTarget = 'INTERACTING_TARGET',
+  ReleaseVersion = 'RELEASE_VERSION',
+  TargetApprovedSymbol = 'TARGET_APPROVED_SYMBOL',
+  ValidationReadouts = 'VALIDATION_READOUTS'
+}
+
+/** Sort types. Contain the sort field and direction. */
+export type EvidenceEncoreSort = {
+  /** The direction to sort in. */
+  direction?: SortDirection;
+  /** The field to sort by. */
+  key: EvidenceEncoreSortField;
+};
+
+/** Fields available for sorting: the sortable columns of the PPP ENCORE table. */
+export enum EvidenceEncoreSortField {
+  /** Symbol of the interacting target. */
+  InteractingTarget = 'INTERACTING_TARGET',
+  /** Validation lab assessment: 1 per validated readout plus 0.1 per other readout. */
+  ValidationLabAssessment = 'VALIDATION_LAB_ASSESSMENT'
+}
+
+/**
  * A Europe PMC evidence, as shown in the evidence page's Europe PMC table.
  *
  * Rows are decoded by position, so field order must match the column order of
@@ -3561,6 +3705,185 @@ export enum EvidenceOrphanetSortField {
   Score = 'SCORE'
 }
 
+/**
+ * An OT CRISPR evidence, as shown in the evidence page's OT CRISPR table.
+ *
+ * Rows are decoded by position, so field order must match the column order of
+ * `src/sql/evidence/ot_crispr.sql`. Update both together.
+ */
+export type EvidenceOtCrispr = {
+  __typename?: 'EvidenceOtCrispr';
+  /** Background of the cell line screened. */
+  cellLineBackground?: Maybe<Scalars['String']['output']>;
+  /** Cell type screened. */
+  cellType?: Maybe<Scalars['String']['output']>;
+  /** Phenotype the screen compares. */
+  contrast?: Maybe<Scalars['String']['output']>;
+  /** CRISPR library used in the screen. */
+  crisprScreenLibrary?: Maybe<Scalars['String']['output']>;
+  /** Identifier of the disease for which the target is associated in this evidence. */
+  diseaseId: Scalars['String']['output'];
+  /** Name of the disease. Empty if the disease isn't found. */
+  diseaseName: Scalars['String']['output'];
+  /** Identifier of the disease/target evidence. */
+  id: Scalars['String']['output'];
+  /** Log2 fold change of the target perturbation in the screen. */
+  log2FoldChangeValue?: Maybe<Scalars['Float']['output']>;
+  /** Description of the OTAR project. */
+  projectDescription?: Maybe<Scalars['String']['output']>;
+  /** OTAR project code, e.g. `OTAR2061`. */
+  projectId?: Maybe<Scalars['String']['output']>;
+  /** Release version of the OTAR project data. */
+  releaseVersion?: Maybe<Scalars['String']['output']>;
+  /** Significance: the screen's p-value or FDR for the target. */
+  resourceScore?: Maybe<Scalars['Float']['output']>;
+  /** Score of the evidence reflecting the strength of the disease/target relationship. */
+  score: Scalars['Float']['output'];
+  /** Tail of the statistical test, e.g. `upper tail`. */
+  statisticalTestTail?: Maybe<Scalars['String']['output']>;
+  /** Identifier of the screen. */
+  studyId?: Maybe<Scalars['String']['output']>;
+  /** Description of the screen. */
+  studyOverview?: Maybe<Scalars['String']['output']>;
+  /** Approved symbol of the target. Empty if the target isn't found. */
+  targetApprovedSymbol: Scalars['String']['output'];
+  /** Identifier of the target for which the disease is associated in this evidence. */
+  targetId: Scalars['String']['output'];
+};
+
+/** The result of a paginated query, containing the total number of items and the items. */
+export type EvidenceOtCrisprPage = {
+  __typename?: 'EvidenceOtCrisprPage';
+  count: Scalars['Int']['output'];
+  rows: Array<EvidenceOtCrispr>;
+};
+
+/** Case-insensitive text search. */
+export type EvidenceOtCrisprSearch = {
+  /** Fields to search in. Defaults to all of them. */
+  fields?: Array<EvidenceOtCrisprSearchField>;
+  /** Text to look for. Matches if any of `fields` contains it. */
+  text: Scalars['String']['input'];
+};
+
+/** Text fields that `search` can match against: the text shown in the table. */
+export enum EvidenceOtCrisprSearchField {
+  CellLineBackground = 'CELL_LINE_BACKGROUND',
+  CellType = 'CELL_TYPE',
+  Contrast = 'CONTRAST',
+  DiseaseName = 'DISEASE_NAME',
+  ProjectId = 'PROJECT_ID',
+  ReleaseVersion = 'RELEASE_VERSION',
+  StatisticalTestTail = 'STATISTICAL_TEST_TAIL',
+  StudyOverview = 'STUDY_OVERVIEW'
+}
+
+/** Sort types. Contain the sort field and direction. */
+export type EvidenceOtCrisprSort = {
+  /** The direction to sort in. */
+  direction?: SortDirection;
+  /** The field to sort by. */
+  key: EvidenceOtCrisprSortField;
+};
+
+/**
+ * Fields available for sorting: the PPP OT CRISPR table's default sort. It has no sortable
+ * columns.
+ */
+export enum EvidenceOtCrisprSortField {
+  /** Significance (p-value or FDR). */
+  Significance = 'SIGNIFICANCE'
+}
+
+/**
+ * An OT CRISPR validation evidence, as shown in the evidence page's OT validation table.
+ *
+ * Rows are decoded by position, so field order must match the column order of
+ * `src/sql/evidence/ot_crispr_validation.sql`. Update both together.
+ */
+export type EvidenceOtCrisprValidation = {
+  __typename?: 'EvidenceOtCrisprValidation';
+  /** Validation lab assays and whether the target was a hit in each. */
+  assays: Array<Assay>;
+  /** Validation lab assessments, e.g. `No evidence of toxicity`. */
+  assessments: Array<Scalars['String']['output']>;
+  /** Biomarkers of the cell lines. */
+  biomarkerList: Array<NameDescription>;
+  /** Cancer cell lines the target was validated in. */
+  diseaseCellLines: Array<DiseaseCellLine>;
+  /** Identifier of the disease for which the target is associated in this evidence. */
+  diseaseId: Scalars['String']['output'];
+  /** Name of the disease. Empty if the disease isn't found. */
+  diseaseName: Scalars['String']['output'];
+  /** Identifier of the disease/target evidence. */
+  id: Scalars['String']['output'];
+  /** Whether the target was a hit in the primary project's screen. */
+  primaryProjectHit?: Maybe<Scalars['Boolean']['output']>;
+  /** OTAR project code of the primary project the target comes from. */
+  primaryProjectId?: Maybe<Scalars['String']['output']>;
+  /** OTAR project code of the validation project, e.g. `OTAR2059`. */
+  projectId?: Maybe<Scalars['String']['output']>;
+  /** Release version of the validation data. */
+  releaseVersion?: Maybe<Scalars['String']['output']>;
+  /** Effect size of the target perturbation. */
+  resourceScore?: Maybe<Scalars['Float']['output']>;
+  /** Score of the evidence reflecting the strength of the disease/target relationship. */
+  score: Scalars['Float']['output'];
+  /** Description of the validation experiment. */
+  studyOverview?: Maybe<Scalars['String']['output']>;
+  /** Approved symbol of the target. Empty if the target isn't found. */
+  targetApprovedSymbol: Scalars['String']['output'];
+  /** Identifier of the target for which the disease is associated in this evidence. */
+  targetId: Scalars['String']['output'];
+};
+
+/** The result of a paginated query, containing the total number of items and the items. */
+export type EvidenceOtCrisprValidationPage = {
+  __typename?: 'EvidenceOtCrisprValidationPage';
+  count: Scalars['Int']['output'];
+  rows: Array<EvidenceOtCrisprValidation>;
+};
+
+/** Case-insensitive text search. */
+export type EvidenceOtCrisprValidationSearch = {
+  /** Fields to search in. Defaults to all of them. */
+  fields?: Array<EvidenceOtCrisprValidationSearchField>;
+  /** Text to look for. Matches if any of `fields` contains it. */
+  text: Scalars['String']['input'];
+};
+
+/** Text fields that `search` can match against: the text shown in the table. */
+export enum EvidenceOtCrisprValidationSearchField {
+  Assays = 'ASSAYS',
+  Assessments = 'ASSESSMENTS',
+  Biomarkers = 'BIOMARKERS',
+  CellLines = 'CELL_LINES',
+  DiseaseName = 'DISEASE_NAME',
+  PrimaryProjectId = 'PRIMARY_PROJECT_ID',
+  ReleaseVersion = 'RELEASE_VERSION'
+}
+
+/** Sort types. Contain the sort field and direction. */
+export type EvidenceOtCrisprValidationSort = {
+  /** The direction to sort in. */
+  direction?: SortDirection;
+  /** The field to sort by. */
+  key: EvidenceOtCrisprValidationSortField;
+};
+
+/**
+ * Fields available for sorting: the sortable columns of the PPP OT validation table, plus the
+ * score it is ordered by by default.
+ */
+export enum EvidenceOtCrisprValidationSortField {
+  /** Disease name. */
+  Disease = 'DISEASE',
+  /** Whether the target was a hit in the primary project. */
+  PrimaryProjectHit = 'PRIMARY_PROJECT_HIT',
+  /** Evidence score. */
+  Score = 'SCORE'
+}
+
 /** The result of a paginated query, containing the total number of items and the items. */
 export type EvidencePage = {
   __typename?: 'EvidencePage';
@@ -3830,6 +4153,19 @@ export enum EvidenceUniprotVariantsSortField {
   Variant = 'VARIANT'
 }
 
+/** A validation lab readout of an ENCORE gene pair. */
+export type EvidenceValidationReadout = {
+  __typename?: 'EvidenceValidationReadout';
+  /** HSA value measured by the readout. */
+  hsaValue?: Maybe<Scalars['Float']['output']>;
+  /** Whether the readout validated the interaction. */
+  isValidated?: Maybe<Scalars['Boolean']['output']>;
+  /** Readout method, e.g. `CTG`, `CellTox` or `Confluence`. */
+  readoutMethodName?: Maybe<Scalars['String']['output']>;
+  /** Validation screen, e.g. `V2`. */
+  screen?: Maybe<Scalars['String']['output']>;
+};
+
 /** Mutation counts for a single functional consequence, across a tested sample cohort. */
 export type EvidenceVariation = {
   __typename?: 'EvidenceVariation';
@@ -3872,6 +4208,11 @@ export type EvidenceViews = {
    * CRISPR screens (e.g. `CRISPRBrain`).
    */
   crisprScreen: EvidenceCrisprScreenPage;
+  /**
+   * ENCORE evidence (PPP only): genetic interactions between gene pairs from dual CRISPR
+   * screens in cancer cell lines.
+   */
+  encore: EvidenceEncorePage;
   /**
    * Europe PMC evidence: publications in which text mining found the target and the disease
    * together. Always sorted by score, highest first, with no search, so it's paged from the
@@ -3925,6 +4266,13 @@ export type EvidenceViews = {
   intogen: EvidenceIntogenPage;
   /** Orphanet evidence: rare-disease gene associations curated by Orphanet. */
   orphanet: EvidenceOrphanetPage;
+  /** OT CRISPR evidence (PPP only): pre-publication evidence from Open Targets CRISPR screens. */
+  otCrispr: EvidenceOtCrisprPage;
+  /**
+   * OT CRISPR validation evidence (PPP only): targets from OTAR primary projects validated by
+   * the Open Targets validation lab in cancer cell lines.
+   */
+  otCrisprValidation: EvidenceOtCrisprValidationPage;
   /**
    * Reactome evidence: reactions and pathways disrupted by variants in the target, linked to
    * the disease.
@@ -3978,6 +4326,13 @@ export type EvidenceViewsCrisprScreenArgs = {
   page?: Page;
   search?: InputMaybe<EvidenceCrisprScreenSearch>;
   sort?: Array<EvidenceCrisprScreenSort>;
+};
+
+
+export type EvidenceViewsEncoreArgs = {
+  page?: Page;
+  search?: InputMaybe<EvidenceEncoreSearch>;
+  sort?: Array<EvidenceEncoreSort>;
 };
 
 
@@ -4048,6 +4403,20 @@ export type EvidenceViewsOrphanetArgs = {
   page?: Page;
   search?: InputMaybe<EvidenceOrphanetSearch>;
   sort?: Array<EvidenceOrphanetSort>;
+};
+
+
+export type EvidenceViewsOtCrisprArgs = {
+  page?: Page;
+  search?: InputMaybe<EvidenceOtCrisprSearch>;
+  sort?: Array<EvidenceOtCrisprSort>;
+};
+
+
+export type EvidenceViewsOtCrisprValidationArgs = {
+  page?: Page;
+  search?: InputMaybe<EvidenceOtCrisprValidationSearch>;
+  sort?: Array<EvidenceOtCrisprValidationSort>;
 };
 
 
@@ -4671,6 +5040,24 @@ export enum Origin {
   RegulatoryAgency = 'REGULATORY_AGENCY'
 }
 
+/**
+ * Open Targets (OTAR) project information associated with a disease. Data only available in
+ * Partner Platform Preview (PPP).
+ */
+export type OtarProject = {
+  __typename?: 'OtarProject';
+  /** Whether the project integrates data in the Open Targets Partner Preview (PPP). */
+  integratesInPPP?: Maybe<Scalars['Boolean']['output']>;
+  /** OTAR project code identifier. */
+  otarCode: Scalars['String']['output'];
+  /** Name of the OTAR project. */
+  projectName?: Maybe<Scalars['String']['output']>;
+  /** Reference or citation for the OTAR project. */
+  reference: Scalars['String']['output'];
+  /** Status of the OTAR project. */
+  status?: Maybe<Scalars['String']['output']>;
+};
+
 /** Represents a paginated list of items. */
 export type Page = {
   /** The index of the page to fetch, starting from 0. */
@@ -4835,6 +5222,13 @@ export type PhenotypeEvidence = {
   sex?: Maybe<Scalars['String']['output']>;
 };
 
+/** The result of a paginated query, containing the total number of items and the items. */
+export type ProjectPage = {
+  __typename?: 'ProjectPage';
+  count: Scalars['Int']['output'];
+  rows: Array<OtarProject>;
+};
+
 /** Data source information for protein coding coordinates. */
 export type ProteinCodingCoordinateDatasource = {
   __typename?: 'ProteinCodingCoordinateDatasource';
@@ -4935,7 +5329,7 @@ export type PublicationStats = {
   earliestPubDate: Scalars['Int']['output'];
 };
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type Query = {
   __typename?: 'Query';
   /** List of available evidence datasources and their datatypes. */
@@ -4990,38 +5384,38 @@ export type Query = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryClinicalReportArgs = {
   clinicalReportId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryClinicalReportsArgs = {
   clinicalReportsIds: Array<Scalars['String']['input']>;
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryCredibleSetArgs = {
   credibleSetId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryCredibleSetsArgs = {
   credibleSetIds: Array<Scalars['String']['input']>;
   page?: Page;
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryDiseaseArgs = {
   efoId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryDiseasesArgs = {
   efoIds: Array<Scalars['String']['input']>;
   page?: Page;
@@ -5030,20 +5424,20 @@ export type QueryDiseasesArgs = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryDrugArgs = {
   chemblId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryDrugsArgs = {
   chemblIds: Array<Scalars['String']['input']>;
   page?: Page;
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryFacetsArgs = {
   category?: InputMaybe<Scalars['String']['input']>;
   entityNames?: InputMaybe<Array<FacetEntity>>;
@@ -5052,14 +5446,14 @@ export type QueryFacetsArgs = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryMapIdsArgs = {
   entityNames?: InputMaybe<Array<EntityType>>;
   queryTerms: Array<Scalars['String']['input']>;
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryRegionArgs = {
   chromosome: Chromosome;
   end: Scalars['Int']['input'];
@@ -5067,7 +5461,7 @@ export type QueryRegionArgs = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QuerySearchArgs = {
   entityNames?: InputMaybe<Array<EntityType>>;
   page?: Page;
@@ -5075,7 +5469,7 @@ export type QuerySearchArgs = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryStudiesArgs = {
   diseaseIds?: InputMaybe<Array<Scalars['String']['input']>>;
   enableIndirect?: Scalars['Boolean']['input'];
@@ -5087,32 +5481,32 @@ export type QueryStudiesArgs = {
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryStudyArgs = {
   studyId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryTargetArgs = {
   ensemblId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryTargetsArgs = {
   ensemblIds: Array<Scalars['String']['input']>;
   page?: Page;
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryVariantArgs = {
   variantId: Scalars['String']['input'];
 };
 
 
-/** The query root for the `Platform` product. */
+/** The query root for the `PPP` product. */
 export type QueryVariantsArgs = {
   page?: Page;
   variantIds: Array<Scalars['String']['input']>;
@@ -5231,14 +5625,14 @@ export type Sample = {
   sampleSize: Scalars['Int']['output'];
 };
 
-/** A score for a datasource, used in association scoring. */
+/** A score for a datasource or datatype, used in association scoring. */
 export type Score = {
   __typename?: 'Score';
-  /** Identifier of the Datasource (e.g., `impc`, `chembl`). */
+  /** Identifier of the datasource (e.g., `impc`, `chembl`) or datatype (e.g., `literature`). */
   id: Scalars['String']['output'];
   /**
-   * Association score for the Datasource. Scores are normalized to a range of 0-1. The higher
-   * the score, the stronger the association.
+   * Association score for the datasource or datatype. Scores are normalized to a range of 0-1.
+   * The higher the score, the stronger the association.
    */
   score: Scalars['Float']['output'];
 };
@@ -6081,6 +6475,16 @@ export type TargetAssociation = {
   __typename?: 'TargetAssociation';
   /** Association scores computed for every datasource (e.g., IMPC, ChEMBL, Gene2Phenotype). */
   datasourceScores: Array<Score>;
+  /**
+   * Association scores computed for every datatype (e.g., genetic association, literature),
+   * combining the scores of the datasources in each datatype.
+   */
+  datatypeScores: Array<Score>;
+  /**
+   * A measure of how novel the target–disease association is, calculated based on the
+   * accumulation of direct evidence over time.
+   */
+  novelty?: Maybe<Scalars['Float']['output']>;
   /**
    * Overall association score aggregated across all evidence types. A higher score indicates a
    * stronger association between target and disease. Scores are normalized to a range of 0-1.
@@ -7028,6 +7432,17 @@ export type GwasStudiesQueryVariables = Exact<{
 
 export type GwasStudiesQuery = { __typename?: 'Query', studies: { __typename?: 'DiseasePage', studiesView: { __typename?: 'DiseaseStudyPage', count: number, rows: Array<{ __typename?: 'DiseaseStudy', id: string, projectId: string, traitFromSource: string, publicationFirstAuthor?: string | null, publicationDate?: string | null, publicationJournal?: string | null, nSamples?: number | null, cohorts: Array<string>, pubmedId?: string | null, credibleSetsCount: number, ldPopulationStructure: Array<{ __typename?: 'LdPopulationStructure', ldPopulation: string, relativeSampleSize?: number | null }> }> } } };
 
+export type OtProjectsQueryVariables = Exact<{
+  efoId: Scalars['String']['input'];
+  index?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+}>;
+
+
+export type OtProjectsQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, otarProjects: { __typename?: 'ProjectPage', count: number, rows: Array<{ __typename?: 'OtarProject', otarCode: string, status?: string | null, projectName?: string | null, reference: string, integratesInPPP?: boolean | null }> } } | null };
+
+export type OtProjectsSummaryFragment = { __typename?: 'Disease', otarProjects: { __typename?: 'ProjectPage', count: number } };
+
 export type OntologyAncestorsQueryVariables = Exact<{
   ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
   size: Scalars['Int']['input'];
@@ -7128,7 +7543,7 @@ export type DrugPharmacogenomicsQueryVariables = Exact<{
 }>;
 
 
-export type DrugPharmacogenomicsQuery = { __typename?: 'Query', drug?: { __typename?: 'Drug', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, variantId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, target?: { __typename?: 'Target', id: string, approvedSymbol: string } | null }> } } | null };
+export type DrugPharmacogenomicsQuery = { __typename?: 'Query', drug?: { __typename?: 'Drug', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantId?: string | null, variantRsId?: string | null, genotypeId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, target?: { __typename?: 'Target', id: string, approvedSymbol: string } | null }> } } | null };
 
 export type DrugPharmacogenomicsSummaryFragment = { __typename?: 'Drug', pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number } };
 
@@ -7343,6 +7758,56 @@ export type IntOgenQueryVariables = Exact<{
 
 
 export type IntOgenQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', intogen: { __typename?: 'EvidenceIntogenPage', count: number, rows: Array<{ __typename?: 'EvidenceIntogen', diseaseId: string, diseaseName: string, diseaseFromSource?: string | null, targetApprovedSymbol: string, resourceScore?: number | null, significantDriverMethods: Array<string>, cohortId?: string | null, cohortShortName?: string | null, cohortDescription?: string | null, mutatedSamples: Array<{ __typename?: 'EvidenceIntogenMutatedSamples', numberSamplesTested?: number | null, numberMutatedSamples?: number | null }> }> } } } | null, target?: { __typename?: 'Target', id: string, hallmarks: { __typename?: 'Hallmark', attributes: Array<{ __typename?: 'Attributes', description: string, pmid?: number | null, name: string }> } } | null };
+
+export type OtCrisprProjectsQueryVariables = Exact<{
+  ensemblId: Scalars['String']['input'];
+  efoId: Scalars['String']['input'];
+  size: Scalars['Int']['input'];
+}>;
+
+
+export type OtCrisprProjectsQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', otCrispr: { __typename?: 'EvidenceOtCrisprPage', rows: Array<{ __typename?: 'EvidenceOtCrispr', projectId?: string | null }> } } } | null };
+
+export type OtCrisprQueryVariables = Exact<{
+  ensemblId: Scalars['String']['input'];
+  efoId: Scalars['String']['input'];
+  index?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+  search?: InputMaybe<EvidenceOtCrisprSearch>;
+}>;
+
+
+export type OtCrisprQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', otCrispr: { __typename?: 'EvidenceOtCrisprPage', count: number, rows: Array<{ __typename?: 'EvidenceOtCrispr', diseaseId: string, diseaseName: string, projectId?: string | null, contrast?: string | null, studyOverview?: string | null, cellType?: string | null, cellLineBackground?: string | null, crisprScreenLibrary?: string | null, statisticalTestTail?: string | null, resourceScore?: number | null, log2FoldChangeValue?: number | null, releaseVersion?: string | null }> } } } | null };
+
+export type OtCrisprSummary = { __typename?: 'Disease', evidenceViews: { __typename?: 'EvidenceViews', otCrispr: { __typename?: 'EvidenceOtCrisprPage', count: number } } };
+
+export type EncoreQueryVariables = Exact<{
+  ensemblId: Scalars['String']['input'];
+  efoId: Scalars['String']['input'];
+  index?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+  sort?: Array<EvidenceEncoreSort> | EvidenceEncoreSort;
+  search?: InputMaybe<EvidenceEncoreSearch>;
+}>;
+
+
+export type EncoreQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', encore: { __typename?: 'EvidenceEncorePage', count: number, rows: Array<{ __typename?: 'EvidenceEncore', diseaseId: string, diseaseName: string, targetId: string, targetApprovedSymbol: string, targetRole?: string | null, interactingTargetRole?: string | null, interactingTargetFromSourceId?: string | null, phenotypicConsequenceLogFoldChange?: number | null, phenotypicConsequencePValue?: number | null, geneticInteractionScore?: number | null, geneticInteractionType?: string | null, releaseVersion?: string | null, diseaseCellLines: Array<{ __typename?: 'DiseaseCellLine', name?: string | null, id?: string | null, tissue?: string | null, tissueId?: string | null }>, biomarkerList: Array<{ __typename?: 'NameDescription', name: string, description: string }>, validationReadouts: Array<{ __typename?: 'EvidenceValidationReadout', isValidated?: boolean | null, readoutMethodName?: string | null, screen?: string | null }> }> } } } | null };
+
+export type OtEncoreSummary = { __typename?: 'Disease', evidenceViews: { __typename?: 'EvidenceViews', encore: { __typename?: 'EvidenceEncorePage', count: number } } };
+
+export type ValidationQueryVariables = Exact<{
+  ensemblId: Scalars['String']['input'];
+  efoId: Scalars['String']['input'];
+  index?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+  sort?: Array<EvidenceOtCrisprValidationSort> | EvidenceOtCrisprValidationSort;
+  search?: InputMaybe<EvidenceOtCrisprValidationSearch>;
+}>;
+
+
+export type ValidationQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, evidenceViews: { __typename?: 'EvidenceViews', otCrisprValidation: { __typename?: 'EvidenceOtCrisprValidationPage', count: number, rows: Array<{ __typename?: 'EvidenceOtCrisprValidation', diseaseId: string, diseaseName: string, projectId?: string | null, studyOverview?: string | null, resourceScore?: number | null, releaseVersion?: string | null, primaryProjectId?: string | null, primaryProjectHit?: boolean | null, assessments: Array<string>, diseaseCellLines: Array<{ __typename?: 'DiseaseCellLine', id?: string | null, name?: string | null, tissue?: string | null, tissueId?: string | null }>, biomarkerList: Array<{ __typename?: 'NameDescription', name: string, description: string }>, assays: Array<{ __typename?: 'Assay', description?: string | null, isHit?: boolean | null, shortName?: string | null }> }> } } } | null };
+
+export type OtValidationSummary = { __typename?: 'Disease', evidenceViews: { __typename?: 'EvidenceViews', otCrisprValidation: { __typename?: 'EvidenceOtCrisprValidationPage', count: number } } };
 
 export type OrphanetQueryVariables = Exact<{
   ensemblId: Scalars['String']['input'];
@@ -7610,7 +8075,7 @@ export type TargetPharmacogenomicsQueryVariables = Exact<{
 }>;
 
 
-export type TargetPharmacogenomicsQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantRsId?: string | null, genotypeId?: string | null, variantId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, drugs: Array<{ __typename?: 'DrugWithIdentifiers', drugId: string, drugFromSource: string }> }> } } | null };
+export type TargetPharmacogenomicsQuery = { __typename?: 'Query', target?: { __typename?: 'Target', id: string, pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number, rows: Array<{ __typename?: 'Pharmacogenomics', variantId?: string | null, variantRsId?: string | null, genotypeId?: string | null, haplotypeId?: string | null, haplotypeFromSourceId?: string | null, isDirectTarget: boolean, phenotypeFromSourceId?: string | null, genotypeAnnotationText?: string | null, phenotypeText?: string | null, pgxCategory: string, evidenceLevel: string, studyId?: string | null, literature: Array<string>, variantAnnotation: Array<{ __typename?: 'VariantAnnotation', entity?: string | null, effect?: string | null, effectType?: string | null, effectDescription?: string | null, literature?: string | null, directionality?: string | null, baseAlleleOrGenotype?: string | null, comparisonAlleleOrGenotype?: string | null }>, variantFunctionalConsequence?: { __typename?: 'SequenceOntologyTerm', id: string, label: string } | null, drugs: Array<{ __typename?: 'DrugWithIdentifiers', drugId: string, drugFromSource: string }> }> } } | null };
 
 export type TargetPharmacogenomicsSummaryFragment = { __typename?: 'Target', pharmacogenomics: { __typename?: 'PharmacogenomicsPage', count: number } };
 
@@ -7808,7 +8273,7 @@ export type RecordDetailQueryVariables = Exact<{
 }>;
 
 
-export type RecordDetailQuery = { __typename?: 'Query', clinicalReport?: { __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, countries: Array<string>, id: string, origin: Origin, phaseFromSource?: string | null, provider: Provider, source: string, trialDescription?: string | null, title?: string | null, trialNumberOfArms?: number | null, trialOverallStatus?: string | null, trialPrimaryPurpose?: string | null, trialStartDate?: any | null, trialWhyStopped?: string | null, trialStopReasonCategories: Array<string>, trialStudyType?: TrialStudyType | null, url?: string | null, year?: number | null, diseases: Array<{ __typename?: 'ClinicalDiseaseListItem', diseaseFromSource: string, disease: { __typename?: 'Disease', id: string, name: string } }>, drugs: Array<{ __typename?: 'ClinicalReportDrugListItem', drugFromSource: string }>, sideEffects: Array<{ __typename?: 'ClinicalSideEffectListItem', diseaseFromSource?: string | null, disease?: { __typename?: 'Disease', name: string } | null }>, trialLiterature: Array<{ __typename?: 'TrialLiterature', id: string, referenceType: string }>, trialSponsor: { __typename?: 'TrialSponsor', agencyClass?: string | null, name?: string | null } } | null };
+export type RecordDetailQuery = { __typename?: 'Query', clinicalReport?: { __typename?: 'ClinicalReport', clinicalStage: ClinicalStage, countries: Array<string>, id: string, origin: Origin, phaseFromSource?: string | null, provider: Provider, source: string, trialDescription?: string | null, title?: string | null, trialNumberOfArms?: number | null, trialOverallStatus?: string | null, trialPrimaryPurpose?: string | null, trialStartDate?: any | null, trialWhyStopped?: string | null, trialStopReasonCategories: Array<string>, trialStudyType?: TrialStudyType | null, url?: string | null, year?: number | null, diseases: Array<{ __typename?: 'ClinicalDiseaseListItem', diseaseFromSource: string, disease?: { __typename?: 'Disease', id: string, name: string } | null }>, drugs: Array<{ __typename?: 'ClinicalReportDrugListItem', drugFromSource: string }>, sideEffects: Array<{ __typename?: 'ClinicalSideEffectListItem', diseaseFromSource?: string | null, disease?: { __typename?: 'Disease', name: string } | null }>, trialLiterature: Array<{ __typename?: 'TrialLiterature', id: string, referenceType: string }>, trialSponsor: { __typename?: 'TrialSponsor', agencyClass?: string | null, name?: string | null } } | null };
 
 export const CredibleSetProfileHeaderFragment = gql`
     fragment CredibleSetProfileHeaderFragment on CredibleSet {
@@ -8057,6 +8522,13 @@ export const DrugsSummaryFragment = gql`
   }
 }
     `;
+export const OtProjectsSummaryFragment = gql`
+    fragment OTProjectsSummaryFragment on Disease {
+  otarProjects(page: {index: 0, size: 1}) {
+    count
+  }
+}
+    `;
 export const OntologySummaryFragment = gql`
     fragment OntologySummaryFragment on Disease {
   id
@@ -8264,6 +8736,33 @@ export const IntOgenSummaryFragment = gql`
     fragment IntOgenSummaryFragment on Disease {
   evidenceViews(ensemblIds: [$ensgId]) {
     intogen(page: {index: 0, size: 1}) {
+      count
+    }
+  }
+}
+    `;
+export const OtCrisprSummary = gql`
+    fragment OtCrisprSummary on Disease {
+  evidenceViews(ensemblIds: [$ensgId]) {
+    otCrispr(page: {index: 0, size: 1}) {
+      count
+    }
+  }
+}
+    `;
+export const OtEncoreSummary = gql`
+    fragment otEncoreSummary on Disease {
+  evidenceViews(ensemblIds: [$ensgId]) {
+    encore(page: {index: 0, size: 1}) {
+      count
+    }
+  }
+}
+    `;
+export const OtValidationSummary = gql`
+    fragment otValidationSummary on Disease {
+  evidenceViews(ensemblIds: [$ensgId]) {
+    otCrisprValidation(page: {index: 0, size: 1}) {
       count
     }
   }
@@ -9115,6 +9614,23 @@ export const GwasStudiesQueryDocument = gql`
   }
 }
     `;
+export const OtProjectsQueryDocument = gql`
+    query OTProjectsQuery($efoId: String!, $index: Int! = 0, $size: Int! = 10) {
+  disease(efoId: $efoId) {
+    id
+    otarProjects(page: {index: $index, size: $size}) {
+      count
+      rows {
+        otarCode
+        status
+        projectName
+        reference
+        integratesInPPP
+      }
+    }
+  }
+}
+    `;
 export const OntologyAncestorsQueryDocument = gql`
     query OntologyAncestorsQuery($ids: [String!]!, $size: Int!) {
   diseases(efoIds: $ids, page: {index: 0, size: $size}, sort: []) {
@@ -9370,6 +9886,7 @@ export const DrugPharmacogenomicsQueryDocument = gql`
           baseAlleleOrGenotype
           comparisonAlleleOrGenotype
         }
+        variantId
         variantRsId
         genotypeId
         variantId
@@ -9913,6 +10430,129 @@ export const IntOgenQueryDocument = gql`
         description
         pmid
         name
+      }
+    }
+  }
+}
+    `;
+export const OtCrisprProjectsQueryDocument = gql`
+    query OtCrisprProjectsQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+  disease(efoId: $efoId) {
+    id
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      otCrispr(page: {index: 0, size: $size}) {
+        rows {
+          projectId
+        }
+      }
+    }
+  }
+}
+    `;
+export const OtCrisprQueryDocument = gql`
+    query OtCrisprQuery($ensemblId: String!, $efoId: String!, $index: Int! = 0, $size: Int! = 10, $search: EvidenceOtCrisprSearch) {
+  disease(efoId: $efoId) {
+    id
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      otCrispr(page: {index: $index, size: $size}, search: $search) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          projectId
+          contrast
+          studyOverview
+          cellType
+          cellLineBackground
+          crisprScreenLibrary
+          statisticalTestTail
+          resourceScore
+          log2FoldChangeValue
+          releaseVersion
+        }
+      }
+    }
+  }
+}
+    `;
+export const EncoreQueryDocument = gql`
+    query EncoreQuery($ensemblId: String!, $efoId: String!, $index: Int! = 0, $size: Int! = 10, $sort: [EvidenceEncoreSort!]! = [{key: VALIDATION_LAB_ASSESSMENT, direction: DESCENDING}], $search: EvidenceEncoreSearch) {
+  disease(efoId: $efoId) {
+    id
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      encore(page: {index: $index, size: $size}, sort: $sort, search: $search) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          targetId
+          targetApprovedSymbol
+          diseaseCellLines {
+            name
+            id
+            tissue
+            tissueId
+          }
+          biomarkerList {
+            name
+            description
+          }
+          targetRole
+          interactingTargetRole
+          interactingTargetFromSourceId
+          phenotypicConsequenceLogFoldChange
+          phenotypicConsequencePValue
+          geneticInteractionScore
+          geneticInteractionType
+          releaseVersion
+          validationReadouts {
+            isValidated
+            readoutMethodName
+            screen
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+export const ValidationQueryDocument = gql`
+    query ValidationQuery($ensemblId: String!, $efoId: String!, $index: Int! = 0, $size: Int! = 10, $sort: [EvidenceOtCrisprValidationSort!]! = [{key: SCORE, direction: DESCENDING}], $search: EvidenceOtCrisprValidationSearch) {
+  disease(efoId: $efoId) {
+    id
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      otCrisprValidation(
+        page: {index: $index, size: $size}
+        sort: $sort
+        search: $search
+      ) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          projectId
+          studyOverview
+          diseaseCellLines {
+            id
+            name
+            tissue
+            tissueId
+          }
+          resourceScore
+          biomarkerList {
+            name
+            description
+          }
+          releaseVersion
+          primaryProjectId
+          primaryProjectHit
+          assessments
+          assays {
+            description
+            isHit
+            shortName
+          }
+        }
       }
     }
   }
@@ -10581,6 +11221,7 @@ export const TargetPharmacogenomicsQueryDocument = gql`
           baseAlleleOrGenotype
           comparisonAlleleOrGenotype
         }
+        variantId
         variantRsId
         genotypeId
         variantId
@@ -11235,6 +11876,9 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
     GWASStudiesQuery(variables: GwasStudiesQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<GwasStudiesQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<GwasStudiesQuery>({ document: GwasStudiesQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'GWASStudiesQuery', 'query', variables);
     },
+    OTProjectsQuery(variables: OtProjectsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<OtProjectsQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<OtProjectsQuery>({ document: OtProjectsQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'OTProjectsQuery', 'query', variables);
+    },
     OntologyAncestorsQuery(variables: OntologyAncestorsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<OntologyAncestorsQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<OntologyAncestorsQuery>({ document: OntologyAncestorsQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'OntologyAncestorsQuery', 'query', variables);
     },
@@ -11309,6 +11953,18 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
     },
     IntOgenQuery(variables: IntOgenQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<IntOgenQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<IntOgenQuery>({ document: IntOgenQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'IntOgenQuery', 'query', variables);
+    },
+    OtCrisprProjectsQuery(variables: OtCrisprProjectsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<OtCrisprProjectsQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<OtCrisprProjectsQuery>({ document: OtCrisprProjectsQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'OtCrisprProjectsQuery', 'query', variables);
+    },
+    OtCrisprQuery(variables: OtCrisprQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<OtCrisprQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<OtCrisprQuery>({ document: OtCrisprQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'OtCrisprQuery', 'query', variables);
+    },
+    EncoreQuery(variables: EncoreQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<EncoreQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<EncoreQuery>({ document: EncoreQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'EncoreQuery', 'query', variables);
+    },
+    ValidationQuery(variables: ValidationQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<ValidationQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<ValidationQuery>({ document: ValidationQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'ValidationQuery', 'query', variables);
     },
     OrphanetQuery(variables: OrphanetQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<OrphanetQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<OrphanetQuery>({ document: OrphanetQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'OrphanetQuery', 'query', variables);

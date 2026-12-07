@@ -1,39 +1,41 @@
-query ValidationQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+query ValidationQuery(
+  $ensemblId: String!
+  $efoId: String!
+  $index: Int! = 0
+  $size: Int! = 10
+  $sort: [EvidenceOtCrisprValidationSort!]! = [{ key: SCORE, direction: DESCENDING }]
+  $search: EvidenceOtCrisprValidationSearch
+) {
   disease(efoId: $efoId) {
     id
-    otValidationSummary: evidences(
-      ensemblIds: [$ensemblId]
-      enableIndirect: true
-      datasourceIds: ["ot_crispr_validation"]
-      size: $size
-    ) {
-      count
-      rows {
-        disease {
-          id
-          name
-        }
-        projectId
-        studyOverview
-        diseaseCellLines {
-          id
-          name
-          tissue
-          tissueId
-        }
-        resourceScore
-        biomarkerList {
-          name
-          description
-        }
-        releaseVersion
-        primaryProjectId
-        primaryProjectHit
-        assessments
-        assays {
-          description
-          isHit
-          shortName
+    evidenceViews(ensemblIds: [$ensemblId]) {
+      otCrisprValidation(page: { index: $index, size: $size }, sort: $sort, search: $search) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          projectId
+          studyOverview
+          diseaseCellLines {
+            id
+            name
+            tissue
+            tissueId
+          }
+          resourceScore
+          biomarkerList {
+            name
+            description
+          }
+          releaseVersion
+          primaryProjectId
+          primaryProjectHit
+          assessments
+          assays {
+            description
+            isHit
+            shortName
+          }
         }
       }
     }
