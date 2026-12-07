@@ -73,7 +73,7 @@ test.describe("Evidence page: Cancer Biomarkers", () => {
       );
       await expect(
         section.description.getByRole("link", { name: "Cancer Genome Interpreter" })
-      ).toHaveAttribute("href", "https://www.cancergenomeinterpreter.org/2018/biomarkers");
+      ).toHaveAttribute("href", "https://www.cancergenomeinterpreter.org/2021/biomarkers");
     });
 
     await test.step("exact column headers and no role in cancer line", async () => {
