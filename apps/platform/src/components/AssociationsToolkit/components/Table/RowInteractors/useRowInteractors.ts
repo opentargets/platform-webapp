@@ -10,7 +10,6 @@ import {
 import { columnAdvanceControl } from "../../../types";
 
 import InteractionsQuery from "./InteractorsQuery.gql";
-import DiseaseAssociationsQuery from "../../../../../pages/DiseasePage/DiseaseAssociations/DiseaseAssociationsQuery.gql";
 
 const INITIAL_ROW_COUNT = 8;
 
@@ -50,7 +49,7 @@ interface UseRowInteractorsOptions {
 function useRowInteractors({
   client,
   query = InteractionsQuery,
-  associationsQuery = DiseaseAssociationsQuery,
+  associationsQuery,
   options: {
     id = "",
     index = 0,
@@ -68,7 +67,7 @@ function useRowInteractors({
 }: {
   client: ApolloClient<any>;
   query?: DocumentNode;
-  associationsQuery?: DocumentNode;
+  associationsQuery: DocumentNode;
   options: UseRowInteractorsOptions;
 }): RowInteractorsState {
   const [state, setState] = useState<RowInteractorsState>(INITIAL_USE_ASSOCIATION_STATE);
