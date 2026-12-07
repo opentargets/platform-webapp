@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { getConfig } from "@ot/config";
 import {
   PlatformApiProvider,
   SectionContainer,
@@ -11,9 +12,8 @@ import { Evidence, Widget } from "sections";
 
 import ProfileHeader from "./ProfileHeader";
 
-// OTCRISPR, OTEncore and OTValidation are not in this map: their partner-only
-// datasources are missing from the API's Datasource enum, which would fail the
-// whole profile query
+const { isPartnerPreview } = getConfig().profile as { isPartnerPreview?: boolean };
+
 const evidenceProfileWidgets = new Map<string, Widget>([
   [Evidence.GWASCredibleSets.definition.id, Evidence.GWASCredibleSets],
   [Evidence.GeneBurden.definition.id, Evidence.GeneBurden],
@@ -35,11 +35,19 @@ const evidenceProfileWidgets = new Map<string, Widget>([
   [Evidence.EuropePmc.definition.id, Evidence.EuropePmc],
   [Evidence.ExpressionAtlas.definition.id, Evidence.ExpressionAtlas],
   [Evidence.Impc.definition.id, Evidence.Impc],
+  [Evidence.OTCRISPR.definition.id, Evidence.OTCRISPR],
+  [Evidence.OTEncore.definition.id, Evidence.OTEncore],
+  [Evidence.OTValidation.definition.id, Evidence.OTValidation],
 ]);
 
-const EVIDENCE_WIDGETS = Array.from(evidenceProfileWidgets.values());
+// Private widgets query evidence views only the partner (PPP) API has (`otCrispr`,
+// `encore`, `otCrisprValidation`): their summary fragments would fail the whole
+// profile query on the public API
+const EVIDENCE_WIDGETS = Array.from(evidenceProfileWidgets.values()).filter(
+  widget => !widget.definition.isPrivate || isPartnerPreview
+);
 
-const evidenceProfileWidgetsSummaries = Array.from(evidenceProfileWidgets.values()).map(
+const evidenceProfileWidgetsSummaries = EVIDENCE_WIDGETS.map(
   widget => widget.Summary
 );
 

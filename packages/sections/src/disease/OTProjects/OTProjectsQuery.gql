@@ -1,11 +1,15 @@
-query OTProjectsQuery($efoId: String!) {
+query OTProjectsQuery($efoId: String!, $index: Int! = 0, $size: Int! = 10) {
   disease(efoId: $efoId) {
-    otarProjects {
-      otarCode
-      status
-      projectName
-      reference
-      integratesInPPP
+    id
+    otarProjects(page: { index: $index, size: $size }) {
+      count
+      rows {
+        otarCode
+        status
+        projectName
+        reference
+        integratesInPPP
+      }
     }
   }
 }

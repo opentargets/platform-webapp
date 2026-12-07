@@ -1,20 +1,10 @@
 import { Fragment } from "react";
 import { Link } from "ui";
 
-type OtCrisprData = {
-  disease: {
-    OtCrisprSummary: {
-      rows: { projectId: string }[];
-    };
-  };
-} | null | undefined;
+// projectIds: the unique OTAR projects of the evidence, null while they load
+type Props = { symbol: string; name: string; projectIds: string[] | null };
 
-type Props = { symbol: string; name: string; data: OtCrisprData };
-
-function Description({ symbol, name, data }: Props) {
-  const uniqueProjectIds = data
-    ? [...new Set(data.disease.OtCrisprSummary.rows.map(({ projectId }) => projectId))]
-    : null;
+function Description({ symbol, name, projectIds: uniqueProjectIds }: Props) {
   return (
     <>
       Prepublication CRISPR knockout screens from Open Targets (OTAR) experimental projects,

@@ -1,30 +1,23 @@
-query APIPagePPPCrisprQuery{
-  disease(efoId:"MONDO_0005180") {
+query APIPagePPPCrisprQuery {
+  disease(efoId: "MONDO_0005180") {
     id
-    OtCrisprSummary: evidences(
-      ensemblIds: ["ENSG00000188906"]
-      datasourceIds: [ot_crispr]
-      page: { index: 0, size: 3500 }
-    ) {
-      count
-      rows {
-        disease {
-          id
-          name
+    evidenceViews(ensemblIds: ["ENSG00000188906"]) {
+      otCrispr(page: { index: 0, size: 100 }) {
+        count
+        rows {
+          diseaseId
+          diseaseName
+          projectId
+          contrast
+          studyOverview
+          cellType
+          cellLineBackground
+          crisprScreenLibrary
+          statisticalTestTail
+          resourceScore
+          log2FoldChangeValue
+          releaseVersion
         }
-        projectId
-        contrast
-        studyOverview
-        cellType
-        cellLineBackground
-        crisprScreenLibrary
-        statisticalTestTail
-        resourceScore
-        log2FoldChangeValue
-        diseaseCellLines {
-          name
-        }
-        releaseVersion
       }
     }
   }

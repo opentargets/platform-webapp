@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { useTheme } from "@mui/material/styles";
+import { type Theme, useTheme } from "@mui/material/styles";
 import { faArrowAltCircleUp, faArrowAltCircleDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { v1 } from "uuid";
@@ -9,46 +9,115 @@ import {
   Tooltip,
   TooltipStyledLabel,
   ChipList,
-  OtTable,
-  ScientificNotation,
+  OtTableServer,
+  type OtTableColumn,
   Box,
   Chip,
 } from "ui";
 
 import { definition } from ".";
 import Description from "./Description";
-import { dataTypesMap, sectionsBaseSizeQuery, type EvidenceBodyProps} from "@ot/constants";
+import {
+  dataTypesMap,
+  defaultRowsPerPageOptions,
+  type EvidenceBodyProps,
+  type EvidenceEncore,
+  type EvidenceEncoreSearch,
+  EvidenceEncoreSearchField,
+  type EvidenceEncoreSort,
+  EvidenceEncoreSortField,
+  naLabel,
+  SortDirection,
+} from "@ot/constants";
 
-import ENCORE_QUERY from "./OTEncoreQuery.gql";
+import { typedDocument } from "../../utils/typedDocument";
+import ENCORE_QUERY_DOCUMENT from "./OTEncoreQuery.gql";
 
-export const methodDisplayNameMapping = {
+type EncoreRow = Pick<
+  EvidenceEncore,
+  | "diseaseId"
+  | "diseaseName"
+  | "targetId"
+  | "targetApprovedSymbol"
+  | "diseaseCellLines"
+  | "biomarkerList"
+  | "targetRole"
+  | "interactingTargetRole"
+  | "interactingTargetFromSourceId"
+  | "phenotypicConsequenceLogFoldChange"
+  | "phenotypicConsequencePValue"
+  | "geneticInteractionScore"
+  | "geneticInteractionType"
+  | "releaseVersion"
+  | "validationReadouts"
+>;
+
+type QueryData = {
+  disease?: {
+    id: string;
+    evidenceViews: { encore: { count: number; rows: EncoreRow[] } };
+  } | null;
+};
+
+type QueryVariables = {
+  ensemblId: string;
+  efoId: string;
+  index: number;
+  size: number;
+  sort: EvidenceEncoreSort[];
+  search?: EvidenceEncoreSearch;
+};
+
+const ENCORE_QUERY = typedDocument<QueryData, QueryVariables>(ENCORE_QUERY_DOCUMENT);
+const PAGE_SIZE = 10;
+// the API's default order: validated readouts first
+const DEFAULT_SORT = {
+  id: "validationLabAssessment",
+  field: EvidenceEncoreSortField.ValidationLabAssessment,
+  desc: true,
+};
+
+export const methodDisplayNameMapping: Record<string, string> = {
   CTG: "CellTiterGlo",
   CellTox: "CellTox",
   Confluence: "Cell Confluence",
 };
 
-const getColumns = theme => [
+const getMethodDisplayName = (readoutMethodName?: string | null) =>
+  (readoutMethodName && methodDisplayNameMapping[readoutMethodName]) ?? readoutMethodName ?? "";
+
+const getColumns = (theme: Theme): OtTableColumn<EncoreRow>[] => [
   {
     id: "disease",
     label: "Reported disease",
+    // Attach the ENCORE search fields to the first column.
+    searchFields: [
+      EvidenceEncoreSearchField.DiseaseName,
+      EvidenceEncoreSearchField.TargetApprovedSymbol,
+      EvidenceEncoreSearchField.InteractingTarget,
+      EvidenceEncoreSearchField.CellLines,
+      EvidenceEncoreSearchField.Biomarkers,
+      EvidenceEncoreSearchField.GeneticInteractionType,
+      EvidenceEncoreSearchField.ValidationReadouts,
+      EvidenceEncoreSearchField.ReleaseVersion,
+    ],
     renderCell: row => (
-      <Link asyncTooltip to={`/disease/${row.disease.id}`}>
-        {row.disease.name}
+      <Link asyncTooltip to={`/disease/${row.diseaseId}`}>
+        {row.diseaseName}
       </Link>
     ),
-    filterValue: row => `${row.disease.name}, ${row.disease.id}`,
   },
   {
     id: "target",
     label: "Library gene",
-    renderCell: row => <Link to={`/target/${row.target.id}`}>{row.target.approvedSymbol}</Link>,
-    filterValue: row => `${row.target.approvedSymbol}, ${row.target.id}`,
+    renderCell: row => <Link to={`/target/${row.targetId}`}>{row.targetApprovedSymbol}</Link>,
   },
   {
     id: "interactingTargetFromSourceId",
     label: "Anchor gene",
     enableHiding: false,
-    sortable: true,
+    sortField: EvidenceEncoreSortField.InteractingTarget,
+    renderCell: row => row.interactingTargetFromSourceId ?? naLabel,
   },
   {
     id: "cellType",
@@ -58,7 +127,7 @@ const getColumns = theme => [
         <Link
           external
           to={`https://cellmodelpassports.sanger.ac.uk/passports/${diseaseCellLine.id}`}
-          key={diseaseCellLine.id}
+          key={diseaseCellLine.id ?? diseaseCellLine.name}
         >
           {diseaseCellLine.name}
         </Link>
@@ -85,6 +154,7 @@ const getColumns = theme => [
   {
     id: "releaseVersion",
     label: "Release version",
+    renderCell: row => row.releaseVersion ?? naLabel,
   },
   {
     id: "phenotypicConsequenceLogFoldChange",
@@ -98,9 +168,14 @@ const getColumns = theme => [
           <>
             <TooltipStyledLabel
               label="Log-fold change"
-              description={row.phenotypicConsequenceLogFoldChange}
+              description={String(row.phenotypicConsequenceLogFoldChange ?? naLabel)}
+              newline={false}
             />
-            <TooltipStyledLabel label="P-value" description={row.phenotypicConsequencePValue} />
+            <TooltipStyledLabel
+              label="P-value"
+              description={String(row.phenotypicConsequencePValue ?? naLabel)}
+              newline={false}
+            />
           </>
         }
       >
@@ -109,7 +184,7 @@ const getColumns = theme => [
             icon={faArrowAltCircleUp}
             size="lg"
             color={
-              row.phenotypicConsequenceLogFoldChange >= 0
+              (row.phenotypicConsequenceLogFoldChange ?? 0) >= 0
                 ? theme.palette.primary.main
                 : theme.palette.grey[300]
             }
@@ -119,7 +194,7 @@ const getColumns = theme => [
             icon={faArrowAltCircleDown}
             size="lg"
             color={
-              row.phenotypicConsequenceLogFoldChange < 0
+              (row.phenotypicConsequenceLogFoldChange ?? 0) < 0
                 ? theme.palette.primary.main
                 : theme.palette.grey[300]
             }
@@ -132,45 +207,33 @@ const getColumns = theme => [
   {
     id: "geneticInteractionType",
     label: "Type of effect",
-    filterValue: row => row.geneticInteractionType,
+    renderCell: row => row.geneticInteractionType ?? naLabel,
   },
   {
     id: "geneticInteractionScore",
     label: "HSA z-score",
     tooltip: <>We used z-normalised HSA to represent synergy between gene pairs.</>,
-    renderCell: row => row.geneticInteractionScore.toFixed(3),
+    renderCell: row => row.geneticInteractionScore?.toFixed(3) ?? naLabel,
     numeric: true,
   },
   {
     id: "validationLabAssessment",
     label: "Validation Lab Assessment",
-    sortable: true,
-    comparator: (a, b) => {
-      const getScore = o => {
-        return (o.validationReadouts ?? [])
-          .map(({ isValidated }) => isValidated ? 1 : 0.1)
-          .reduce((a, b) => a + b, 0);
-      }
-      return getScore(a) - getScore(b);
-    },
-    filterValue: ({ validationReadouts = [] }) => {
-      return validationReadouts.map(({ readoutMethodName }) => {
-        return methodDisplayNameMapping[readoutMethodName];
-      }).join();
-    },
+    sortField: DEFAULT_SORT.field,
     renderCell: ({ validationReadouts }) => {
-      if (!validationReadouts?.length) return "not screened";
-      const sortedReadouts = validationReadouts.toSorted((a, b) => {
-        return methodDisplayNameMapping[a.readoutMethodName].localeCompare(
-          methodDisplayNameMapping[b.readoutMethodName]);
-      });
+      if (!validationReadouts.length) return "not screened";
+      const sortedReadouts = validationReadouts.toSorted((a, b) =>
+        getMethodDisplayName(a.readoutMethodName).localeCompare(
+          getMethodDisplayName(b.readoutMethodName)
+        )
+      );
       return (
         <>
           {sortedReadouts.map(({ readoutMethodName, screen, isValidated }) => (
             <Box sx={{ my: theme => theme.spacing(0.3) }} key={v1()}>
               <Tooltip title={`Screen: ${screen}`}>
                 <Chip
-                  label={methodDisplayNameMapping[readoutMethodName]}
+                  label={getMethodDisplayName(readoutMethodName)}
                   variant="filled"
                   size="small"
                   color={isValidated ? "primary" : "default"}
@@ -184,84 +247,87 @@ const getColumns = theme => [
   },
 ];
 
-const exportColumns = [
-  {
-    label: "disease",
-    exportValue: row => row.disease.name,
-  },
-  {
-    label: "disease id",
-    exportValue: row => row.disease.id,
-  },
+const exportColumns: OtTableColumn<EncoreRow>[] = [
+  { id: "disease", label: "disease", exportValue: row => row.diseaseName },
+  { id: "diseaseId", label: "disease id", exportValue: row => row.diseaseId },
   // genes
+  { id: "target", label: "library gene", exportValue: row => row.targetApprovedSymbol },
+  { id: "targetId", label: "library gene id", exportValue: row => row.targetId },
   {
-    label: "library gene",
-    exportValue: row => row.target.approvedSymbol,
-  },
-  {
-    label: "libarary gene id",
-    exportValue: row => row.target.id,
-  },
-  {
+    id: "interactingTargetFromSourceId",
     label: "anchor gene",
     exportValue: row => row.interactingTargetFromSourceId,
   },
   // cell lines and biomarkers
   {
+    id: "cellLine",
     label: "cell line",
-    exportValue: row =>
-      row.diseaseCellLines.map(diseaseCellLine => diseaseCellLine.name).join(", "),
+    exportValue: row => row.diseaseCellLines.map(diseaseCellLine => diseaseCellLine.name).join(", "),
   },
   {
+    id: "cellLineId",
     label: "cell line id",
     exportValue: row => row.diseaseCellLines.map(diseaseCellLine => diseaseCellLine.id).join(", "),
   },
   {
+    id: "biomarkerList",
     label: "cell line biomarkers",
     exportValue: row => row.biomarkerList.map(bm => bm.name).join(","),
   },
   // cell count logFC and values in tooltip
   {
+    id: "directionOfEffect",
     label: "direction of effect",
-    exportValue: row => (row.phenotypicConsequenceLogFoldChange >= 0 ? "up" : "down"),
+    exportValue: row => ((row.phenotypicConsequenceLogFoldChange ?? 0) >= 0 ? "up" : "down"),
   },
   {
+    id: "phenotypicConsequenceLogFoldChange",
     label: "phenotypicConsequenceLogFoldChange",
     exportValue: row => row.phenotypicConsequenceLogFoldChange,
   },
   // type of effect
   {
+    id: "geneticInteractionType",
     label: "type of effect",
     exportValue: row => row.geneticInteractionType,
   },
   {
+    id: "geneticInteractionScore",
     label: "HSA z-score",
-    exportValue: row => row.geneticInteractionScore.toFixed(3),
+    exportValue: row => row.geneticInteractionScore?.toFixed(3),
   },
+  { id: "releaseVersion", label: "release version", exportValue: row => row.releaseVersion },
   {
-    label: "release version",
-    exportValue: row => row.releaseVersion,
-  },
-  {
+    id: "validationLabAssessment",
     label: "validation lab assessment",
-    exportValue: row => row.validationReadouts.map(row => {
-      return `${methodDisplayNameMapping[row.readoutMethodName]}: ${row.isValidated}`;
-    }).join(", "),
-  }
+    exportValue: row =>
+      row.validationReadouts
+        .map(
+          readout => `${getMethodDisplayName(readout.readoutMethodName)}: ${readout.isValidated}`
+        )
+        .join(", "),
+  },
 ];
 
 type Props = EvidenceBodyProps;
 
 function Body({ id, label, entity }: Props) {
   const { ensgId, efoId } = id;
-  const variables = {
-    ensemblId: ensgId,
-    efoId,
-    size: sectionsBaseSizeQuery,
-  };
-
+  const variables = { ensemblId: ensgId, efoId };
+  // first page only: drives the section loading/error state, the table fetches
+  // the same page from the Apollo cache and then paginates on its own
   const request = useQuery(ENCORE_QUERY, {
-    variables,
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [
+        {
+          key: DEFAULT_SORT.field,
+          direction: DEFAULT_SORT.desc ? SortDirection.Descending : SortDirection.Ascending,
+        },
+      ],
+    },
   });
   const theme = useTheme();
 
@@ -272,26 +338,21 @@ function Body({ id, label, entity }: Props) {
       request={request}
       entity={entity}
       renderDescription={() => <Description symbol={label.symbol} name={label.name} />}
-      renderBody={() => {
-        return (
-          <OtTable
-            columns={getColumns(theme)}
-            rows={request.data?.disease.otEncoreSummary.rows}
-            dataDownloader
-            dataDownloaderColumns={exportColumns}
-            dataDownloaderFileStem={`${ensgId}-${efoId}-otencore`}
-            showGlobalFilter
-            sortBy="validationLabAssessment"
-            order="desc"
-            fixed
-            noWrap={false}
-            noWrapHeader={false}
-            query={ENCORE_QUERY.loc.source.body}
-            variables={variables}
-            loading={request.loading}
-          />
-        );
-      }}
+      renderBody={() => (
+        <OtTableServer<EncoreRow>
+          query={ENCORE_QUERY}
+          columns={getColumns(theme)}
+          dataDownloader
+          dataDownloaderColumns={exportColumns}
+          dataDownloaderFileStem={`${ensgId}-${efoId}-otencore`}
+          dataPath="disease.evidenceViews.encore"
+          pageSize={PAGE_SIZE}
+          pageSizeOptions={defaultRowsPerPageOptions}
+          sortBy={DEFAULT_SORT.id}
+          order={DEFAULT_SORT.desc ? "desc" : "asc"}
+          variables={variables}
+        />
+      )}
     />
   );
 }
