@@ -40,7 +40,7 @@ function ProfileHeader() {
           testId="field-alternative-allele"
         />
         <Typography variant="subtitle2" mt={1}>
-          Ensembl Variant Effect Predictor (Ensembl VEP)
+          Variant Effect Predictor (Ensembl VEP, FastVEP)
         </Typography>
         <Field loading={loading} title="Most severe consequence" testId="field-most-severe-consequence">
           <Link

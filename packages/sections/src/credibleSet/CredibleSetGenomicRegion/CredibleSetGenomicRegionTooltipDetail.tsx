@@ -86,7 +86,7 @@ function CredibleSetGenomicRegionTooltipDetail({ datum, entityType, entity, cont
             <TooltipRow label="log(BF)" tooltip="Natural logarithm of the Bayes Factor indicating relative likelihood of the variant being causal" {...tooltipPositionProps}>
               {typeof variantLocus.logBayesFactor === "number" ? variantLocus.logBayesFactor.toPrecision(3) : naLabel}
             </TooltipRow>
-            <TooltipRow label="Predicted consequence" tooltip="Most severe consequence of the variant. Source: Ensembl VEP" {...tooltipPositionProps}>
+            <TooltipRow label="Predicted consequence" tooltip="Most severe consequence of the variant. Source: Ensembl VEP, FastVEP" {...tooltipPositionProps}>
               {entity?.mostSevereConsequence ? (
                 <Link external to={identifiersOrgLink("SO", entity.mostSevereConsequence.id.slice(3))}>
                   {entity.mostSevereConsequence.label.replace(/_/g, " ")}

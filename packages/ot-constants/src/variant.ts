@@ -279,7 +279,7 @@ const VARIANT_EFFECT_METHODS: Record<string, VariantEffectMethod> = {
     methodName: "Ensembl VEP",
     prettyName: "Ensembl VEP",
     description:
-      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP.",
+      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP, FastVEP.",
     docsUrl: "https://platform-docs.opentargets.org/variant#variant-effect",
   },
 };

@@ -247,7 +247,7 @@ test.describe("Evidence page: ClinVar (EVA)", () => {
     );
 
     await vep.hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Ensembl variant effect predictor");
+    await expect(page.getByRole("tooltip")).toHaveText("Source: Ensembl VEP, FastVEP");
   });
 
   test("the disease tooltip lists the reported disease and all reported phenotypes", async ({
