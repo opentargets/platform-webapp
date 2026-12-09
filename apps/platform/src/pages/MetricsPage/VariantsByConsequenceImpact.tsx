@@ -35,7 +35,7 @@ function VariantsByConsequenceImpact({ data }: { data: MetricRow[] }) {
       (row) =>
         row.dataset === "variant" &&
         row.kind === "grouping" &&
-        row.expression === "aggregationValue" &&
+        row.metric === "consequence" &&
         row.group_value,
     )
     .flatMap((row): ConsequenceCount[] => {
