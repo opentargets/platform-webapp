@@ -143,7 +143,7 @@ function GlobalSearchList({ inputValue }) {
       },
     })
       .then((res) => {
-        const formattedData = formatSearchData(res.data);
+        const formattedData = formatSearchData(res.data, inputValue);
         setSearchResult({ ...formattedData });
       })
       .catch((err) => {

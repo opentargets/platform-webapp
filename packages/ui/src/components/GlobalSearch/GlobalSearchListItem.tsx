@@ -110,6 +110,40 @@ function symbolNameOrId(item) {
   return item.symbol || item.name || item.id;
 }
 
+/**
+ * The synonym or other text the search term matched, e.g. "Matches: Paracetamol" for
+ * ACETAMINOPHEN. The highlight's <em> parts are shown in bold, without rendering it as HTML.
+ */
+function SearchMatch({ match }: { match?: string }) {
+  if (!match) return null;
+  const parts = match.split(/(<em>.*?<\/em>)/g).filter(Boolean);
+  return (
+    <Typography
+      variant="caption"
+      component="div"
+      data-testid="global-search-item-match"
+      // a long synonym must not push the next suggestions down
+      sx={{
+        display: "-webkit-box",
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden",
+      }}
+    >
+      Matches:{" "}
+      {parts.map((part, index) => {
+        const emphasised = part.match(/^<em>(.*)<\/em>$/);
+        return emphasised ? (
+          // parts have no id and never reorder, so the index is a stable key
+          <strong key={index}>{emphasised[1]}</strong>
+        ) : (
+          part
+        );
+      })}
+    </Typography>
+  );
+}
+
 function SuggestionListItem({ item, onItemClick }) {
   return (
     <Box>
@@ -225,6 +259,8 @@ function TopHitListItem({ item, onItemClick }) {
             )}
           </Typography>
         </JustifyBetween>
+
+        <SearchMatch match={item.match} />
 
         {item.entity === "variant" ? (
           <>
@@ -362,6 +398,8 @@ function GlobalSearchListItem({ item, isTopHit = false, onItemClick }) {
           )}
         </Typography>
       </JustifyBetween>
+
+      <SearchMatch match={item.match} />
 
       {/* <JustifyBetween>
         <Typography variant="caption">
