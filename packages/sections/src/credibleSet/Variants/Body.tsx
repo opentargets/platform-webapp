@@ -210,7 +210,7 @@ function getColumns({ leadVariantId }: getColumnsType): OtTableColumn<VariantRow
     {
       id: "mostSevereConsequenceLabel",
       label: "Predicted consequence",
-      tooltip: "Most severe consequence of the variant. Source: Ensembl VEP",
+      tooltip: "Most severe consequence of the variant. Source: Ensembl VEP, FastVEP",
       renderCell: ({ mostSevereConsequenceId, mostSevereConsequenceLabel }) => {
         if (!mostSevereConsequenceLabel) return naLabel;
         const label = formatVariantConsequenceLabel(mostSevereConsequenceLabel);
