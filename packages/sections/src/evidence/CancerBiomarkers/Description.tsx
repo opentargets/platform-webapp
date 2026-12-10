@@ -7,7 +7,7 @@ function Description({ symbol, diseaseName }: Props) {
       Expert-curated genomic biomarkers of drug sensitivity, resistance, and toxicity for drugs
       targeting <strong>{symbol}</strong> with an experimental or approved indication of{" "}
       <strong>{diseaseName}</strong>. Source:{" "}
-      <Link external to="https://www.cancergenomeinterpreter.org/2018/biomarkers">
+      <Link external to="https://www.cancergenomeinterpreter.org/2021/biomarkers">
         Cancer Genome Interpreter
       </Link>
       .

@@ -153,7 +153,7 @@ const SOURCES: readonly Source[] = [
     links: [
       {
         name: "Cancer Genome Interpreter",
-        href: "https://www.cancergenomeinterpreter.org/2018/biomarkers",
+        href: "https://www.cancergenomeinterpreter.org/2021/biomarkers",
       },
     ],
   },
