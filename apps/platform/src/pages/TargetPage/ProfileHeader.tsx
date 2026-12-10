@@ -109,7 +109,15 @@ function ProfileHeader() {
               </Tooltip>
             </Box>
           ))}
-        <Box sx={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 2 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "flex-start",
+            gap: 2,
+          }}
+        >
           {target?.genomicLocation && (
             <GenomicLocation label="Gene body" geneLoc={target.genomicLocation} />
           )}
