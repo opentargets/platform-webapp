@@ -10,12 +10,11 @@ import {
   Chip,
 } from "ui";
 import {
+  type VariantsQuery,
+  type VariantsQueryVariables,
   naLabel,
   SortDirection,
-  type CredibleSetVariant,
-  type CredibleSetVariantsSearch,
   CredibleSetVariantsSearchField,
-  type CredibleSetVariantsSort,
   CredibleSetVariantsSortField,
 } from "@ot/constants";
 import { definition } from ".";
@@ -24,45 +23,11 @@ import VARIANTS_QUERY_DOCUMENT from "./VariantsQuery.gql";
 import { typedDocument } from "../../utils/typedDocument";
 import { identifiersOrgLink } from "@ot/utils";
 
-type VariantRow = Pick<
-  CredibleSetVariant,
-  | "variantId"
-  | "referenceAllele"
-  | "alternateAllele"
-  | "mostSevereConsequenceId"
-  | "mostSevereConsequenceLabel"
-  | "pValueMantissa"
-  | "pValueExponent"
-  | "reportedBeta"
-  | "reportedStandardError"
-  | "r2Overall"
-  | "posteriorProbability"
-  | "logBayesFactor"
-  | "sampleSize"
-  | "effectAlleleFrequency"
-  | "conditionalBeta"
-  | "conditionalStandardError"
-  | "rescaledAbsBeta"
-  | "rescaledStandardError"
-  | "rescaledDirection"
->;
+type VariantRow = NonNullable<VariantsQuery["credibleSet"]>["locusView"]["rows"][number];
 
-type QueryData = {
-  credibleSet?: {
-    credibleSetId: string;
-    locusView: { count: number; rows: VariantRow[] };
-  } | null;
-};
-
-type QueryVariables = {
-  credibleSetId: string;
-  index: number;
-  size: number;
-  sort: CredibleSetVariantsSort[];
-  search?: CredibleSetVariantsSearch;
-};
-
-const VARIANTS_QUERY = typedDocument<QueryData, QueryVariables>(VARIANTS_QUERY_DOCUMENT);
+const VARIANTS_QUERY = typedDocument<VariantsQuery, VariantsQueryVariables>(
+  VARIANTS_QUERY_DOCUMENT
+);
 const PAGE_SIZE = 10;
 const DEFAULT_SORT = {
   id: "posteriorProbability",
@@ -245,7 +210,7 @@ function getColumns({ leadVariantId }: getColumnsType): OtTableColumn<VariantRow
     {
       id: "mostSevereConsequenceLabel",
       label: "Predicted consequence",
-      tooltip: "Most severe consequence of the variant. Source: Ensembl VEP",
+      tooltip: "Most severe consequence of the variant. Source: Ensembl VEP, FastVEP",
       renderCell: ({ mostSevereConsequenceId, mostSevereConsequenceLabel }) => {
         if (!mostSevereConsequenceLabel) return naLabel;
         const label = formatVariantConsequenceLabel(mostSevereConsequenceLabel);
@@ -302,7 +267,6 @@ function Body({ id, leadVariantId, entity }: BodyProps) {
             pageSize={PAGE_SIZE}
             sortBy={DEFAULT_SORT.id}
             order={DEFAULT_SORT.desc ? "desc" : "asc"}
-            globalFilterPlaceholderText="Search variant ID or consequence…"
             columns={columns}
             query={VARIANTS_QUERY}
             variables={variables}

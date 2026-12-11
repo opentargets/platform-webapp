@@ -2,32 +2,107 @@ import { useQuery } from "@apollo/client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import { faTimesCircle } from "@fortawesome/free-regular-svg-icons";
-import { useTheme } from "@mui/material/styles";
-import { Link, SectionItem, ChipList, OtTable, Tooltip, Box, Chip } from "ui";
+import { type Theme, useTheme } from "@mui/material/styles";
+import {
+  Link,
+  SectionItem,
+  ChipList,
+  OtTableServer,
+  type OtTableColumn,
+  Tooltip,
+  Box,
+  Chip,
+} from "ui";
 import { v1 } from "uuid";
 
 import { definition } from ".";
 import Description from "./Description";
-import { dataTypesMap, naLabel, sectionsBaseSizeQuery, type EvidenceBodyProps} from "@ot/constants";
-import VALIDATION_QUERY from "./OTValidationQuery.gql";
+import {
+  dataTypesMap,
+  defaultRowsPerPageOptions,
+  type EvidenceBodyProps,
+  type EvidenceOtCrisprValidation,
+  type EvidenceOtCrisprValidationSearch,
+  EvidenceOtCrisprValidationSearchField,
+  type EvidenceOtCrisprValidationSort,
+  EvidenceOtCrisprValidationSortField,
+  naLabel,
+  SortDirection,
+} from "@ot/constants";
+import { typedDocument } from "../../utils/typedDocument";
+import VALIDATION_QUERY_DOCUMENT from "./OTValidationQuery.gql";
 
-const ASSAYS_DISPLAY_NAME_MAPPING = {
+type ValidationRow = Pick<
+  EvidenceOtCrisprValidation,
+  | "diseaseId"
+  | "diseaseName"
+  | "projectId"
+  | "studyOverview"
+  | "diseaseCellLines"
+  | "resourceScore"
+  | "biomarkerList"
+  | "releaseVersion"
+  | "primaryProjectId"
+  | "primaryProjectHit"
+  | "assessments"
+  | "assays"
+>;
+
+type QueryData = {
+  disease?: {
+    id: string;
+    evidenceViews: { otCrisprValidation: { count: number; rows: ValidationRow[] } };
+  } | null;
+};
+
+type QueryVariables = {
+  ensemblId: string;
+  efoId: string;
+  index: number;
+  size: number;
+  sort: EvidenceOtCrisprValidationSort[];
+  search?: EvidenceOtCrisprValidationSearch;
+};
+
+const VALIDATION_QUERY = typedDocument<QueryData, QueryVariables>(VALIDATION_QUERY_DOCUMENT);
+const PAGE_SIZE = 10;
+// The API orders by score by default, but the table has no score column (and a server
+// sort sends an explicit sort list), so it opens on the primary project hits
+const DEFAULT_SORT = {
+  id: "primaryProjectHit",
+  field: EvidenceOtCrisprValidationSortField.PrimaryProjectHit,
+  desc: true,
+};
+
+const ASSAYS_DISPLAY_NAME_MAPPING: Record<string, string> = {
   "CellTiter-Glo": "CellTiterGlo",
   Toxicity: "CellTox",
   Confluence: "Cell Confluence",
 };
 
-const getColumns = theme => [
+const getAssayDisplayName = (shortName?: string | null) =>
+  (shortName && ASSAYS_DISPLAY_NAME_MAPPING[shortName]) ?? shortName ?? "";
+
+const getColumns = (theme: Theme): OtTableColumn<ValidationRow>[] => [
   {
     id: "disease",
     label: "Reported disease",
+    // Attach the OT validation search fields to the first column.
+    searchFields: [
+      EvidenceOtCrisprValidationSearchField.DiseaseName,
+      EvidenceOtCrisprValidationSearchField.PrimaryProjectId,
+      EvidenceOtCrisprValidationSearchField.CellLines,
+      EvidenceOtCrisprValidationSearchField.Biomarkers,
+      EvidenceOtCrisprValidationSearchField.Assays,
+      EvidenceOtCrisprValidationSearchField.Assessments,
+      EvidenceOtCrisprValidationSearchField.ReleaseVersion,
+    ],
     renderCell: row => (
-      <Link asyncTooltip to={`/disease/${row.disease.id}`}>
-        {row.disease.name}
+      <Link asyncTooltip to={`/disease/${row.diseaseId}`}>
+        {row.diseaseName}
       </Link>
     ),
-    sortable: true,
-    filterValue: row => `${row.diseaseLabel}, ${row.disease.id}`,
+    sortField: EvidenceOtCrisprValidationSortField.Disease,
   },
   {
     id: "diseaseCellLines",
@@ -38,14 +113,13 @@ const getColumns = theme => [
           <Link
             to={`https://cellmodelpassports.sanger.ac.uk/passports/${line.id}`}
             external
-            key={line.id}
+            key={line.id ?? line.name}
           >
             {line.name}
           </Link>
         ))}
       </>
     ),
-    filterValue: row => row.diseaseCellLines.map(line => `${line.name}, ${line.id}`).join(", "),
     width: "8%",
   },
   {
@@ -66,18 +140,19 @@ const getColumns = theme => [
         }))}
       />
     ),
-    filterValue: row => row.biomarkerList.map(bm => `${bm.name}, ${bm.description}`).join(", "),
     width: "16%",
   },
   {
     id: "projectDescription",
     label: "OTAR primary project",
-    renderCell: ({ primaryProjectId }) => (
-      <Link to={`http://home.opentargets.org/${primaryProjectId}`} external>
-        {primaryProjectId}
-      </Link>
-    ),
-    filterValue: row => `${row.primaryProjectId}`,
+    renderCell: ({ primaryProjectId }) =>
+      primaryProjectId ? (
+        <Link to={`http://home.opentargets.org/${primaryProjectId}`} external>
+          {primaryProjectId}
+        </Link>
+      ) : (
+        naLabel
+      ),
   },
   {
     id: "primaryProjectHit",
@@ -90,25 +165,24 @@ const getColumns = theme => [
         color={primaryProjectHit ? theme.palette.primary.main : theme.palette.grey[300]}
       />
     ),
-    sortable: true,
+    sortField: DEFAULT_SORT.field,
     width: "8%",
   },
   {
     id: "assays",
     label: "OTVL hit",
     renderCell: ({ assays }) => {
-      if (!assays?.length) return null;
-      const sortedAssays = assays.toSorted((a, b) => {
-        return ASSAYS_DISPLAY_NAME_MAPPING[a.shortName].localeCompare(
-          ASSAYS_DISPLAY_NAME_MAPPING[b.shortName]);
-      });
+      if (!assays.length) return null;
+      const sortedAssays = assays.toSorted((a, b) =>
+        getAssayDisplayName(a.shortName).localeCompare(getAssayDisplayName(b.shortName))
+      );
       return (
         <>
           {sortedAssays.map(e => (
             <Box sx={{ my: theme => theme.spacing(0.3) }} key={v1()}>
               <Tooltip title={e.description}>
                 <Chip
-                  label={ASSAYS_DISPLAY_NAME_MAPPING[e.shortName]}
+                  label={getAssayDisplayName(e.shortName)}
                   variant="filled"
                   size="small"
                   color={e.isHit ? "primary" : "default"}
@@ -124,7 +198,7 @@ const getColumns = theme => [
     id: "assessment",
     label: "OTVL assessment",
     renderCell: ({ assessments }) => {
-      if (!assessments || !assessments.length) return naLabel;
+      if (!assessments.length) return naLabel;
       return (
         <>
           {assessments.map(e => (
@@ -139,60 +213,55 @@ const getColumns = theme => [
   {
     id: "releaseVersion",
     label: "Release version",
+    renderCell: row => row.releaseVersion ?? naLabel,
     width: "8%",
   },
 ];
 
-const exportColumns = [
+const exportColumns: OtTableColumn<ValidationRow>[] = [
+  { id: "disease", label: "disease", exportValue: row => row.diseaseName },
+  { id: "diseaseId", label: "disease id", exportValue: row => row.diseaseId },
+  { id: "primaryProjectId", label: "project id", exportValue: row => row.primaryProjectId },
+  { id: "studyOverview", label: "study overview", exportValue: row => row.studyOverview },
   {
-    label: "disease",
-    exportValue: row => row.disease.name,
-  },
-  {
-    label: "disease id",
-    exportValue: row => row.disease.id,
-  },
-  {
-    label: "project id",
-    exportValue: row => row.primaryProjectId,
-  },
-  {
-    label: "study overview",
-    exportValue: row => row.studyOverview,
-  },
-  {
+    id: "diseaseCellLines",
     label: "disease cell line",
     exportValue: row => row.diseaseCellLines.map(line => `${line.name} (${line.id})`),
   },
   {
+    id: "biomarkerList",
     label: "biomarkers",
     exportValue: row => row.biomarkerList.map(bm => bm.name),
   },
+  { id: "assays", label: "VL hit", exportValue: row => row.assays },
   {
-    label: "VL hit",
-    exportValue: row => row.assays,
-  },
-  {
+    id: "primaryProjectHit",
     label: "primaryProjectHit",
     exportValue: row => row.primaryProjectHit,
   },
-  {
-    label: "assessment",
-    exportValue: row => row.assessment,
-  },
-  {
-    label: "effect size",
-    exportValue: row => row.resourceScore,
-  },
+  { id: "assessments", label: "assessment", exportValue: row => row.assessments },
+  { id: "resourceScore", label: "effect size", exportValue: row => row.resourceScore },
 ];
 
 type Props = EvidenceBodyProps;
 
 function Body({ id, label, entity }: Props) {
   const { ensgId, efoId } = id;
-  const variables = { ensemblId: ensgId, efoId, size: sectionsBaseSizeQuery };
+  const variables = { ensemblId: ensgId, efoId };
+  // first page only: drives the section loading/error state, the table fetches
+  // the same page from the Apollo cache and then paginates on its own
   const request = useQuery(VALIDATION_QUERY, {
-    variables,
+    variables: {
+      ...variables,
+      index: 0,
+      size: PAGE_SIZE,
+      sort: [
+        {
+          key: DEFAULT_SORT.field,
+          direction: DEFAULT_SORT.desc ? SortDirection.Descending : SortDirection.Ascending,
+        },
+      ],
+    },
   });
   const theme = useTheme();
 
@@ -203,26 +272,21 @@ function Body({ id, label, entity }: Props) {
       request={request}
       entity={entity}
       renderDescription={() => <Description symbol={label.symbol} name={label.name} />}
-      renderBody={() => {
-        return (
-          <>
-            <OtTable
-              columns={getColumns(theme)}
-              rows={request.data?.disease.otValidationSummary.rows}
-              dataDownloader
-              dataDownloaderColumns={exportColumns}
-              dataDownloaderFileStem={`${ensgId}-${efoId}-otvalidation`}
-              showGlobalFilter
-              fixed
-              noWrap={false}
-              noWrapHeader={false}
-              query={VALIDATION_QUERY.loc.source.body}
-              variables={variables}
-              loading={request.loading}
-            />
-          </>
-        );
-      }}
+      renderBody={() => (
+        <OtTableServer<ValidationRow>
+          query={VALIDATION_QUERY}
+          columns={getColumns(theme)}
+          dataDownloader
+          dataDownloaderColumns={exportColumns}
+          dataDownloaderFileStem={`${ensgId}-${efoId}-otvalidation`}
+          dataPath="disease.evidenceViews.otCrisprValidation"
+          pageSize={PAGE_SIZE}
+          pageSizeOptions={defaultRowsPerPageOptions}
+          sortBy={DEFAULT_SORT.id}
+          order={DEFAULT_SORT.desc ? "desc" : "asc"}
+          variables={variables}
+        />
+      )}
     />
   );
 }

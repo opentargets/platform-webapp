@@ -3,6 +3,7 @@
  * node/edge structure the network canvas renders.
  */
 
+import { resolveCategories } from '../../categoryColors';
 import { enrichNodesWithClassification } from './nodeClassifier';
 
 interface CytoscapeNodeData {
@@ -62,28 +63,14 @@ export interface CroissantRecordSet {
 }
 
 /**
- * Extract category tags from description (e.g., "[Target-Disease]" -> "Target-Disease")
- */
-const extractCategoryFromDescription = (description?: string): string => {
-  if (!description) return 'uncategorized';
-  const match = description.match(/\[(.*?)\]/);
-  if (match && match[1] && match[0] !== '[]') {
-    // Return the first category if multiple are separated by commas
-    return match[1].split(',')[0].trim();
-  }
-  return 'uncategorized';
-};
-
-/**
- * Classify a RecordSet by extracting its category from the description tag
- * This matches the same categorization logic used in the downloads filter
+ * Classify a RecordSet by its category (see categoryColors.resolveCategories),
+ * matching the categorisation used by the downloads card view and filter.
+ * A dataset tagged with several categories takes the first.
  */
 export const classifyRecordSetType = (
-  _id: string,
+  id: string,
   description?: string
-): string => {
-  return extractCategoryFromDescription(description);
-};
+): string => resolveCategories(id, description)[0] ?? 'uncategorized';
 
 /**
  * Strip the trailing "[Category]" tag Open Targets appends to RecordSet

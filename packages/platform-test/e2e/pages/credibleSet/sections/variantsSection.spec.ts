@@ -109,7 +109,8 @@ test.describe("Credible set page: Variants", () => {
           "Posterior inclusion probability that this variant is causal within the fine-mapped credible set",
         "log(BF)":
           "Natural logarithm of the Bayes Factor indicating relative likelihood of the variant being causal",
-        "Predicted consequence": "Most severe consequence of the variant. Source: Ensembl VEP",
+        "Predicted consequence":
+          "Most severe consequence of the variant. Source: Ensembl VEP, FastVEP",
       };
       for (const [name, text] of Object.entries(tooltips)) {
         await variants.headers.filter({ hasText: name }).locator("sup").hover();

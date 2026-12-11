@@ -15,3 +15,8 @@ export const isPrivateEvidenceSection = (id) =>
 // associations
 export const isPrivateDataType = (id) => config.profile.partnerDataTypes.includes(id);
 export const isPrivateDataSource = (id) => config.profile.partnerDataSources.includes(id);
+
+// profile variants: a shared document or value that differs on the partner (PPP) platform.
+// Pick between the two only through this helper, so every consumer gets the same variant.
+export const byProfile = <T>(variants: { public: T; ppp: T }): T =>
+  config.profile.isPartnerPreview ? variants.ppp : variants.public;

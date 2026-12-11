@@ -18,7 +18,6 @@ import { epmcUrl, identifiersOrgLink, sentenceCase } from "@ot/utils";
 import type { ReactNode } from "react";
 import {
   DirectionalityDrawer,
-  DisplayVariantId,
   LabelChip,
   Link,
   type OtTableColumn,
@@ -156,17 +155,10 @@ function Body({ id: chemblId, label: name, entity }: Props) {
       ),
       renderCell: ({ genotypeId, variantId }) => {
         if (!genotypeId) return naLabel;
-        const [chr, pos, ref, alt] = genotypeId.split(",")[0].split("_");
-        if (!chr || !pos || !ref || !alt || !variantId) return genotypeId;
+        if (!variantId) return genotypeId;
         return (
           <Link asyncTooltip to={`/variant/${variantId}`}>
-            <DisplayVariantId
-              variantId={`${chr}_${pos}_${ref}_${alt}`}
-              referenceAllele={ref}
-              alternateAllele={alt}
-              expand={false}
-            />
-            {genotypeId.includes(",") ? `,${genotypeId.split(",")[1]}` : ""}
+            {genotypeId}
           </Link>
         );
       },

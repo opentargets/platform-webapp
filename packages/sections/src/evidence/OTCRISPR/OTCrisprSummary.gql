@@ -1,10 +1,7 @@
 fragment OtCrisprSummary on Disease {
-  OtCrisprSummary: evidences(
-    ensemblIds: [$ensgId]
-    enableIndirect: true
-    datasourceIds: ["ot_crispr"]
-    size: 1
-  ) {
-    count
+  evidenceViews(ensemblIds: [$ensgId]) {
+    otCrispr(page: { index: 0, size: 1 }) {
+      count
+    }
   }
 }

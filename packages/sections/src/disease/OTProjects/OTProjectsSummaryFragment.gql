@@ -1,5 +1,5 @@
 fragment OTProjectsSummaryFragment on Disease {
-  otarProjects {
-    otarCode
+  otarProjects(page: { index: 0, size: 1 }) {
+    count
   }
 }

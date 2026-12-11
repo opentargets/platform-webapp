@@ -11,8 +11,8 @@ function Summary() {
     <SummaryItem
       definition={definition}
       request={request}
-      renderSummary={({ otValidationSummary }) => {
-        const { count } = otValidationSummary;
+      renderSummary={({ evidenceViews }) => {
+        const { count } = evidenceViews.otCrisprValidation;
         return `${count} ${count === 1 ? "entry" : "entries"}`;
       }}
       subText={dataTypesMap.ot_validation_lab}

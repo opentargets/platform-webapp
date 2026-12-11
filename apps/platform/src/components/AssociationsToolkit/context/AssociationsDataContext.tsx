@@ -1,8 +1,10 @@
 import { createContext, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useApolloClient } from "ui";
-import { METRICS_SORT_FIELD } from "../static_datasets/rowMetrics";
 import useAssociationsData from "../hooks/useAssociationsData";
+import { useNoveltySparklines } from "../hooks/noveltySparklines/useNoveltySparklines";
+import { isPartnerPreview } from "../associationsUtils";
+import { NoveltySeriesContext } from "./NoveltySeriesContext";
 import { useAotfQueryState } from "./AssociationsQueryContext";
 import { useAotfURLState } from "./AssociationsURLContext";
 
@@ -35,12 +37,11 @@ export function AssociationsDataProvider({ children }: { children: ReactNode }) 
     facetFiltersIds,
     entitySearch,
     includeMeasurements,
+    enableIndirect,
   } = useAotfQueryState();
 
   const { pinnedEntries, uploadedEntries } = useAotfURLState();
   const client = useApolloClient();
-
-  const resolvedSortBy = METRICS_SORT_FIELD[sorting[0].id] ?? sorting[0].id;
 
   const sortedPinnedEntries = useMemo(() => pinnedEntries.toSorted(), [pinnedEntries]);
   const sortedUploadedEntries = useMemo(() => uploadedEntries.toSorted(), [uploadedEntries]);
@@ -48,7 +49,7 @@ export function AssociationsDataProvider({ children }: { children: ReactNode }) 
   const sharedOptions = {
     id,
     entity,
-    sortBy: resolvedSortBy,
+    sortBy: sorting[0].id,
     datasources: dataSourceControls,
     facetFilters: facetFiltersIds,
     entitySearch,
@@ -120,8 +121,20 @@ export function AssociationsDataProvider({ children }: { children: ReactNode }) 
     ]
   );
 
+  // the Novelty Trend column is partner-only (PPP), and so is its data
+  const noveltySeries = useNoveltySparklines({
+    entity,
+    id,
+    rowIds: [...data, ...pinnedData, ...uploadedData].map(row => row.id),
+    isDirect: !enableIndirect,
+    // while loading, the rows are placeholders with random ids
+    skip: !isPartnerPreview || loading || pinnedLoading || uploadedLoading,
+  });
+
   return (
-    <AssociationsDataContext.Provider value={value}>{children}</AssociationsDataContext.Provider>
+    <AssociationsDataContext.Provider value={value}>
+      <NoveltySeriesContext.Provider value={noveltySeries}>{children}</NoveltySeriesContext.Provider>
+    </AssociationsDataContext.Provider>
   );
 }
 

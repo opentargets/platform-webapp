@@ -21,6 +21,10 @@ function Description({ variantId, referenceAllele, alternateAllele }: Descriptio
       <Link to="https://www.ensembl.org/tools/vep" external>
         Ensembl VEP
       </Link>
+      ,{" "}
+      <Link to="https://github.com/Huang-lab/fastVEP" external>
+        FastVEP
+      </Link>
     </>
   );
 }

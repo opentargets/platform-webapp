@@ -64,6 +64,11 @@ const IGNORED_CONSOLE_ERRORS: { pattern: RegExp; reason: string }[] = [
     reason: "The partner-access probe being refused for a visitor outside the partner network",
   },
   {
+    pattern: /^Response status \(AlphaFold request\): 404$/,
+    reason:
+      "The Molecular Structure section asks AlphaFold whether a prediction exists; 404 means it does not, which is an expected answer the section handles, not a failure",
+  },
+  {
     pattern: /^Access to fetch at 'https:\/\/www\.ebi\.ac\.uk\/europepmc\//,
     reason:
       "Europe PMC, a third-party service, throttling or refusing a request. The literature sections have their own tests; an outage there must not fail a test of something else on the page",

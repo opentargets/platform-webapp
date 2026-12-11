@@ -17,7 +17,9 @@ import {
   faBezierCurve,
 } from "@fortawesome/free-solid-svg-icons";
 import { styled } from "@mui/material/styles";
-import { useState, useEffect, ReactElement } from "react";
+import { useState, useEffect, useContext, useMemo, ReactElement } from "react";
+import { NoveltySeriesContext } from "../../../context/NoveltySeriesContext";
+import { useNoveltySparklines } from "../../../hooks/noveltySparklines/useNoveltySparklines";
 import {
   FocusActionType,
   useAssociationsFocus,
@@ -28,6 +30,7 @@ import {
   INTERACTORS_SOURCES,
   TABLE_PREFIX,
   InteractorsSource,
+  isPartnerPreview,
 } from "../../../associationsUtils";
 import {
   Tooltip,
@@ -114,6 +117,10 @@ function RowInteractorsTable({ row, columns, nameProperty, parentTable }) {
     sorting,
     dataSourceControls: dataSourcesWeights,
     entityToGet,
+    // the disease page's associations query, in the variant of this profile (public or PPP)
+    query: associationsQuery,
+    entity,
+    enableIndirect,
   } = useAotfQueryState();
   const client = useApolloClient();
 
@@ -160,6 +167,7 @@ function RowInteractorsTable({ row, columns, nameProperty, parentTable }) {
 
   const { data, loading, interactorsMetadata } = useRowInteractors({
     client,
+    associationsQuery,
     options: {
       id: row.id,
       index: 0,
@@ -179,6 +187,20 @@ function RowInteractorsTable({ row, columns, nameProperty, parentTable }) {
   useEffect(() => {
     setThreshold(focusElement?.interactorsThreshold);
   }, [focusElement]);
+
+  // the interactors' Novelty Trend sparklines, on top of the parent tables' ones
+  const parentNoveltySeries = useContext(NoveltySeriesContext);
+  const interactorsNoveltySeries = useNoveltySparklines({
+    entity,
+    id: diseaseId,
+    rowIds: data.map(interactor => interactor.id),
+    isDirect: !enableIndirect,
+    skip: !isPartnerPreview || loading,
+  });
+  const noveltySeries = useMemo(
+    () => new Map([...parentNoveltySeries, ...interactorsNoveltySeries]),
+    [parentNoveltySeries, interactorsNoveltySeries]
+  );
 
   const interactorsTable = useReactTable({
     data,
@@ -201,6 +223,7 @@ function RowInteractorsTable({ row, columns, nameProperty, parentTable }) {
   const cols = interactorsTable.getHeaderGroups()[0].headers[1].subHeaders;
 
   return (
+    <NoveltySeriesContext.Provider value={noveltySeries}>
     <Box
       data-testid={`interactors-table-${row.id}`}
       sx={{ pb: 2, background: grey[100], position: "relative" }}
@@ -379,6 +402,7 @@ function RowInteractorsTable({ row, columns, nameProperty, parentTable }) {
         ) : null}
       </Box>
     </Box>
+    </NoveltySeriesContext.Provider>
   );
 }
 export default RowInteractorsTable;

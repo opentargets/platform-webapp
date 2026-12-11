@@ -191,7 +191,6 @@ function IndicationsTable({
         dataDownloaderFileStem="clinical-indications"
         dataDownloaderColumns={dataDownloaderColumns}
         showColumnVisibilityControl={false}
-        globalFilterPlaceholderText="Search indications..."
         getSelectedRows={(rowsInfo: Row<IndicationRow>[]) => {
           if (!(rowsInfo?.length > 0)) return;
 

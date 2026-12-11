@@ -34,10 +34,12 @@ test.describe("Variant page: Transcript consequences", () => {
       await test.step("title and description", async () => {
         await expect(section.title).toHaveText("Transcript consequences");
         await expect(section.description).toContainText(
-          "Variant consequence prediction for transcripts in the genomic region of 19_44908822_C_T. Source: Ensembl VEP"
+          "Variant consequence prediction for transcripts in the genomic region of 19_44908822_C_T. Source: Ensembl VEP, FastVEP"
         );
         const link = section.description.getByRole("link", { name: "Ensembl VEP" });
         await expect(link).toHaveAttribute("href", "https://www.ensembl.org/tools/vep");
+        const fastVepLink = section.description.getByRole("link", { name: "FastVEP" });
+        await expect(fastVepLink).toHaveAttribute("href", "https://github.com/Huang-lab/fastVEP");
       });
 
       await section.table.expectHeaders(VariantEffectPredictorSection.headers);

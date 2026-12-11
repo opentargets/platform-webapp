@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { getConfig } from "@ot/config";
 import type { IconProp } from "@fortawesome/fontawesome-svg-core";
 import type { ReactNode } from "react";
 import { Disease, type Widget } from "sections";
@@ -14,18 +15,24 @@ import {
 
 import ProfileHeader from "./ProfileHeader";
 
-// OTProjects is not in this map: the API no longer exposes `otarProjects`
+const { isPartnerPreview } = getConfig().profile as { isPartnerPreview?: boolean };
+
 const diseaseProfileWidgets = new Map<string, Widget>([
   [Disease.Ontology.definition.id, Disease.Ontology],
   [Disease.Drugs.definition.id, Disease.Drugs],
   [Disease.Phenotypes.definition.id, Disease.Phenotypes],
+  [Disease.OTProjects.definition.id, Disease.OTProjects],
   [Disease.GWASStudies.definition.id, Disease.GWASStudies],
   [Disease.Bibliography.definition.id, Disease.Bibliography],
 ]);
 
-const DISEASE_WIDGETS = Array.from(diseaseProfileWidgets.values());
+// Private widgets query fields only the partner (PPP) API has (`otarProjects`): their
+// summary fragments would fail the whole profile query on the public API
+const DISEASE_WIDGETS = Array.from(diseaseProfileWidgets.values()).filter(
+  (widget) => !widget.definition.isPrivate || isPartnerPreview
+);
 
-const diseaseProfileWidgetsSummaries = Array.from(diseaseProfileWidgets.values()).map(
+const diseaseProfileWidgetsSummaries = DISEASE_WIDGETS.map(
   (widget) => widget.Summary
 );
 

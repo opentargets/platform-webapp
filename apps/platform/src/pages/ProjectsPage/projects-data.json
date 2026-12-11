@@ -20,7 +20,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Oncology",
     "disease_mapping": [
-      { "label": "lung cancer", "disease_id": "MONDO_0008903" }
+      {
+        "label": "lung cancer",
+        "disease_id": "MONDO_0008903"
+      }
     ]
   },
   {
@@ -33,9 +36,18 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Immunology and Inflammation",
     "disease_mapping": [
-      { "label": "autoimmune disease", "disease_id": "MONDO_0007179" },
-      { "label": "cancer", "disease_id": "MONDO_0004992" },
-      { "label": "inflammation", "disease_id": "MP_0001845" }
+      {
+        "label": "autoimmune disease",
+        "disease_id": "MONDO_0007179"
+      },
+      {
+        "label": "cancer",
+        "disease_id": "MONDO_0004992"
+      },
+      {
+        "label": "inflammation",
+        "disease_id": "MP_0001845"
+      }
     ]
   },
   {
@@ -59,8 +71,14 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "amyotrophic lateral sclerosis", "disease_id": "MONDO_0004976" },
-      { "label": "Parkinson disease", "disease_id": "MONDO_0005180" }
+      {
+        "label": "amyotrophic lateral sclerosis",
+        "disease_id": "MONDO_0004976"
+      },
+      {
+        "label": "Parkinson disease",
+        "disease_id": "MONDO_0005180"
+      }
     ]
   },
   {
@@ -73,7 +91,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "alzheimer disease", "disease_id": "MONDO_0004975" }
+      {
+        "label": "alzheimer disease",
+        "disease_id": "MONDO_0004975"
+      }
     ]
   },
   {
@@ -86,7 +107,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "alzheimer disease", "disease_id": "MONDO_0004975" }
+      {
+        "label": "alzheimer disease",
+        "disease_id": "MONDO_0004975"
+      }
     ]
   },
   {
@@ -99,8 +123,14 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Oncology",
     "disease_mapping": [
-      { "label": "colorectal carcinoma", "disease_id": "MONDO_0024331" },
-      { "label": "triple-negative breast cancer", "disease_id": "MONDO_0005494" }
+      {
+        "label": "colorectal carcinoma",
+        "disease_id": "MONDO_0024331"
+      },
+      {
+        "label": "triple-negative breast cancer",
+        "disease_id": "MONDO_0005494"
+      }
     ]
   },
   {
@@ -113,8 +143,14 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Oncology",
     "disease_mapping": [
-      { "label": "Colorectal cancer", "disease_id": "MONDO_0005575" },
-      { "label": "Cutaneous melanoma", "disease_id": "MONDO_0005012" }
+      {
+        "label": "Colorectal cancer",
+        "disease_id": "MONDO_0005575"
+      },
+      {
+        "label": "Cutaneous melanoma",
+        "disease_id": "MONDO_0005012"
+      }
     ]
   },
   {
@@ -127,8 +163,14 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Other Therapy Area",
     "disease_mapping": [
-      { "label": "colorectal carcinoma", "disease_id": "MONDO_0024331" },
-      { "label": "breast carcinoma", "disease_id": "MONDO_0004989" }
+      {
+        "label": "colorectal carcinoma",
+        "disease_id": "MONDO_0024331"
+      },
+      {
+        "label": "breast carcinoma",
+        "disease_id": "MONDO_0004989"
+      }
     ]
   },
   {
@@ -141,7 +183,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Immunology and Inflammation",
     "disease_mapping": [
-      { "label": "inflammatory bowel disease", "disease_id": "MONDO_0005265" }
+      {
+        "label": "inflammatory bowel disease",
+        "disease_id": "MONDO_0005265"
+      }
     ]
   },
   {
@@ -154,7 +199,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "Alzheimer disease", "disease_id": "MONDO_0004975" }
+      {
+        "label": "Alzheimer disease",
+        "disease_id": "MONDO_0004975"
+      }
     ]
   },
   {
@@ -167,7 +215,10 @@
     "project_status": "Closed",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "Pain", "disease_id": "HP_0012531" }
+      {
+        "label": "Pain",
+        "disease_id": "HP_0012531"
+      }
     ]
   },
   {
@@ -180,10 +231,22 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "Alzheimer disease", "disease_id": "MONDO_0004975" },
-      { "label": "Parkinson disease", "disease_id": "MONDO_0005180" },
-      { "label": "frontotemporal dementia", "disease_id": "MONDO_0017276" },
-      { "label": "Young adult-onset Parkinsonism", "disease_id": "Orphanet_2828" }
+      {
+        "label": "Alzheimer disease",
+        "disease_id": "MONDO_0004975"
+      },
+      {
+        "label": "Parkinson disease",
+        "disease_id": "MONDO_0005180"
+      },
+      {
+        "label": "frontotemporal dementia",
+        "disease_id": "MONDO_0017276"
+      },
+      {
+        "label": "Young adult-onset Parkinsonism",
+        "disease_id": "Orphanet_2828"
+      }
     ]
   },
   {
@@ -196,7 +259,10 @@
     "project_status": "Closed",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
     "disease_mapping": [
-      { "label": "Parkinson disease", "disease_id": "MONDO_0005180" }
+      {
+        "label": "Parkinson disease",
+        "disease_id": "MONDO_0005180"
+      }
     ]
   },
   {
@@ -209,8 +275,14 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Immunology and Inflammation",
     "disease_mapping": [
-      { "label": "Psoriasis", "disease_id": "MONDO_0005083" },
-      { "label": "Atopic Eczema", "disease_id": "MONDO_0004980" }
+      {
+        "label": "Psoriasis",
+        "disease_id": "MONDO_0005083"
+      },
+      {
+        "label": "Atopic Eczema",
+        "disease_id": "MONDO_0004980"
+      }
     ]
   },
   {
@@ -234,7 +306,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Immunology and Inflammation",
     "disease_mapping": [
-      { "label": "autoimmune disease", "disease_id": "MONDO_0007179" }
+      {
+        "label": "autoimmune disease",
+        "disease_id": "MONDO_0007179"
+      }
     ]
   },
   {
@@ -691,13 +766,26 @@
   {
     "otar_code": "OTAR2073",
     "project_name": "NeuroFlux",
-    "project_lead": "Rick Livesey",
+    "project_lead": "Lewis Evans",
     "generates_data": "Yes",
-    "integrated_into_PPP": "N",
+    "integrated_into_PPP": "Y",
     "integrated_into_Public": "N",
     "project_status": "Active",
     "open_targets_therapeutic_area": "Neurodegenerative Disease",
-    "disease_mapping": []
+    "disease_mapping": [
+      {
+        "label": "Alzheimer disease",
+        "disease_id": "MONDO_0004975"
+      },
+      {
+        "label": "Parkinson disease",
+        "disease_id": "MONDO_0005180"
+      },
+      {
+        "label": "lysosomal storage disease",
+        "disease_id": "MONDO_0002561"
+      }
+    ]
   },
   {
     "otar_code": "OTAR2070",
@@ -753,7 +841,10 @@
     "project_status": "Active",
     "open_targets_therapeutic_area": "Immunology and Inflammation",
     "disease_mapping": [
-      { "label": "systemic lupus erythematosus", "disease_id": "MONDO_0007915" }
+      {
+        "label": "systemic lupus erythematosus",
+        "disease_id": "MONDO_0007915"
+      }
     ]
   },
   {

@@ -19,7 +19,6 @@ import type { ReactNode } from "react";
 import {
   Box,
   DirectionalityDrawer,
-  DisplayVariantId,
   LabelChip,
   Link,
   type OtTableColumn,
@@ -139,17 +138,10 @@ function Body({ id: ensemblId, label: symbol, entity }: Props) {
       ),
       renderCell: ({ genotypeId, variantId }) => {
         if (!genotypeId) return naLabel;
-        const [chr, pos, ref, alt] = genotypeId.split(",")[0].split("_");
-        if (!chr || !pos || !ref || !alt || !variantId) return genotypeId;
+        if (!variantId) return genotypeId;
         return (
           <Link asyncTooltip to={`/variant/${variantId}`}>
-            <DisplayVariantId
-              variantId={`${chr}_${pos}_${ref}_${alt}`}
-              referenceAllele={ref}
-              alternateAllele={alt}
-              expand={false}
-            />
-            {genotypeId.includes(",") ? `,${genotypeId.split(",")[1]}` : ""}
+            {genotypeId}
           </Link>
         );
       },

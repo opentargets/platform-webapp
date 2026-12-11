@@ -10,8 +10,8 @@ function Summary() {
     <SummaryItem
       definition={definition}
       request={request}
-      renderSummary={({ otEncoreSummary }) => {
-        const { count } = otEncoreSummary;
+      renderSummary={({ evidenceViews }) => {
+        const { count } = evidenceViews.encore;
         return `${count} ${count === 1 ? "entry" : "entries"}`;
       }}
       subText={dataTypesMap.ot_partner}

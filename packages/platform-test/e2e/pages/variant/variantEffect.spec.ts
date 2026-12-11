@@ -58,10 +58,11 @@ test.describe("Variant page: Variant effect (in-silico predictors)", () => {
       await test.step("title and description", async () => {
         await expect(section.title).toHaveText("Variant effect");
         await expect(section.description).toContainText(
-          "Predicted and curated functional effect of 19_44908822_C_T. Source Ensembl VEP, gnomAD, OTAR2075."
+          "Predicted and curated functional effect of 19_44908822_C_T. Source Ensembl VEP, FastVEP, gnomAD, OTAR2075."
         );
         for (const [name, href] of [
           ["Ensembl VEP,", "https://www.ensembl.org/tools/vep"],
+          ["FastVEP,", "https://github.com/Huang-lab/fastVEP"],
           ["gnomAD,", "https://gnomad.broadinstitute.org/"],
           ["OTAR2075.", "https://home.opentargets.org/node/1967"],
         ]) {
@@ -154,7 +155,7 @@ test.describe("Variant page: Variant effect (in-silico predictors)", () => {
     const tooltip = page.getByRole("tooltip");
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText(
-      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP."
+      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP, FastVEP."
     );
     await expect(tooltip.getByRole("link", { name: "here" })).toHaveAttribute("href", DOCS);
     await page.mouse.move(0, 0);
@@ -207,7 +208,7 @@ test.describe("Variant page: Variant effect (in-silico predictors)", () => {
     await section.methodHelpMarks.nth(names.indexOf("Ensembl VEP")).hover();
     const popup = page.locator("body > div.popup");
     await expect(popup).toContainText(
-      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP."
+      "Pathogenicity score derived from the most severe consequence term provided by Ensembl VEP, FastVEP."
     );
     await page.mouse.move(0, 0);
     await expect(popup).toHaveCount(0);

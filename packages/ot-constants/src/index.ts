@@ -446,7 +446,7 @@ export const studySourceMap: { [key: string]: string } = {
 export const variantConsequenceSource = {
   VEP: {
     label: "VEP",
-    tooltip: "Ensembl variant effect predictor",
+    tooltip: "Source: Ensembl VEP, FastVEP",
   },
   ProtVar: {
     label: "ProtVar",

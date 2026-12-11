@@ -103,12 +103,17 @@ export const getCommonScripts = (rows: DownloadRow[]): ScriptType[] => {
 /** `locationURLs` values end in "/" (e.g. "gs://…/26.09/output/"); the scripts want a bare base. */
 const stripTrailingSlash = (url: string): string => url.replace(/\/+$/, "");
 
-/** "http://ftp.ebi.ac.uk/pub/…/output" -> "rsync.ebi.ac.uk::pub/…/output" */
-const ftpToRsyncModule = (base: string): string =>
+/**
+ * "http(s)://ftp.ebi.ac.uk/pub/…/output" -> "rsync.ebi.ac.uk::pub/…/output".
+ * The location URL's scheme differs between deployments (http on production, https on
+ * staging), so every scheme is handled; a literal "http://" match left the https URL in
+ * the rsync command whole (opentargets/issues#4737).
+ */
+export const ftpToRsyncModule = (base: string): string =>
   `rsync.ebi.ac.uk::${base.replace(/^(?:https?|ftp):\/\/ftp\.ebi\.ac\.uk\//, "")}`;
 
-/** "http://ftp.ebi.ac.uk/pub/…" -> "ftp://ftp.ebi.ac.uk/pub/…" */
-const ftpToFtpScheme = (base: string): string => base.replace(/^https?:\/\//, "ftp://");
+/** "http(s)://ftp.ebi.ac.uk/pub/…" -> "ftp://ftp.ebi.ac.uk/pub/…" */
+export const ftpToFtpScheme = (base: string): string => base.replace(/^https?:\/\//, "ftp://");
 
 /** Number of path segments wget must drop so datasets land directly in "." (6 for /pub/databases/opentargets/platform/<release>/output). */
 const wgetCutDirs = (base: string): number =>
