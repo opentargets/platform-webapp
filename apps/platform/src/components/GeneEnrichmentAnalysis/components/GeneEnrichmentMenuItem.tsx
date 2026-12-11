@@ -2,16 +2,10 @@ import { faChartPie } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { styled } from "@mui/material";
 import { ListItemIcon, ListItemText, MenuItem } from "ui";
-import {
-  setAssociationsState,
-  setModalOpen,
-  useGeneEnrichment,
-} from "../../GeneEnrichmentAnalysis";
-import { useAotfQueryState } from "../context/AssociationsQueryContext";
-import { useAotfURLState } from "../context/AssociationsURLContext";
-import { useAotfData } from "../context/AssociationsDataContext";
-import { ENTITY } from "../types";
-import type { AssociationsState } from "../../GeneEnrichmentAnalysis/types";
+import { ENTITY, useAotfData, useAotfQueryState, useAotfURLState } from "../../AssociationsToolkit";
+import { setAssociationsState, setModalOpen } from "../actions";
+import { useGeneEnrichment } from "../Provider";
+import type { AssociationsState } from "../types";
 
 const StyledMenuItem = styled(MenuItem)({
   "&>.MuiListItemIcon-root>svg": {
@@ -63,7 +57,8 @@ function getEntityName(entity: ENTITY, data: any[]): string {
   return "";
 }
 
-function GeneEnrichmentAnalysis() {
+/** "Analysis" menu entry that opens the GSEA modal with the current associations state. */
+function GeneEnrichmentMenuItem() {
   const {
     id,
     entity,
@@ -106,4 +101,4 @@ function GeneEnrichmentAnalysis() {
     </StyledMenuItem>
   );
 }
-export default GeneEnrichmentAnalysis;
+export default GeneEnrichmentMenuItem;

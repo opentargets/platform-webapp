@@ -102,6 +102,7 @@ export { default as EntityPanel } from "./components/EntityPanel/EntityPanel";
 export { default as ErrorBoundary } from "./components/ErrorBoundary";
 export * from "./components/ExternalLink";
 export { default as FacetsSelect } from "./components/FacetsSelect/FacetsSelect";
+export type { Facet } from "./components/FacetsSelect/facetsTypes";
 export * from "./components/Footer";
 export { default as Footer } from "./components/Footer";
 export { default as FromGeneticsModal } from "./components/FromGeneticsModal";

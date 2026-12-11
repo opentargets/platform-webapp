@@ -4,8 +4,10 @@ import { SectionLoader, Box } from "ui";
 import { ENTITIES } from "../../associationsUtils";
 
 import prioritisationColumns from "../../static_datasets/prioritisationColumns";
-import targetSections from "../../../../sections/targetSections";
-import evidenceSections from "../../../../sections/evidenceSections";
+import {
+  type AssociationsSections,
+  useAotfSections,
+} from "../../context/AssociationsSectionsContext";
 
 import { grey } from "@mui/material/colors";
 
@@ -36,6 +38,7 @@ function SectionNotFound() {
 }
 
 const getComponentConfig = (
+  sections: AssociationsSections,
   displayedTable: string,
   row: any,
   entity: string,
@@ -45,7 +48,7 @@ const getComponentConfig = (
   switch (displayedTable) {
     case "prioritisations":
       return {
-        Component: targetSections.get(section[1]),
+        Component: sections.prioritisations?.get(section[1]),
         componentId: entity === ENTITIES.DISEASE ? row.id : id,
         label: row.original.targetSymbol,
         entityOfSection: "target",
@@ -53,7 +56,7 @@ const getComponentConfig = (
       };
     case "associations":
       return {
-        Component: evidenceSections.get(section[1]),
+        Component: sections.associations?.get(section[1]),
         componentId: {
           ensgId: entity === ENTITIES.DISEASE ? row.id : id,
           efoId: entity === ENTITIES.DISEASE ? id : row.id,
@@ -93,6 +96,8 @@ export function SectionRender({
   cols = [],
   section,
 }: SectionRenderProps) {
+  const sections = useAotfSections();
+
   if (!section || !cols.some(c => c.id === section[0])) {
     return null;
   }
@@ -103,7 +108,7 @@ export function SectionRender({
     label = row.original[entityToGet][nameProperty],
     entityOfSection = entity,
     componentProps,
-  } = getComponentConfig(displayedTable, row, entity, id, section);
+  } = getComponentConfig(sections, displayedTable, row, entity, id, section);
 
   if (!Component) return <SectionNotFound />;
 

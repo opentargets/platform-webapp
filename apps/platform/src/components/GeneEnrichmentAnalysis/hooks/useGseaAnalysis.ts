@@ -1,7 +1,7 @@
 import type { ApolloClient } from "@apollo/client";
 import type { Dispatch } from "react";
 import { addRun, setActiveRun, updateRun } from "../actions";
-import { getAssociationsQueryVariables } from "../../AssociationsToolkit/associationsUtils";
+import { getAssociationsQueryVariables } from "../../AssociationsToolkit/core";
 import DISEASE_ASSOCIATIONS_QUERY from "../api/DiaseaseAssociationsQuery.gql";
 import { analyzeGsea } from "../api/gseaApi";
 import type { Action, AnalysisInputs, AnalysisRun, AssociationsState, Gene, State } from "../types";

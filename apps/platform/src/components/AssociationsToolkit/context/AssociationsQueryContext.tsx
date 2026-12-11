@@ -10,7 +10,7 @@ import {
 import type { Dispatch, ReactNode } from "react";
 import type { DocumentNode } from "graphql";
 import { useLocation, useNavigate } from "react-router";
-import type { Facet } from "../../Facets/facetsTypes";
+import type { Facet } from "ui";
 import {
   DEFAULT_TABLE_SORTING_STATE,
   DEFAULT_TABLE_PAGE_INDEX,

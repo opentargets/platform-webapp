@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Box } from "ui";
 import type { DocumentNode } from "graphql";
 import ActiveFiltersPanel from "./components/controls/ActiveFiltersPanel";
@@ -7,6 +8,10 @@ import FacetsSearch from "./components/controls/FacetsSearch";
 import { AssociationsQueryProvider } from "./context/AssociationsQueryContext";
 import { AssociationsURLProvider } from "./context/AssociationsURLContext";
 import { AssociationsDataProvider } from "./context/AssociationsDataContext";
+import {
+  type AssociationsSections,
+  AssociationsSectionsProvider,
+} from "./context/AssociationsSectionsContext";
 import {
   AssociationsFocusProvider,
   ColumnOptionsMenu,
@@ -20,46 +25,58 @@ interface AssociationsViewProps {
   id: string;
   entity: ENTITY;
   query: DocumentNode;
+  /** Section components rendered when a table cell is expanded. */
+  sections?: AssociationsSections;
+  /** Items for the "Analysis" menu; the menu is hidden when omitted. */
+  analysisMenuItems?: ReactNode;
 }
 
-const AssociationsView = ({ id, entity, query }: AssociationsViewProps) => (
+const AssociationsView = ({
+  id,
+  entity,
+  query,
+  sections,
+  analysisMenuItems,
+}: AssociationsViewProps) => (
   <AssociationsQueryProvider id={id} entity={entity} query={query}>
     <AssociationsURLProvider>
       <AssociationsDataProvider>
-        <AssociationsFocusProvider>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: { xs: 2, lg: 2 },
-              mt: 4,
-              mb: 1,
-            }}
-          >
+        <AssociationsSectionsProvider sections={sections}>
+          <AssociationsFocusProvider>
             <Box
               sx={{
                 display: "flex",
-                gap: 1,
-                flexDirection: { xs: "column", lg: "row" },
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: { xs: 2, lg: 2 },
+                mt: 4,
+                mb: 1,
               }}
             >
-              <Box display="flex" sx={{ ml: -2 }}>
-                <FacetsSearch />
-                <ColumnOptionsMenu />
-                <DataUploader />
-                <ExportMenu />
-                <AnalysisMenu />
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 1,
+                  flexDirection: { xs: "column", lg: "row" },
+                }}
+              >
+                <Box display="flex" sx={{ ml: -2 }}>
+                  <FacetsSearch />
+                  <ColumnOptionsMenu />
+                  <DataUploader />
+                  <ExportMenu />
+                  <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                </Box>
+              </Box>
+              <Box sx={{ display: "flex", justifyContent: "end" }}>
+                <DisplayModeSwitch />
               </Box>
             </Box>
-            <Box sx={{ display: "flex", justifyContent: "end" }}>
-              <DisplayModeSwitch />
-            </Box>
-          </Box>
-          <ActiveFiltersPanel />
-          <TableAssociations />
-        </AssociationsFocusProvider>
+            <ActiveFiltersPanel />
+            <TableAssociations />
+          </AssociationsFocusProvider>
+        </AssociationsSectionsProvider>
       </AssociationsDataProvider>
     </AssociationsURLProvider>
   </AssociationsQueryProvider>

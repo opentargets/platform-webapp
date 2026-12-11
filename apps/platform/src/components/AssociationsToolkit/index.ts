@@ -11,3 +11,9 @@ export * from "./context/AssociationsFocusContext";
 export { AssociationsQueryProvider, useAotfQueryState, useAotfQueryDispatch } from "./context/AssociationsQueryContext";
 export { AssociationsURLProvider, useAotfURLState } from "./context/AssociationsURLContext";
 export { AssociationsDataProvider, useAotfData } from "./context/AssociationsDataContext";
+export {
+  AssociationsSectionsProvider,
+  useAotfSections,
+} from "./context/AssociationsSectionsContext";
+export type { AssociationsSections, SectionMap } from "./context/AssociationsSectionsContext";
+export * from "./core";

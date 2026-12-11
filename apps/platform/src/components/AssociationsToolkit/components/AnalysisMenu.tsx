@@ -1,14 +1,15 @@
 import { faChartPie } from "@fortawesome/free-solid-svg-icons";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { useState } from "react";
 import { PopoverButton, MenuList, Popover } from "ui";
-import { ENTITIES } from "../associationsUtils";
-import { useAotfQueryState } from "../context/AssociationsQueryContext";
-import GeneEnrichmentAnalysis from "./GeneEnrichmentAnalysis";
 
-function AnalysisMenu() {
+type AnalysisMenuProps = {
+  /** Menu items supplied by the host app; the menu is hidden when there are none. */
+  children?: ReactNode;
+};
+
+function AnalysisMenu({ children }: AnalysisMenuProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const { entityToGet } = useAotfQueryState();
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -21,7 +22,7 @@ function AnalysisMenu() {
   const open = Boolean(anchorEl);
   const id = open ? "simple-popover" : undefined;
 
-  if (entityToGet === ENTITIES.DISEASE) {
+  if (!children) {
     return null;
   }
 
@@ -55,9 +56,7 @@ function AnalysisMenu() {
           horizontal: "left",
         }}
       >
-        <MenuList dense>
-          <GeneEnrichmentAnalysis />
-        </MenuList>
+        <MenuList dense>{children}</MenuList>
       </Popover>
     </>
   );
