@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
-import { AssociationsView } from "../../../components/AssociationsToolkit";
-import { ENTITY } from "../../../components/AssociationsToolkit/types";
+import { AssociationsView, ENTITY } from "../../../components/AssociationsToolkit";
+import associationsSections from "../../../sections/associationsSections";
 import { byProfile } from "@ot/constants";
 import TARGET_ASSOCIATIONS_QUERY_PUBLIC from "./TargetAssociationsQuery.gql";
 import TARGET_ASSOCIATIONS_QUERY_PPP from "./TargetAssociationsQuery.ppp.gql";
@@ -13,7 +13,15 @@ type TargetAssociationsProps = {
 };
 
 function TargetAssociations({ ensgId }: TargetAssociationsProps): ReactElement {
-  return <AssociationsView key={ensgId} id={ensgId} entity={ENTITY.TARGET} query={TARGET_ASSOCIATIONS_QUERY} />;
+  return (
+    <AssociationsView
+      key={ensgId}
+      id={ensgId}
+      entity={ENTITY.TARGET}
+      query={TARGET_ASSOCIATIONS_QUERY}
+      sections={associationsSections}
+    />
+  );
 }
 
 export default TargetAssociations;

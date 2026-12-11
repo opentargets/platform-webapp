@@ -22,6 +22,8 @@ AOTF lives in `apps/platform`, not in `packages/sections`, because it is deeply 
 AssociationsToolkit/
 ├── AssociationsView.tsx          # Top-level entry point — composes all providers + UI
 ├── index.ts                      # Public exports
+├── core.ts                       # Lightweight exports (no components): query variables,
+│                                 # data sources, ENTITY. Use outside the lazy AOTF chunk
 ├── types.ts                      # Shared TypeScript types (ENTITY, QueryState, etc.)
 │
 ├── associationsUtils/            # Pure utilities and constants
@@ -41,6 +43,7 @@ AssociationsToolkit/
 │   ├── AssociationsURLContext.tsx     # UI URL params: display mode, pins, uploads, focus
 │   ├── AssociationsDataContext.tsx    # Fetched data for core / pinned / uploaded rows
 │   ├── AssociationsFocusContext.tsx   # Active row/section state + URL focus sync
+│   ├── AssociationsSectionsContext.tsx # Host-supplied section components for expanded cells
 │   ├── aotfActions.ts            # Action creators
 │   └── aotfReducer.ts            # Query state reducer (4 fields)
 │
@@ -95,17 +98,24 @@ AssociationsToolkit/
 ## Entry point
 
 ```tsx
-import { AssociationsView } from "src/components/AssociationsToolkit";
+import { AssociationsView, ENTITY } from "src/components/AssociationsToolkit";
+import associationsSections from "src/sections/associationsSections";
 import TARGET_ASSOCIATIONS_QUERY from "./TargetAssociationsQuery.gql";
 
 <AssociationsView
   id="ENSG00000141510"   // Ensembl gene ID (target) or EFO ID (disease)
-  entity="target"        // "target" | "disease"
+  entity={ENTITY.TARGET} // ENTITY.TARGET | ENTITY.DISEASE
   query={TARGET_ASSOCIATIONS_QUERY}
+  sections={associationsSections}  // optional: components shown when a cell is expanded
+  analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
 />
 ```
 
-`AssociationsView` composes all four context providers and renders the toolbar + table. It is the only export you need at the call site.
+`AssociationsView` composes the context providers and renders the toolbar + table. It is the only export you need at the call site.
+
+AOTF does not import anything from the platform app: the host passes in the expanded-cell
+sections (`sections`, keyed by displayed table: `prioritisations` → target sections,
+`associations` → evidence sections) and the analysis menu entries (`analysisMenuItems`).
 
 ---
 
@@ -117,8 +127,9 @@ Providers must be nested in this exact order (inner-to-outer dependencies):
 AssociationsQueryProvider     ← must be outermost (data fetching depends on query state)
   AssociationsURLProvider     ← must be inside Query (URL state reads query params)
     AssociationsDataProvider  ← must be inside URL (data fetch reads URL state)
-      AssociationsFocusProvider  ← must be innermost (focus state reads data)
-        <toolbar + table UI>
+      AssociationsSectionsProvider  ← host-supplied sections (no dependencies)
+        AssociationsFocusProvider  ← must be innermost (focus state reads data)
+          <toolbar + table UI>
 ```
 
 ### `AssociationsQueryProvider`
@@ -252,6 +263,6 @@ See [Overview → Adding a new data source column](?path=/docs/associations-on-t
 
 ### Adding a new analysis tool
 
-1. Add an entry to the analysis menu in `components/AnalysisMenu.tsx`
+1. Create a menu item component in the platform (see `GeneEnrichmentAnalysis/components/GeneEnrichmentMenuItem.tsx`) and pass it to `AssociationsView` through `analysisMenuItems`
 2. Use `aotfHandoff` to pass current state to the analysis page
 3. Register a route in `apps/platform/src/App.tsx` if a new page is needed

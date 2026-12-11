@@ -1,7 +1,10 @@
 import type { ReactElement } from "react";
-import { AssociationsView } from "../../../components/AssociationsToolkit";
-import { ENTITY } from "../../../components/AssociationsToolkit/types";
+import { AssociationsView, ENTITY } from "../../../components/AssociationsToolkit";
+import associationsSections from "../../../sections/associationsSections";
 import { GeneEnrichmentAnalysisModal } from "../../../components/GeneEnrichmentAnalysis";
+// imported directly, not through the GSEA index: it pulls in the associations
+// view, which must stay out of the eagerly loaded GSEA provider's chunk
+import GeneEnrichmentMenuItem from "../../../components/GeneEnrichmentAnalysis/components/GeneEnrichmentMenuItem";
 import { byProfile } from "@ot/constants";
 import DISEASE_ASSOCIATIONS_QUERY_PUBLIC from "./DiseaseAssociationsQuery.gql";
 import DISEASE_ASSOCIATIONS_QUERY_PPP from "./DiseaseAssociationsQuery.ppp.gql";
@@ -22,6 +25,8 @@ function DiseaseAssociations(pros: DiseaseAssociationsProps): ReactElement {
         id={pros.efoId}
         entity={ENTITY.DISEASE}
         query={DISEASE_ASSOCIATIONS_QUERY}
+        sections={associationsSections}
+        analysisMenuItems={<GeneEnrichmentMenuItem />}
       />
     </>
   );

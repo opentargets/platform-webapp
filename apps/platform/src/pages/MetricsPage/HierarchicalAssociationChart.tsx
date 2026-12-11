@@ -4,7 +4,7 @@ import * as Plot from "@observablehq/plot";
 import { scaleLog } from "d3";
 import { ObsPlot } from "ui";
 import { CATEGORICAL_SCHEME_BASE } from "@ot/constants";
-import dataSourcesAssoc from "../../components/AssociationsToolkit/static_datasets/dataSourcesAssoc";
+import { dataSourcesAssoc } from "../../components/AssociationsToolkit/core";
 import type { MetricRow } from "./MetricsPage";
 
 type FacetCount = { name: string; group: string; facet: string; count: number; color: string };
