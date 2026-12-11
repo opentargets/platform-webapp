@@ -2,7 +2,7 @@ import { faChartPie } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { styled } from "@mui/material";
 import { ListItemIcon, ListItemText, MenuItem } from "ui";
-import { ENTITY, useAotfData, useAotfQueryState, useAotfURLState } from "../../AssociationsToolkit";
+import { ENTITY, useAotfData, useAotfQueryState, useAotfURLState } from "@ot/associations";
 import { setAssociationsState, setModalOpen } from "../actions";
 import { useGeneEnrichment } from "../Provider";
 import type { AssociationsState } from "../types";

@@ -20,6 +20,7 @@ flowchart LR
     direction TB
     sections["packages/sections"]
     ui["packages/ui"]
+    associations["@ot/associations"]
   end
 
   subgraph Shared["Shared"]
@@ -29,11 +30,13 @@ flowchart LR
     utils["@ot/utils"]
   end
 
-  platform --> sections & ui
+  platform --> sections & ui & associations
   platform --> config & constants & utils
   sections --> ui
   sections --> config & constants & utils
   ui --> config & utils
+  associations --> ui
+  associations --> config & constants & utils
   docs -.-> sections & ui & config
 `}</Mermaid>
 
@@ -46,7 +49,7 @@ Solid arrows are hard dependencies. Dotted arrows indicate that `apps/docs` cons
 The deployable React SPA. It owns:
 - **Routing** — React Router v6, one route per entity type (target, disease, drug, variant, study, credible set, evidence)
 - **Page layout** — `ProfileHeader`, `RoutingTabs`, `Section` composition per entity
-- **Feature components** — `AssociationsToolkit`, `GeneEnrichmentAnalysis`, and other analysis widgets that are too platform-specific to live in `packages/sections`
+- **Feature components** — `GeneEnrichmentAnalysis` and other analysis widgets that are too platform-specific to live in `packages/sections`
 - **App config bootstrap** — reads `window.configUrlApi`, `window.configProfile`, etc. set by the deployment environment
 
 ### `packages/ui`
@@ -75,6 +78,14 @@ sections/src/
 ```
 
 Each section typically exports a `Body` component (the data table/chart), a `Summary` component (the card in the section list), and a `definition` object.
+
+### `@ot/associations`
+
+The associations toolkit (AOTF): the target and disease associations views, their table, facets, controls and data upload. It lives in `packages/ot-associations` and does not import from `apps/platform`; the platform passes in the expanded-cell sections and the Analysis menu entries as props. See [Associations/Integration](?path=/docs/associations-integration--docs).
+
+Two entry points:
+- `@ot/associations` — `AssociationsView` and the hooks
+- `@ot/associations/core` — query variables, data sources and `ENTITY`, with no components, for code that is not lazily loaded
 
 ### `@ot/config`
 

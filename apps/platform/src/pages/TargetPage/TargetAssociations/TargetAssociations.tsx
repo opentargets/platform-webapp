@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { AssociationsView, ENTITY } from "../../../components/AssociationsToolkit";
+import { AssociationsView, ENTITY } from "@ot/associations";
 import associationsSections from "../../../sections/associationsSections";
 import { byProfile } from "@ot/constants";
 import TARGET_ASSOCIATIONS_QUERY_PUBLIC from "./TargetAssociationsQuery.gql";

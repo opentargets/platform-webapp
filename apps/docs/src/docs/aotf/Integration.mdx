@@ -4,22 +4,22 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # AOTF Integration Guide
 
-This page documents the context architecture, provider composition, and integration points for `AssociationsToolkit`.
+This page documents the context architecture, provider composition, and integration points for the associations toolkit (`@ot/associations`).
 
 ## Location
 
 ```
-apps/platform/src/components/AssociationsToolkit/
+packages/ot-associations/src/
 ```
 
-AOTF lives in `apps/platform`, not in `packages/sections`, because it is deeply tied to platform routing and URL state. It is not (currently) a shared package-level component.
+AOTF is the `@ot/associations` workspace package. It does not import anything from `apps/platform`: host-specific pieces (expanded-cell sections, Analysis menu entries) come in through props. Import it from `@ot/associations`, or from `@ot/associations/core` for the lightweight exports.
 
 ---
 
 ## Directory structure
 
 ```
-AssociationsToolkit/
+src/
 ├── AssociationsView.tsx          # Top-level entry point — composes all providers + UI
 ├── index.ts                      # Public exports
 ├── core.ts                       # Lightweight exports (no components): query variables,
@@ -98,7 +98,7 @@ AssociationsToolkit/
 ## Entry point
 
 ```tsx
-import { AssociationsView, ENTITY } from "src/components/AssociationsToolkit";
+import { AssociationsView, ENTITY } from "@ot/associations";
 import associationsSections from "src/sections/associationsSections";
 import TARGET_ASSOCIATIONS_QUERY from "./TargetAssociationsQuery.gql";
 
@@ -195,7 +195,7 @@ Tracks the active row + open evidence section. Initialised from the `focus` URL 
 ## Types
 
 ```ts
-// apps/platform/src/components/AssociationsToolkit/types.ts
+// packages/ot-associations/src/types.ts
 
 export type ENTITY = "target" | "disease";
 

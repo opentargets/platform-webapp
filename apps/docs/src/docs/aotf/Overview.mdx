@@ -92,7 +92,7 @@ opens the target associations page sorted by genetic association score, page 2, 
 
 ## Adding a new data source column
 
-1. Add an entry to `apps/platform/src/components/AssociationsToolkit/static_datasets/dataSourcesAssoc.ts` for evidence columns, or `prioritisationColumns.ts` for prioritisation.
+1. Add an entry to `packages/ot-associations/src/static_datasets/dataSourcesAssoc.ts` for evidence columns, or `prioritisationColumns.ts` for prioritisation.
 2. The column is auto-picked up by `getDatasources()` in `TableAssociations.tsx`.
 3. For partner-preview-only columns, set `isPrivate: true`.
 
