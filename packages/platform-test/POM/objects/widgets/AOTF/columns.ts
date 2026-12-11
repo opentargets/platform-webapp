@@ -2,7 +2,7 @@
  * The columns the associations-on-the-fly table must render, in order.
  *
  * This repeats what the app declares in
- * apps/platform/src/components/AssociationsToolkit/static_datasets on purpose: the tests
+ * packages/ot-associations/src/static_datasets on purpose: the tests
  * assert the table against this list, so a column that is dropped, renamed, reordered or
  * wired to the wrong evidence widget fails a test.
  *

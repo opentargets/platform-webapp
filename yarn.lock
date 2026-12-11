@@ -2988,6 +2988,38 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ot/associations@npm:*, @ot/associations@workspace:packages/ot-associations":
+  version: 0.0.0-use.local
+  resolution: "@ot/associations@workspace:packages/ot-associations"
+  dependencies:
+    "@apollo/client": "npm:3.10.8"
+    "@fortawesome/free-solid-svg-icons": "npm:^6.1.1"
+    "@fortawesome/react-fontawesome": "npm:^0.2.0"
+    "@mui/material": "npm:^7.3.9"
+    "@observablehq/plot": "npm:^0.6.15"
+    "@ot/config": "npm:*"
+    "@ot/constants": "npm:*"
+    "@ot/utils": "npm:*"
+    "@tanstack/react-table": "npm:^8.5.11"
+    "@types/lodash": "npm:^4.17.13"
+    "@types/react": "npm:^18.0.28"
+    "@types/react-dom": "npm:^18.0.11"
+    d3: "npm:^5.9.2"
+    file-saver: "npm:^1.3.8"
+    graphql: "npm:^16.12.0"
+    lodash: "npm:^4.17.21"
+    react: "npm:^18.2.0"
+    react-dom: "npm:^18.2.0"
+    react-dropzone: "npm:^14.2.3"
+    react-router: "npm:^7.18.1"
+    tsconfig: "npm:*"
+    typescript: "npm:^5.2.2"
+    ui: "npm:*"
+    uuid: "npm:^11.1.1"
+    xlsx: "npm:^0.18.5"
+  languageName: unknown
+  linkType: soft
+
 "@ot/config@npm:*, @ot/config@workspace:packages/ot-config":
   version: 0.0.0-use.local
   resolution: "@ot/config@workspace:packages/ot-config"
@@ -10440,6 +10472,7 @@ __metadata:
     "@fortawesome/free-solid-svg-icons": "npm:^6.1.1"
     "@fortawesome/react-fontawesome": "npm:^0.2.0"
     "@mui/material": "npm:^7.3.9"
+    "@ot/associations": "npm:*"
     "@ot/config": "npm:*"
     "@ot/constants": "npm:*"
     "@ot/utils": "npm:*"

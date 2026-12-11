@@ -1,4 +1,4 @@
-import type { AssociationsSections } from "../components/AssociationsToolkit";
+import type { AssociationsSections } from "@ot/associations";
 import evidenceSections from "./evidenceSections";
 import targetSections from "./targetSections";
 

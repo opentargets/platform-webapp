@@ -22,7 +22,7 @@ const MIGRATED_DOCUMENTS = [
   "apps/platform/src/pages/DiseasePage/**/*.gql",
   "apps/platform/src/pages/DrugPage/**/*.gql",
   "apps/platform/src/pages/TargetPage/**/*.gql",
-  "apps/platform/src/components/AssociationsToolkit/components/Table/RowInteractors/InteractorsQuery.gql",
+  "packages/ot-associations/src/components/Table/RowInteractors/InteractorsQuery.gql",
   "apps/platform/src/components/GeneEnrichmentAnalysis/api/*.gql",
   "packages/sections/src/disease/{Bibliography,Drugs,GWASStudies,Ontology,OTProjects,Phenotypes}/*.gql",
   "packages/sections/src/drug/**/*.gql",

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { AssociationsView, ENTITY } from "../../../components/AssociationsToolkit";
+import { AssociationsView, ENTITY } from "@ot/associations";
 import associationsSections from "../../../sections/associationsSections";
 import { GeneEnrichmentAnalysisModal } from "../../../components/GeneEnrichmentAnalysis";
 // imported directly, not through the GSEA index: it pulls in the associations
