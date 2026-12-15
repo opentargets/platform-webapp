@@ -1,0 +1,5 @@
+fragment VariantDashEffectPredictorSummaryFragment on Variant {
+  transcriptConsequencesView(page: { index: 0, size: 1 }) {
+    count
+  }
+}

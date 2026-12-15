@@ -1,0 +1,5 @@
+fragment VariantDashPharmacogenomicsSummaryFragment on Variant {
+  pharmacogenomics {
+    count
+  }
+}

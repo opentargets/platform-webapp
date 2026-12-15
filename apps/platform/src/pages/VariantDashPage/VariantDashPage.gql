@@ -1,0 +1,17 @@
+query VariantDashPageQuery($variantId: String!) {
+  variant(variantId: $variantId) {
+    dbXrefs {
+      id
+      source
+    }
+    chromosome
+    position
+    referenceAllele
+    alternateAllele
+    variantDescription
+    mostSevereConsequence {
+      id
+      label
+    }
+  }
+}

@@ -624,6 +624,7 @@ interface GenTrackInnerProps {
   panZoomTopGap?: number;
   panZoomBottomGap?: number;
   overlayZoombar?: boolean;
+  showPanZoomPanel?: boolean;
   initialZoom?: [number | null, number | null];
   zoomLines?: boolean;
   crosshairs?: CrosshairMode;
@@ -659,6 +660,7 @@ function GenTrackInner({
   panZoomTopGap = 16,
   panZoomBottomGap = 16,
   overlayZoombar = false,
+  showPanZoomPanel = true,
   initialZoom = [null, null],
   zoomLines,
   crosshairs = "both",
@@ -677,7 +679,8 @@ function GenTrackInner({
 
   const ZOOM_LINE_WIDTH = 2;
 
-  if (overlayZoombar && (!tracks || tracks.length === 0)) {
+  const showOverlayZoombar = showPanZoomPanel && overlayZoombar;
+  if (showOverlayZoombar && (!tracks || tracks.length === 0)) {
     throw new Error("GenTrack: overlayZoombar requires at least one top-level track");
   }
 
@@ -859,7 +862,7 @@ function GenTrackInner({
 
               {/* Pixi canvas — hidden until first tick positions all sprites */}
               <Box ref={canvasBoxRef} sx={{ width: canvasWidth, height: canvasHeight, position: "relative", zIndex: _isInner ? 1 : undefined, visibility: "hidden" }}>
-                {overlayZoombar && innerTracks && innerTracks.length > 0 && (
+                {showOverlayZoombar && innerTracks && innerTracks.length > 0 && (
                   <Box
                     ref={windowUnderlayRef}
                     sx={{
@@ -945,7 +948,7 @@ function GenTrackInner({
                 )}
 
                 {/* zoombar overlay — sits over top tracks, blocks pointer events to tracks beneath */}
-                {overlayZoombar && innerTracks && innerTracks.length > 0 && (
+                {showOverlayZoombar && innerTracks && innerTracks.length > 0 && (
                   <Box
                     sx={{
                       position: "absolute",
@@ -978,7 +981,7 @@ function GenTrackInner({
           {/* inner tracks */}
           {innerTracks && innerTracks.length > 0 && (
             <>   
-              {!overlayZoombar && (
+              {showPanZoomPanel && !showOverlayZoombar && (
                 <Box sx={{
                   pt: px(panZoomTopGap),
                   pb: px(panZoomBottomGap),

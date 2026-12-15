@@ -7056,6 +7056,15 @@ export type PhenotypesQuery = { __typename?: 'Query', disease?: { __typename?: '
 
 export type PhenotypesSummaryFragment = { __typename?: 'Disease', phenotypes: { __typename?: 'DiseasePhenotypePage', count: number } };
 
+export type DiseaseDashDrugStagesQueryVariables = Exact<{
+  efoId: Scalars['String']['input'];
+  index: Scalars['Int']['input'];
+  size: Scalars['Int']['input'];
+}>;
+
+
+export type DiseaseDashDrugStagesQuery = { __typename?: 'Query', disease?: { __typename?: 'Disease', id: string, drugAndClinicalCandidates: { __typename?: 'ClinicalIndicationPage', count: number, rows: Array<{ __typename?: 'ClinicalIndication', id: string, maxClinicalStage: string }> } } | null };
+
 export type AdverseEventsQueryVariables = Exact<{
   chemblId: Scalars['String']['input'];
   index?: Scalars['Int']['input'];
@@ -9193,6 +9202,23 @@ export const PhenotypesQueryDocument = gql`
   }
 }
     `;
+export const DiseaseDashDrugStagesQueryDocument = gql`
+    query DiseaseDashDrugStagesQuery($efoId: String!, $index: Int!, $size: Int!) {
+  disease(efoId: $efoId) {
+    id
+    drugAndClinicalCandidates(
+      page: {index: $index, size: $size}
+      sort: [{key: DRUG_NAME, direction: ASCENDING}]
+    ) {
+      count
+      rows {
+        id
+        maxClinicalStage
+      }
+    }
+  }
+}
+    `;
 export const AdverseEventsQueryDocument = gql`
     query AdverseEventsQuery($chemblId: String!, $index: Int! = 0, $size: Int! = 10) {
   drug(chemblId: $chemblId) {
@@ -11243,6 +11269,9 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
     },
     PhenotypesQuery(variables: PhenotypesQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<PhenotypesQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<PhenotypesQuery>({ document: PhenotypesQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'PhenotypesQuery', 'query', variables);
+    },
+    DiseaseDashDrugStagesQuery(variables: DiseaseDashDrugStagesQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<DiseaseDashDrugStagesQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<DiseaseDashDrugStagesQuery>({ document: DiseaseDashDrugStagesQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'DiseaseDashDrugStagesQuery', 'query', variables);
     },
     AdverseEventsQuery(variables: AdverseEventsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<AdverseEventsQuery> {
       return withWrapper((wrappedRequestHeaders) => client.request<AdverseEventsQuery>({ document: AdverseEventsQueryDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'AdverseEventsQuery', 'query', variables);

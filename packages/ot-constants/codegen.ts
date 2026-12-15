@@ -21,6 +21,7 @@ const MIGRATED_DOCUMENTS = [
   "apps/platform/src/components/AssociationsToolkit/components/Table/RowInteractors/InteractorsQuery.gql",
   "apps/platform/src/components/GeneEnrichmentAnalysis/api/*.gql",
   "packages/sections/src/disease/{Bibliography,Drugs,GWASStudies,Ontology,Phenotypes}/*.gql",
+  "packages/sections/src/diseaseDash/Drugs/DrugStagesQueryDash.gql",
   "packages/sections/src/drug/**/*.gql",
   // OverlappingVariants stays out: the API has no Target.proteinCodingCoordinates.
   // Two globs because a single brace list this long exceeds the 255-byte limit of

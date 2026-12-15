@@ -1,0 +1,19 @@
+query VariantDashMolecularStructureQuery($variantId: String!) {
+  variant(variantId: $variantId) {
+    referenceAllele
+    alternateAllele
+    proteinCodingCoordinates(page: { index: 0, size: 1 }) {
+      count
+      rows {
+        uniprotAccessions
+        target {
+          id
+          approvedSymbol
+        }
+        referenceAminoAcid
+        alternateAminoAcid
+        aminoAcidPosition
+      }
+    }
+  }
+}

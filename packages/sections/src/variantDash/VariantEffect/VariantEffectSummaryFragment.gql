@@ -1,0 +1,5 @@
+fragment VariantDashEffectSummaryFragment on Variant {
+  variantEffect {
+    method
+  }
+}

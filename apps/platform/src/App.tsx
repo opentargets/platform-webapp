@@ -60,6 +60,15 @@ const router = createBrowserRouter([
             errorElement: <RouteErrorBoundary />,
           },
           {
+            path: "/disease/:efoId/dash",
+            lazy: () =>
+              import("./pages/DiseaseDashPage/DiseaseDashPage").then(m => ({
+                Component: m.default,
+                loader: m.loader,
+              })),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
             path: "/disease/:efoId/*",
             lazy: () =>
               import("./pages/DiseasePage/DiseasePage").then(m => ({
@@ -81,6 +90,15 @@ const router = createBrowserRouter([
             path: "/drug/:chemblId/*",
             lazy: () =>
               import("./pages/DrugPage/DrugPage").then(m => ({
+                Component: m.default,
+                loader: m.loader,
+              })),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: "/variant/:varId/dash",
+            lazy: () =>
+              import("./pages/VariantDashPage/VariantDashPage").then(m => ({
                 Component: m.default,
                 loader: m.loader,
               })),

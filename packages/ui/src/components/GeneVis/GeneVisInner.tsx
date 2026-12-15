@@ -28,12 +28,17 @@ import {
   groupTargetsByBiotype,
 } from "./helpers";
 
-function GeneVisInner(props: {
+function GeneVisInner({
+  initialZoom,
+  tooltip,
+  showPanZoomPanel = true,
+  showGeneTrackTitles = true,
+}: {
   initialZoom?: [number, number];
   tooltip?: GeneVisTooltipOptions;
+  showPanZoomPanel?: boolean;
+  showGeneTrackTitles?: boolean;
 }) {
-  const { initialZoom, tooltip } = props;
-
   const genTrackState = useGenTrackState();
   const { data: model, xMin, xMax } = genTrackState;
   const genePresentation = model?.genePresentation ?? {};
@@ -49,10 +54,11 @@ function GeneVisInner(props: {
     tooltip?.getWidth?.({ datum, entityType: otherData?.entityType, context: tooltip.context }) ?? TOOLTIP_WIDTH
   );
 
-  const Y_INFO_WIDTH = 142;
+  // Leave room for the chromosome label when gene titles are hidden.
+  const yInfoWidth = showGeneTrackTitles || model?.variantTrack ? 142 : 48;
   const Y_INFO_GAP = 0;
   const [widthRef, { width: totalWidth }] = useMeasure();
-  const canvasWidth = (totalWidth ?? 0) - Y_INFO_WIDTH - Y_INFO_GAP;
+  const canvasWidth = (totalWidth ?? 0) - yInfoWidth - Y_INFO_GAP;
 
   const bpPerPixel = (canvasWidth > 0 && xMax > xMin) ? (xMax - xMin) / canvasWidth : 1;
 
@@ -68,7 +74,7 @@ function GeneVisInner(props: {
     referencePosition: model?.referencePosition,
     emphasisVariantId: model?.variantTrack?.emphasis?.variantId,
   });
-  if (model?.overviewVariants || model?.referencePosition !== undefined) {
+  if (showPanZoomPanel && (model?.overviewVariants || model?.referencePosition !== undefined)) {
     fixedTrackList.push(variantMinimapTrack);
   }
   const variantTrack = getVariantTrack({
@@ -140,7 +146,7 @@ function GeneVisInner(props: {
         geneToRow: zoomableGeneToRow,
         biotype,
         id: `genes-${biotype}`,
-        YInfo: TrackYInfo,
+        YInfo: showGeneTrackTitles ? TrackYInfo : undefined,
         rowHeightMap: zoomableLayout.rowHeightMap,
         rowYOffsets: zoomableLayout.rowYOffsets,
         trackHeight: zoomableLayout.trackHeight,
@@ -164,8 +170,9 @@ function GeneVisInner(props: {
         InnerXYInfo={XAxisLabel}
         innerXYInfoHeight={42}
         overlayZoombar={fixedTrackList?.length > 0}
+        showPanZoomPanel={showPanZoomPanel}
         yInfoGap={Y_INFO_GAP}
-        yInfoWidth={Y_INFO_WIDTH}
+        yInfoWidth={yInfoWidth}
         panZoomTopGap={0}
         panZoomBottomGap={4}
         paddingBottom={0}
@@ -201,10 +208,12 @@ function GeneVisInner(props: {
         color: (theme) => theme.palette.grey[600],
       }}>
         <Typography variant="caption">
-          <Box component="span" sx={{ fontWeight: 600 }}>Zoom:</Box> Ctrl + scroll or drag edges of top bar
+          <Box component="span" sx={{ fontWeight: 600 }}>Zoom:</Box> Ctrl + scroll
+          {showPanZoomPanel && " or drag edges of top bar"}
         </Typography>
         <Typography variant="caption">
-          <Box component="span" sx={{ fontWeight: 600 }}>Pan: </Box>drag main panel or top bar
+          <Box component="span" sx={{ fontWeight: 600 }}>Pan: </Box>drag main panel
+          {showPanZoomPanel && " or top bar"}
         </Typography>
       </Box>
     </Box>

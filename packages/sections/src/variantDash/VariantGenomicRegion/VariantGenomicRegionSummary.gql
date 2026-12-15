@@ -1,0 +1,6 @@
+fragment VariantDashGenomicRegionSummaryFragment on Variant {
+  chromosome
+  position
+  referenceAllele
+  alternateAllele
+}

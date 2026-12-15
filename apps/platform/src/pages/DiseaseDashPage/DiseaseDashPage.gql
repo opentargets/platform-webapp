@@ -1,0 +1,12 @@
+query DiseaseDashPageQuery($efoId: String!) {
+  disease(efoId: $efoId) {
+    id
+    name
+    description
+    dbXRefs
+    synonyms {
+      relation
+      terms
+    }
+  }
+}

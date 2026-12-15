@@ -1,0 +1,15 @@
+query DiseaseDashDrugStagesQuery($efoId: String!, $index: Int!, $size: Int!) {
+  disease(efoId: $efoId) {
+    id
+    drugAndClinicalCandidates(
+      page: { index: $index, size: $size }
+      sort: [{ key: DRUG_NAME, direction: ASCENDING }]
+    ) {
+      count
+      rows {
+        id
+        maxClinicalStage
+      }
+    }
+  }
+}

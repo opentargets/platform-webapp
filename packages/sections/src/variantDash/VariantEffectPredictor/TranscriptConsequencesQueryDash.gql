@@ -1,0 +1,32 @@
+query VariantDashTranscriptConsequencesQuery($variantId: String!) {
+  variant(variantId: $variantId) {
+    referenceAllele
+    alternateAllele
+    transcriptConsequencesView(page: { index: 0, size: 1 }, sort: []) {
+      count
+      rows {
+        transcriptIndex
+        variantConsequences {
+          id
+          label
+        }
+        aminoAcidChange
+        uniprotAccessions
+        codons
+        target {
+          id
+          approvedSymbol
+          biotype
+        }
+        impact
+        transcriptId
+      }
+    }
+    transcriptConsequences {
+      transcriptIndex
+      variantConsequences {
+        label
+      }
+    }
+  }
+}

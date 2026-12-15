@@ -1,0 +1,5 @@
+fragment VariantDashEnhancerToGenePredictionsSummaryFragment on Variant {
+  enhancerToGene {
+    count
+  }
+}

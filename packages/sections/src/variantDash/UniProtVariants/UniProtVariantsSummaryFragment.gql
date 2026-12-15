@@ -1,0 +1,5 @@
+fragment VariantDashUniProtVariantsSummaryFragment on Variant {
+  uniProtEvidences: evidences(datasourceIds: [uniprot_variants]){
+    count
+  }
+}

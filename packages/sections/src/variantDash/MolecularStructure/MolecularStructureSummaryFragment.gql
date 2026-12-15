@@ -1,0 +1,8 @@
+fragment VariantDashMolecularStructureSummaryFragment on Variant {
+  proteinCodingCoordinates(page: { index: 0, size: 1 }) {
+    count
+    rows {
+      referenceAminoAcid
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import type { DocumentNode } from "@apollo/client";
 import { useEffect, useState } from "react";
-import { Box, SectionItem, type SectionRequest, useApolloClient } from "ui";
+import { Box, SectionItem, type SectionItemView, type SectionRequest, useApolloClient } from "ui";
 import type { WidgetDefinition } from "../../types/widget";
 import { LiteratureProvider, useLiterature, useLiteratureDispatch } from "./LiteratureContext";
 import { fetchSimilarEntities, literatureStateFromResponse } from "./requests";
@@ -11,6 +11,8 @@ type LiteratureProps = {
   entity: string;
   BODY_QUERY: DocumentNode;
   definition: Omit<WidgetDefinition, "isPrivate"> & { isPrivate?: boolean };
+  viewName?: string;
+  views?: Record<string, SectionItemView>;
 };
 
 import Category from "./Category";
@@ -20,7 +22,15 @@ import Description from "./Description";
 import Entities from "./Entities";
 import PublicationsList from "./PublicationsList";
 
-function LiteratureList({ id, name, entity, BODY_QUERY, definition }: LiteratureProps) {
+function LiteratureList({
+  id,
+  name,
+  entity,
+  BODY_QUERY,
+  definition,
+  viewName,
+  views,
+}: LiteratureProps) {
   const [requestObj, setRequestObj] = useState<SectionRequest>({ loading: true });
   const literature = useLiterature();
   const { category, startYear, startMonth, endYear, endMonth, pageSize } = literature;
@@ -59,6 +69,8 @@ function LiteratureList({ id, name, entity, BODY_QUERY, definition }: Literature
       definition={definition}
       request={requestObj}
       entity={entity}
+      viewName={viewName}
+      views={views}
       renderDescription={() => <Description name={name} />}
       showContentLoading={true}
       renderBody={() => (
@@ -78,16 +90,10 @@ function LiteratureList({ id, name, entity, BODY_QUERY, definition }: Literature
   );
 }
 
-function Body({ definition, name, id, entity, BODY_QUERY }: LiteratureProps) {
+function Body(props: LiteratureProps) {
   return (
     <LiteratureProvider>
-      <LiteratureList
-        id={id}
-        name={name}
-        entity={entity}
-        BODY_QUERY={BODY_QUERY}
-        definition={definition}
-      />
+      <LiteratureList {...props} />
     </LiteratureProvider>
   );
 }

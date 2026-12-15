@@ -1,0 +1,28 @@
+query VariantDashGenomicRegionRegionTargetsQuery($chromosome: Chromosome!, $start: Int!, $end: Int!) {
+  region(chromosome: $chromosome, start: $start, end: $end) {
+    targets(page: { index: 0, size: 700 }) {
+      count
+      rows {
+        id
+        approvedSymbol
+        biotype
+        genomicLocation {
+          start
+          end
+          strand
+        }
+        transcripts(canonical: true) {
+          rows {
+            start
+            end
+            isEnsemblCanonical
+            exons {
+              start
+              end
+            }
+          }
+        }
+      }
+    }
+  }
+}

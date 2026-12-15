@@ -23,7 +23,7 @@ type ObsPlotProps = {
   positionInfo?: "top" | "bottom" | "left" | "right";
   gapInfo: number;
   renderInfo: (chart: ReactElement | null) => ReactElement;
-  renderSVGOverlay: (chart: SVGSVGElement) => SVGElement | null;
+  renderSVGOverlay?: (chart: SVGSVGElement) => SVGElement | null;
   onChartMounted?: (chart: SVGSVGElement) => void;
 };
 

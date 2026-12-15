@@ -9,6 +9,8 @@ function GeneVis({
   xMax,
   initialZoom,
   tooltip,
+  showPanZoomPanel,
+  showGeneTrackTitles,
 }: {
   model: GeneVisModel;
   chromosome: any;
@@ -16,11 +18,18 @@ function GeneVis({
   xMax: any;
   initialZoom?: [number, number];
   tooltip?: GeneVisTooltipOptions;
+  showPanZoomPanel?: boolean;
+  showGeneTrackTitles?: boolean;
 }) {
   return (
     <GenTrackProvider initialState={{ data: model, xMin, xMax, chromosome }} >
       <GenTrackTooltipProvider >
-        <GeneVisInner initialZoom={initialZoom} tooltip={tooltip} />
+        <GeneVisInner
+          initialZoom={initialZoom}
+          tooltip={tooltip}
+          showPanZoomPanel={showPanZoomPanel}
+          showGeneTrackTitles={showGeneTrackTitles}
+        />
       </GenTrackTooltipProvider>
     </GenTrackProvider>
   );

@@ -1,0 +1,5 @@
+fragment VariantDashGWASCredibleSetsSummaryFragment on Variant {
+  gwasCredibleSets: credibleSets(filter: { studyTypes: [gwas] }, page: { size: 1, index: 0 }) {
+    count
+  }
+}

@@ -18,7 +18,7 @@ type ObsChartProps = {
   resetElement?: (elmt: SVGElement) => void;
   setChart: Dispatch<SetStateAction<SVGSVGElement>>;
   setDatum: Dispatch<SetStateAction<any>>;
-  renderSVGOverlay: (chart: SVGSVGElement) => SVGElement | null;
+  renderSVGOverlay?: (chart: SVGSVGElement) => SVGElement | null;
   onChartMounted?: (chart: SVGSVGElement) => void;
 };
 
@@ -46,9 +46,8 @@ function ObsChart({
 
     if (renderSVGOverlay) {
       const overlay = renderSVGOverlay(chart);
-      if (overlay == null) return;
       if (Array.isArray(overlay)) chart.append(...overlay);
-      else chart.append(overlay);
+      else if (overlay != null) chart.append(overlay);
     }
 
     if (hasTooltip) {

@@ -1,0 +1,8 @@
+query VariantDashPopulationAlleleFrequenciesQuery($variantId: String!) {
+  variant(variantId: $variantId) {
+    alleleFrequencies {
+      populationName
+      alleleFrequency
+    }
+  }
+}

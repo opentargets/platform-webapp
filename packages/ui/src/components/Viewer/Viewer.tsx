@@ -14,6 +14,8 @@ const hoverDuration = 0;
 
 export default function Viewer({
   height = "400px",
+  showControls = true,
+  resizable = true,
   data,
   onData,
   onDblClick,
@@ -308,45 +310,47 @@ export default function Viewer({
           position: "relative",
           width: "100%",
           height,
-          resize: "vertical",
+          resize: resizable ? "vertical" : "none",
           overflow: "hidden",
         }}
       >
         {/* // position="relative" width="100%" height={height} sx={{resize: "vertical", overflow: "hidden"}}> */}
         {/* info and screenshot button */}
-        <Box
-          sx={{
-            top: 0,
-            right: 0,
-            position: "absolute",
-            zIndex: 1,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            m: 1,
-            gap: 1,
-          }}
-        >
-          {/* usage popup button */}
-          <Usage instructions={usage} />
+        {showControls && (
+          <Box
+            sx={{
+              top: 0,
+              right: 0,
+              position: "absolute",
+              zIndex: 1,
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              m: 1,
+              gap: 1,
+            }}
+          >
+            {/* usage popup button */}
+            <Usage instructions={usage} />
 
-          {/* screenshot button */}
-          <Tooltip title="Screenshot" placement="top-start">
-            <Button
-              sx={{
-                display: "flex",
-                gap: 1,
-                bgcolor: "white",
-                "&:hover": {
-                  bgcolor: "#f8f8f8d8",
-                },
-              }}
-              onClick={() => onClickCapture(viewerRef, screenshotId)}
-            >
-              <FontAwesomeIcon icon={faCamera} />
-            </Button>
-          </Tooltip>
-        </Box>
+            {/* screenshot button */}
+            <Tooltip title="Screenshot" placement="top-start">
+              <Button
+                sx={{
+                  display: "flex",
+                  gap: 1,
+                  bgcolor: "white",
+                  "&:hover": {
+                    bgcolor: "#f8f8f8d8",
+                  },
+                }}
+                onClick={() => onClickCapture(viewerRef, screenshotId)}
+              >
+                <FontAwesomeIcon icon={faCamera} />
+              </Button>
+            </Tooltip>
+          </Box>
+        )}
 
         {/* top-left info box */}
         {topLeft && (
