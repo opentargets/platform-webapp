@@ -111,6 +111,7 @@ import associationsSections from "src/sections/associationsSections";
   sections={associationsSections}  // optional: components shown when a cell is expanded
   analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
   stateStore="url"                 // optional: "url" (default) or "memory", see below
+  navigation={{ openPage, openExternal }} // optional: how pages and links open, see below
 />
 ```
 
@@ -127,13 +128,40 @@ sections (`sections`, keyed by displayed table: `prioritisations` → target sec
 Providers must be nested in this exact order (inner-to-outer dependencies):
 
 ```
-AssociationsStoreProvider       ← outermost: where the state below is kept (URL or memory)
+AssociationsNavigationProvider    ← outermost: how pages and links open (router or host handlers)
+AssociationsStoreProvider       ← where the state below is kept (URL or memory)
   AssociationsQueryProvider     ← query state, read from the store
   AssociationsURLProvider       ← view state, read from the store
     AssociationsDataProvider    ← must be inside URL (data fetch reads pinned/uploaded)
       AssociationsSectionsProvider  ← host-supplied sections (no dependencies)
         AssociationsFocusProvider  ← must be innermost (focus state reads data)
           <toolbar + table UI>
+```
+
+### `AssociationsNavigationProvider`
+
+**Hook:** `useAotfNavigation()` returns `{ openPage, openExternal? }`
+
+AOTF never navigates on its own; it asks the host through two handlers, passed in the
+`navigation` prop of `AssociationsView`:
+
+| Handler | Used by | Default |
+|---|---|---|
+| `openPage(path)` | Row menu: "Navigate to evidence / profile / associations" (`/target/…`, `/evidence/…`) | The host app's React Router |
+| `openExternal(url)` | Column docs icons, the upload dialog's docs link | None: the anchor opens a new tab |
+
+Links keep their `href` either way, so hover and "copy link" still work. An MCP app,
+whose sandboxed iframe can't navigate or reliably open popups, maps both to the host:
+
+```tsx
+<AssociationsView
+  stateStore="memory"
+  navigation={{
+    openPage: path => app.openLink({ url: `https://platform.opentargets.org${path}` }),
+    openExternal: url => app.openLink({ url }),
+  }}
+  {...props}
+/>
 ```
 
 ### `AssociationsStoreProvider`

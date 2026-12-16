@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 import AssociationsView from "./AssociationsView";
 import { DISEASE_ASSOCIATIONS_QUERY, TARGET_ASSOCIATIONS_QUERY } from "./queries";
 import { ENTITY } from "./types";
 
 // The stories query the live API (see apps/docs/.storybook/preview-head.html) and
 // keep their state in memory, so each story starts clean and the docs URL stays put.
+// Page and link clicks show up in the Actions panel instead of navigating.
 // Expanded cells render nothing: the evidence and target sections are platform
 // code, passed in through the `sections` prop.
 const meta = {
@@ -16,8 +18,12 @@ const meta = {
     query: { control: false },
     sections: { control: false },
     analysisMenuItems: { control: false },
+    navigation: { control: false },
   },
-  args: { stateStore: "memory" },
+  args: {
+    stateStore: "memory",
+    navigation: { openPage: fn().mockName("openPage"), openExternal: fn().mockName("openExternal") },
+  },
 } satisfies Meta<typeof AssociationsView>;
 
 export default meta;

@@ -20,9 +20,9 @@ import {
   faBezierCurve,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useNavigate } from "react-router";
 import { useAotfQueryState } from "../../context/AssociationsQueryContext";
 import { useAotfURLState } from "../../context/AssociationsURLContext";
+import { useAotfNavigation } from "../../context/AssociationsNavigationContext";
 import { ENTITIES, isPartnerPreview, TABLE_PREFIX } from "../../associationsUtils";
 import { grey } from "@mui/material/colors";
 import {
@@ -94,7 +94,7 @@ interface CellNameProps {
 }
 
 function CellName({ cell, colorScale }: CellNameProps) {
-  const navigate = useNavigate();
+  const { openPage } = useAotfNavigation();
   const contextMenuRef = useRef<HTMLDivElement>(null);
   const { entityToGet, id: currentEntityId } = useAotfQueryState();
   const { pinnedEntries, setPinnedEntries } = useAotfURLState();
@@ -240,20 +240,20 @@ function CellName({ cell, colorScale }: CellNameProps) {
             </StyledMenuItem>
           )}
           <Divider />
-          <StyledMenuItem onClick={() => navigate(evidenceURL)}>
+          <StyledMenuItem onClick={() => openPage(evidenceURL)}>
             <ListItemIcon>
               <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
             </ListItemIcon>
             <ListItemText>Navigate to evidence</ListItemText>
           </StyledMenuItem>
           <Divider />
-          <StyledMenuItem onClick={() => navigate(profileURL)}>
+          <StyledMenuItem onClick={() => openPage(profileURL)}>
             <ListItemIcon>
               <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
             </ListItemIcon>
             <ListItemText>Navigate to profile</ListItemText>
           </StyledMenuItem>
-          <StyledMenuItem onClick={() => navigate(associationsURL)}>
+          <StyledMenuItem onClick={() => openPage(associationsURL)}>
             <ListItemIcon>
               <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
             </ListItemIcon>
