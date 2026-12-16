@@ -7,6 +7,10 @@ import ExportMenu from "./components/controls/ExportMenu";
 import FacetsSearch from "./components/controls/FacetsSearch";
 import { AssociationsQueryProvider } from "./context/AssociationsQueryContext";
 import { AssociationsURLProvider } from "./context/AssociationsURLContext";
+import {
+  type AssociationsStateStore,
+  AssociationsStoreProvider,
+} from "./context/AssociationsStoreContext";
 import { AssociationsDataProvider } from "./context/AssociationsDataContext";
 import {
   type AssociationsSections,
@@ -29,6 +33,11 @@ interface AssociationsViewProps {
   sections?: AssociationsSections;
   /** Items for the "Analysis" menu; the menu is hidden when omitted. */
   analysisMenuItems?: ReactNode;
+  /**
+   * Where the view keeps its state: `url` (default) for shareable links on a page,
+   * `memory` when the URL is not the view's own (Storybook, MCP apps, several views).
+   */
+  stateStore?: AssociationsStateStore;
 }
 
 const AssociationsView = ({
@@ -37,49 +46,52 @@ const AssociationsView = ({
   query,
   sections,
   analysisMenuItems,
+  stateStore = "url",
 }: AssociationsViewProps) => (
-  <AssociationsQueryProvider id={id} entity={entity} query={query}>
-    <AssociationsURLProvider>
-      <AssociationsDataProvider>
-        <AssociationsSectionsProvider sections={sections}>
-          <AssociationsFocusProvider>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: { xs: 2, lg: 2 },
-                mt: 4,
-                mb: 1,
-              }}
-            >
+  <AssociationsStoreProvider store={stateStore}>
+    <AssociationsQueryProvider id={id} entity={entity} query={query}>
+      <AssociationsURLProvider>
+        <AssociationsDataProvider>
+          <AssociationsSectionsProvider sections={sections}>
+            <AssociationsFocusProvider>
               <Box
                 sx={{
                   display: "flex",
-                  gap: 1,
-                  flexDirection: { xs: "column", lg: "row" },
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: { xs: 2, lg: 2 },
+                  mt: 4,
+                  mb: 1,
                 }}
               >
-                <Box display="flex" sx={{ ml: -2 }}>
-                  <FacetsSearch />
-                  <ColumnOptionsMenu />
-                  <DataUploader />
-                  <ExportMenu />
-                  <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 1,
+                    flexDirection: { xs: "column", lg: "row" },
+                  }}
+                >
+                  <Box display="flex" sx={{ ml: -2 }}>
+                    <FacetsSearch />
+                    <ColumnOptionsMenu />
+                    <DataUploader />
+                    <ExportMenu />
+                    <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                  </Box>
+                </Box>
+                <Box sx={{ display: "flex", justifyContent: "end" }}>
+                  <DisplayModeSwitch />
                 </Box>
               </Box>
-              <Box sx={{ display: "flex", justifyContent: "end" }}>
-                <DisplayModeSwitch />
-              </Box>
-            </Box>
-            <ActiveFiltersPanel />
-            <TableAssociations />
-          </AssociationsFocusProvider>
-        </AssociationsSectionsProvider>
-      </AssociationsDataProvider>
-    </AssociationsURLProvider>
-  </AssociationsQueryProvider>
+              <ActiveFiltersPanel />
+              <TableAssociations />
+            </AssociationsFocusProvider>
+          </AssociationsSectionsProvider>
+        </AssociationsDataProvider>
+      </AssociationsURLProvider>
+    </AssociationsQueryProvider>
+  </AssociationsStoreProvider>
 );
 
 export default AssociationsView;

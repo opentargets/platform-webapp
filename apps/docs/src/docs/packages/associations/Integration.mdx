@@ -110,6 +110,7 @@ import associationsSections from "src/sections/associationsSections";
   query={TARGET_ASSOCIATIONS_QUERY}
   sections={associationsSections}  // optional: components shown when a cell is expanded
   analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
+  stateStore="url"                 // optional: "url" (default) or "memory", see below
 />
 ```
 
@@ -126,21 +127,39 @@ sections (`sections`, keyed by displayed table: `prioritisations` → target sec
 Providers must be nested in this exact order (inner-to-outer dependencies):
 
 ```
-AssociationsQueryProvider     ← must be outermost (data fetching depends on query state)
-  AssociationsURLProvider     ← must be inside Query (URL state reads query params)
-    AssociationsDataProvider  ← must be inside URL (data fetch reads URL state)
+AssociationsStoreProvider       ← outermost: where the state below is kept (URL or memory)
+  AssociationsQueryProvider     ← query state, read from the store
+  AssociationsURLProvider       ← view state, read from the store
+    AssociationsDataProvider    ← must be inside URL (data fetch reads pinned/uploaded)
       AssociationsSectionsProvider  ← host-supplied sections (no dependencies)
         AssociationsFocusProvider  ← must be innermost (focus state reads data)
           <toolbar + table UI>
 ```
 
+### `AssociationsStoreProvider`
+
+**Hook:** `useAotfStore()` returns `{ get, getLatest, update }`
+
+Holds every stored key (`page`, `pageSize`, `sort`, `q`, `facets`, `table`, `pinned`,
+`uploaded`, `weights`, `focus`) as strings. `AssociationsView` picks the store with its
+`stateStore` prop:
+
+| `stateStore` | Where the state lives | Use it for |
+|---|---|---|
+| `"url"` (default) | The browser URL. `pinned` and `uploaded` go in the `#` fragment so long id lists can't hit the URI length limit; older `?pinned=` links are moved there on load. | Platform pages: links can be shared, back/forward restores the view |
+| `"memory"` | React state, private to that view | Storybook, MCP apps, several views on one page |
+
+`update()` applies several keys in one step (`null` or `""` removes a key), and
+`getLatest()` reads the current value in callbacks, so two updates in the same handler build
+on each other.
+
 ### `AssociationsQueryProvider`
 
 **Hook:** `useAotfQueryState()`, `useAotfQueryDispatch()`
 
-Owns the **reducer-based query state**. State is URL-backed via `useSearchParams`:
+Owns the **reducer-based query state**. These fields are kept in the store:
 
-| Field | Type | Default | URL param |
+| Field | Type | Default | Store key |
 |---|---|---|---|
 | `pagination` | `{ page, pageSize }` | `{ page: 0, pageSize: 25 }` | `page`, `pageSize` |
 | `sorting` | `{ id, desc }[]` | `[{ id: "score", desc: true }]` | `sort` |
@@ -160,9 +179,9 @@ SET_ENABLE_INDIRECT | SET_DATASOURCE_CONTROLS | RESET_DATASOURCE_CONTROLS
 
 **Hook:** `useAotfURLState()`
 
-Owns display-mode and selection state backed by URL search params:
+Owns display-mode and selection state, kept in the store:
 
-| Field | URL param | Type |
+| Field | Store key | Type |
 |---|---|---|
 | `displayedTable` | `table` | `"associations" \| "prioritisations"` |
 | `pinnedIds` | `pinned` | `string[]` |
@@ -190,7 +209,7 @@ Fetches data using `useAssociationsData` (Apollo-backed). Provides:
 
 **Hook:** `useAssociationsFocus()`, `useFocusElementState()`
 
-Tracks the active row + open evidence section. Initialised from the `focus` URL param and written back on user interaction.
+Tracks the active row + open evidence section. Initialised from the `focus` store key and written back on user interaction.
 
 ---
 
