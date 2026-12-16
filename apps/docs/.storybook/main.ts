@@ -7,6 +7,7 @@ const config: StorybookConfig = {
     "../src/docs/**/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../../packages/sections/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../../packages/ot-associations/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
 
   addons: [

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@mui/material": "^7.3.9",
+    "@ot/associations": "*",
     "@ot/config": "*",
     "mermaid": "^11.16.0",
     "polished": "^2.3.0",

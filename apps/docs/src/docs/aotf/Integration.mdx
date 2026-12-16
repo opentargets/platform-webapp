@@ -25,6 +25,9 @@ src/
 ├── core.ts                       # Lightweight exports (no components): query variables,
 │                                 # data sources, ENTITY. Use outside the lazy AOTF chunk
 ├── types.ts                      # Shared TypeScript types (ENTITY, QueryState, etc.)
+├── AssociationsView.stories.tsx  # Storybook stories (live public API)
+│
+├── queries/                      # Target and disease associations queries (+ .ppp variants)
 │
 ├── associationsUtils/            # Pure utilities and constants
 │   ├── index.ts                  # getScale, getCellId, getLegend, TABLE_PREFIX,
@@ -98,9 +101,8 @@ src/
 ## Entry point
 
 ```tsx
-import { AssociationsView, ENTITY } from "@ot/associations";
+import { AssociationsView, ENTITY, TARGET_ASSOCIATIONS_QUERY } from "@ot/associations";
 import associationsSections from "src/sections/associationsSections";
-import TARGET_ASSOCIATIONS_QUERY from "./TargetAssociationsQuery.gql";
 
 <AssociationsView
   id="ENSG00000141510"   // Ensembl gene ID (target) or EFO ID (disease)
@@ -226,14 +228,17 @@ export interface AssociationRow {
 
 ## GQL query conventions
 
-Each entity page provides its own query document:
+The package ships the query documents for both entities, exported as
+`TARGET_ASSOCIATIONS_QUERY` and `DISEASE_ASSOCIATIONS_QUERY`:
 
 ```
-apps/platform/src/pages/TargetPage/TargetAssociations/TargetAssociationsQuery.gql
-apps/platform/src/pages/DiseasePage/DiseaseAssociations/DiseaseAssociationsQuery.gql
+packages/ot-associations/src/queries/TargetAssociationsQuery.gql
+packages/ot-associations/src/queries/DiseaseAssociationsQuery.gql
 ```
 
-The query must select fields matching what `useAssociationsData` expects to parse. The `vite-plugin-simple-gql` Vite plugin transforms `.gql` imports to typed JavaScript at build time.
+Each one has a `.ppp.gql` variant that adds the partner-only `novelty` field; the
+exports pick the variant for the current profile with `byProfile`. A host can still pass
+its own document through the `query` prop. The query must select fields matching what `useAssociationsData` expects to parse. The `vite-plugin-simple-gql` Vite plugin transforms `.gql` imports to typed JavaScript at build time.
 
 ---
 
