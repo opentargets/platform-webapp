@@ -16,6 +16,7 @@ const meta = {
   parameters: { layout: "padded" },
   argTypes: {
     query: { control: false },
+    rowsFilter: { control: "object" },
     sections: { control: false },
     analysisMenuItems: { control: false },
     navigation: { control: false },
@@ -44,5 +45,21 @@ export const DiseaseAssociations: Story = {
     id: "MONDO_0004975",
     entity: ENTITY.DISEASE,
     query: DISEASE_ASSOCIATIONS_QUERY,
+  },
+};
+
+/**
+ * Only the given targets for a disease, as an assistant would answer "what is the
+ * evidence linking Alzheimer disease to APOE, APP and PSEN1?". The ids go to the
+ * query's `Bs` filter; edit `rowsFilter` in the controls to change them.
+ */
+export const DiseaseWithTargets: Story = {
+  name: "Disease × targets",
+  args: {
+    id: "MONDO_0004975",
+    entity: ENTITY.DISEASE,
+    query: DISEASE_ASSOCIATIONS_QUERY,
+    // APOE, APP, PSEN1
+    rowsFilter: ["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"],
   },
 };

@@ -31,6 +31,7 @@ export function AssociationsDataProvider({ children }: { children: ReactNode }) 
     id,
     entity,
     query,
+    rowsFilter,
     pagination,
     sorting,
     dataSourceControls,
@@ -63,6 +64,9 @@ export function AssociationsDataProvider({ children }: { children: ReactNode }) 
       ...sharedOptions,
       index: pagination.pageIndex,
       size: pagination.pageSize,
+      rowsFilter,
+      // as many loading placeholders as rows to come, when the rows are known
+      laodingCount: rowsFilter.length ? Math.min(rowsFilter.length, pagination.pageSize) : undefined,
     },
   });
 

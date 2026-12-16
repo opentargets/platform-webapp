@@ -154,6 +154,7 @@ function DataDownloader() {
     modifiedSourcesDataControls,
     dataSourceControls: dataSourcesWeights,
     entitySearch,
+    rowsFilter,
   } = useAotfQueryState();
   const { pinnedEntries } = useAotfURLState();
   const { pinnedData } = useAotfData();
@@ -200,6 +201,7 @@ function DataDownloader() {
     sortBy: sorting[0].id,
     entitySearch,
     datasources: dataSourcesWeights,
+    rowsFilter,
   });
 
   const pinnedAssociationsVariable = {
