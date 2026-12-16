@@ -3000,6 +3000,7 @@ __metadata:
     "@ot/config": "npm:*"
     "@ot/constants": "npm:*"
     "@ot/utils": "npm:*"
+    "@storybook/react-vite": "npm:^10.0.6"
     "@tanstack/react-table": "npm:^8.5.11"
     "@types/lodash": "npm:^4.17.13"
     "@types/react": "npm:^18.0.28"
@@ -3012,6 +3013,7 @@ __metadata:
     react-dom: "npm:^18.2.0"
     react-dropzone: "npm:^14.2.3"
     react-router: "npm:^7.18.1"
+    storybook: "npm:^10.0.6"
     tsconfig: "npm:*"
     typescript: "npm:^5.2.2"
     ui: "npm:*"
@@ -7125,6 +7127,7 @@ __metadata:
   resolution: "docs@workspace:apps/docs"
   dependencies:
     "@mui/material": "npm:^7.3.9"
+    "@ot/associations": "npm:*"
     "@ot/config": "npm:*"
     "@storybook/addon-docs": "npm:10.0.6"
     "@storybook/react-vite": "npm:^10.0.6"

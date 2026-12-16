@@ -1,0 +1,40 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import AssociationsView from "./AssociationsView";
+import { DISEASE_ASSOCIATIONS_QUERY, TARGET_ASSOCIATIONS_QUERY } from "./queries";
+import { ENTITY } from "./types";
+
+// The stories query the live public API (see apps/docs/.storybook/preview-head.html).
+// Expanded cells render nothing: the evidence and target sections are platform
+// code, passed in through the `sections` prop.
+const meta = {
+  title: "Packages/associations/AssociationsView",
+  component: AssociationsView,
+  tags: ["autodocs"],
+  parameters: { layout: "padded" },
+  argTypes: {
+    query: { control: false },
+    sections: { control: false },
+    analysisMenuItems: { control: false },
+  },
+} satisfies Meta<typeof AssociationsView>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Diseases associated with a target (BRAF). */
+export const TargetAssociations: Story = {
+  args: {
+    id: "ENSG00000157764",
+    entity: ENTITY.TARGET,
+    query: TARGET_ASSOCIATIONS_QUERY,
+  },
+};
+
+/** Targets associated with a disease (Alzheimer disease). */
+export const DiseaseAssociations: Story = {
+  args: {
+    id: "MONDO_0004975",
+    entity: ENTITY.DISEASE,
+    query: DISEASE_ASSOCIATIONS_QUERY,
+  },
+};

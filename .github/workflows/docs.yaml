@@ -8,6 +8,7 @@ on:
       - "apps/docs/**"
       - "packages/ui/src/**"
       - "packages/sections/src/**"
+      - "packages/ot-associations/src/**"
       - ".github/workflows/docs.yaml"
 
 # Only one deploy runs at a time; a newer push cancels a queued one

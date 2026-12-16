@@ -6,6 +6,7 @@ export { default as DataUploader } from "./components/data/DataUploader";
 export { default as AotfApiPlayground } from "./components/controls/AotfApiPlayground";
 export { default as NameFilter } from "./components/controls/NameFilter";
 export { default as AssociationsView } from "./AssociationsView";
+export { DISEASE_ASSOCIATIONS_QUERY, TARGET_ASSOCIATIONS_QUERY } from "./queries";
 export * from "./components/layout";
 export * from "./context/AssociationsFocusContext";
 export { AssociationsQueryProvider, useAotfQueryState, useAotfQueryDispatch } from "./context/AssociationsQueryContext";

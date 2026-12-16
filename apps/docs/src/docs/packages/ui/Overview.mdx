@@ -1,0 +1,22 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Packages/ui/Overview" />
+
+# ui
+
+`packages/ui` holds the shared, low-level React components: design-system primitives
+with no domain knowledge. Import them from `ui`:
+
+```tsx
+import { Link, OtTable, Tooltip } from "ui";
+```
+
+Components here should be:
+- Self-contained: no Apollo queries, no knowledge of targets, diseases or other entities
+- Exported from `src/index.tsx`
+- Documented with a story next to the component, titled `Packages/ui/<Component>`
+
+It includes `Link`, `Chip`, `OtTable`, `OtTableSSP`, `DataDownloader`, `ApiPlaygroundDrawer`,
+`NavBar`, `Footer`, `ObsPlot`, `Section`, `Summary`, `Tooltip`, `Viewer` and the providers
+(`OTApolloProvider`, `ThemeProvider`, `PlatformApiProvider`). The [Table](?path=/docs/packages-ui-table--docs)
+and [Viewer](?path=/docs/packages-ui-viewer--docs) pages cover the two largest components.

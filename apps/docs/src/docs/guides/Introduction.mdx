@@ -1,6 +1,6 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Introduction" />
+<Meta title="Guides/Introduction" />
 
 # Open Targets Platform Web App 
 
@@ -16,15 +16,16 @@ The Platform is a React SPA built as a Yarn monorepo. This Storybook documents t
 
 ## How the docs are organised
 
+The sidebar mirrors the monorepo, so a page's place tells you which package to open.
+
 | Section | What it covers |
 |---|---|
-| **Getting Started** | Prerequisites, running the docs, and adding your own stories and pages |
-| **Architecture** | The monorepo layout, package roles, dependency graph, and data flow |
-| **Packages** | API reference for `ot-config`, `ot-constants`, `ot-utils`, and `sections` |
-| **Components** | Hand-written docs for `Table`, `DataTable`, and the 3D `Viewer` |
-| **Configuration** | Partner preview and private instance options |
-| **UI Components** | Auto-generated docs for `packages/ui` primitives |
-| **Sections** | Stories for the composed data widgets in `packages/sections` |
-| **Associations** | Dedicated docs for the Associations on the Fly toolkit |
+| **Guides** | Cross-cutting pages: Getting Started, Architecture, Theme & Colors, Deployment Profile |
+| **Packages / ui** | Shared React primitives (`Table`, `Viewer`, ...) and their stories |
+| **Packages / sections** | The composed data widgets shown on entity pages |
+| **Packages / associations** | The associations toolkit (`@ot/associations`): docs and live stories |
+| **Packages / config, constants, utils** | API reference for `@ot/config`, `@ot/constants`, `@ot/utils` |
+
+Each package starts with an **Overview** page.
 
 New here? Start with **Getting Started** to run the site locally, then read **Architecture** to understand how the packages fit together.
