@@ -102,7 +102,7 @@ src/
 
 ```tsx
 import { AssociationsView, ENTITY, TARGET_ASSOCIATIONS_QUERY } from "@ot/associations";
-import associationsSections from "src/sections/associationsSections";
+import { associationsSections } from "sections";
 
 <AssociationsView
   id="ENSG00000141510"   // Ensembl gene ID (target) or EFO ID (disease)
@@ -138,6 +138,8 @@ Unknown ids are dropped. The API playground and the "all rows" export use the sa
 AOTF does not import anything from the platform app: the host passes in the expanded-cell
 sections (`sections`, keyed by displayed table: `prioritisations` → target sections,
 `associations` → evidence sections) and the analysis menu entries (`analysisMenuItems`).
+The `sections` package exports the standard set as `associationsSections`, which the
+platform pages and the stories both pass.
 
 ---
 

@@ -1,8 +1,6 @@
-import { Target } from "sections";
-import { getConfig } from "@ot/config";
+import * as Target from "../target";
 
-const isPPP = getConfig().profile.isPartnerPreview;
-
+// Target sections shown when a prioritisation cell is expanded, keyed by column id.
 const targetSections = new Map<any, any>([
   ["tractability", Target.Tractability.getBodyComponent()],
   ["drugs", Target.Drugs.getBodyComponent()],

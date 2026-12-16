@@ -1,5 +1,6 @@
-import { Evidence } from "sections";
+import * as Evidence from "../evidence";
 
+// Evidence sections shown when an associations cell is expanded, keyed by data source id.
 const evidenceSections = new Map([
   ["eva", Evidence.EVA.getBodyComponent()],
   ["impc", Evidence.Impc.getBodyComponent()],

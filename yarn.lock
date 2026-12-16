@@ -3013,6 +3013,7 @@ __metadata:
     react-dom: "npm:^18.2.0"
     react-dropzone: "npm:^14.2.3"
     react-router: "npm:^7.18.1"
+    sections: "npm:*"
     storybook: "npm:^10.0.6"
     tsconfig: "npm:*"
     typescript: "npm:^5.2.2"

@@ -50,6 +50,7 @@
     "@types/lodash": "^4.17.13",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
+    "sections": "*",
     "storybook": "^10.0.6",
     "tsconfig": "*",
     "typescript": "^5.2.2"

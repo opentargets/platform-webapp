@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
 import { AssociationsView, ENTITY, TARGET_ASSOCIATIONS_QUERY } from "@ot/associations";
-import associationsSections from "../../../sections/associationsSections";
+import { associationsSections } from "sections";
 
 type TargetAssociationsProps = {
   ensgId: string;
