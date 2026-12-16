@@ -33,6 +33,11 @@ interface AssociationsViewProps {
   id: string;
   entity: ENTITY;
   query: DocumentNode;
+  /**
+   * Ids of the only rows to show: targets on a disease view, diseases on a target
+   * view (the query's `Bs` filter). Unknown ids are dropped; empty shows every row.
+   */
+  rowsFilter?: string[];
   /** Section components rendered when a table cell is expanded. */
   sections?: AssociationsSections;
   /** Items for the "Analysis" menu; the menu is hidden when omitted. */
@@ -54,6 +59,7 @@ const AssociationsView = ({
   id,
   entity,
   query,
+  rowsFilter,
   sections,
   analysisMenuItems,
   stateStore = "url",
@@ -61,7 +67,7 @@ const AssociationsView = ({
 }: AssociationsViewProps) => (
   <AssociationsNavigationProvider navigation={navigation}>
     <AssociationsStoreProvider store={stateStore}>
-      <AssociationsQueryProvider id={id} entity={entity} query={query}>
+      <AssociationsQueryProvider id={id} entity={entity} query={query} rowsFilter={rowsFilter}>
         <AssociationsURLProvider>
           <AssociationsDataProvider>
             <AssociationsSectionsProvider sections={sections}>

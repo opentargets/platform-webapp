@@ -63,6 +63,8 @@ export interface QueryContextState extends QueryState {
   entity: ENTITY;
   entityToGet: ENTITY;
   query: DocumentNode;
+  /** Ids of the only rows the main table shows; empty shows every row. */
+  rowsFilter: string[];
   pagination: Pagination;
   sorting: Sorting;
   entitySearch: string;
@@ -98,13 +100,17 @@ interface AssociationsQueryProviderProps {
   id: string;
   entity: ENTITY;
   query: DocumentNode;
+  rowsFilter?: string[];
 }
+
+const NO_ROWS_FILTER: string[] = [];
 
 export function AssociationsQueryProvider({
   children,
   id,
   entity,
   query,
+  rowsFilter: rowsFilterProp = NO_ROWS_FILTER,
 }: AssociationsQueryProviderProps) {
   const [state, dispatch] = useReducer(aotfReducer, { entity }, createInitialState);
   const hasRendered = useRef(false);
@@ -143,6 +149,10 @@ export function AssociationsQueryProvider({
   );
 
   const facetFiltersIds = useMemo(() => facetFilters.map(f => f.id), [facetFilters]);
+  // keyed by content, so a host passing a new array with the same ids doesn't refetch
+  const rowsFilterKey = rowsFilterProp.join(",");
+  const rowsFilter = useMemo(() => rowsFilterProp, [rowsFilterKey]);
+
   const pagination: Pagination = useMemo(() => ({ pageIndex, pageSize }), [pageIndex, pageSize]);
 
   // Reset all stored state + reducer when entity ID changes
@@ -271,13 +281,25 @@ export function AssociationsQueryProvider({
       entity,
       entityToGet: rowEntityMap[entity] ?? ENTITY.TARGET,
       query,
+      rowsFilter,
       pagination,
       sorting,
       entitySearch,
       facetFilters,
       facetFiltersIds,
     }),
-    [state, id, entity, query, pagination, sorting, entitySearch, facetFilters, facetFiltersIds]
+    [
+      state,
+      id,
+      entity,
+      query,
+      rowsFilter,
+      pagination,
+      sorting,
+      entitySearch,
+      facetFilters,
+      facetFiltersIds,
+    ]
   );
 
   const queryDispatch = useMemo<QueryContextDispatch>(

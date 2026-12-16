@@ -108,6 +108,7 @@ import associationsSections from "src/sections/associationsSections";
   id="ENSG00000141510"   // Ensembl gene ID (target) or EFO ID (disease)
   entity={ENTITY.TARGET} // ENTITY.TARGET | ENTITY.DISEASE
   query={TARGET_ASSOCIATIONS_QUERY}
+  rowsFilter={["EFO_0000685"]}     // optional: only these rows, see below
   sections={associationsSections}  // optional: components shown when a cell is expanded
   analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
   stateStore="url"                 // optional: "url" (default) or "memory", see below
@@ -116,6 +117,23 @@ import associationsSections from "src/sections/associationsSections";
 ```
 
 `AssociationsView` composes the context providers and renders the toolbar + table. It is the only export you need at the call site.
+
+### Showing only some rows
+
+`rowsFilter` takes the ids of the rows to show: targets on a disease view, diseases on a
+target view. It goes to the query's `Bs` filter, so the API returns exactly those rows,
+scored and sorted like the full table; weights, facets, search and paging still apply.
+Unknown ids are dropped. The API playground and the "all rows" export use the same filter.
+
+```tsx
+// "What is the evidence linking Alzheimer disease to APOE, APP and PSEN1?"
+<AssociationsView
+  id="MONDO_0004975"
+  entity={ENTITY.DISEASE}
+  query={DISEASE_ASSOCIATIONS_QUERY}
+  rowsFilter={["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"]}
+/>
+```
 
 AOTF does not import anything from the platform app: the host passes in the expanded-cell
 sections (`sections`, keyed by displayed table: `prioritisations` → target sections,
