@@ -1,7 +1,7 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import Mermaid from "../components/Mermaid";
+import Mermaid from "../../components/Mermaid";
 
-<Meta title="Architecture" />
+<Meta title="Guides/Architecture" />
 
 # Architecture
 
@@ -81,7 +81,7 @@ Each section typically exports a `Body` component (the data table/chart), a `Sum
 
 ### `@ot/associations`
 
-The associations toolkit (AOTF): the target and disease associations views, their table, facets, controls and data upload. It lives in `packages/ot-associations` and does not import from `apps/platform`; the platform passes in the expanded-cell sections and the Analysis menu entries as props. See [Associations/Integration](?path=/docs/associations-integration--docs).
+The associations toolkit (AOTF): the target and disease associations views, their table, facets, controls and data upload. It lives in `packages/ot-associations` and does not import from `apps/platform`; the platform passes in the expanded-cell sections and the Analysis menu entries as props. See [associations/Integration](?path=/docs/packages-associations-integration--docs).
 
 Two entry points:
 - `@ot/associations` — `AssociationsView` and the hooks
@@ -98,7 +98,7 @@ Provides two things:
 
 Two categories of content:
 
-1. **App constants** — UI labels, colour arrays, clinical stage maps, chunk sizes, data source metadata, QTL study types, ClinVar star maps, and many others (see [Packages/ot-constants](?path=/docs/packages-ot-constants--docs))
+1. **App constants** — UI labels, colour arrays, clinical stage maps, chunk sizes, data source metadata, QTL study types, ClinVar star maps, and many others (see [constants/Overview](?path=/docs/packages-constants-overview--docs))
 2. **Generated GraphQL types** — `src/types/index.ts` is the output of `graphql-codegen` against the production schema. This is ~140 KB of TypeScript covering every query, mutation, and fragment in the codebase.
 
 ### `@ot/utils`

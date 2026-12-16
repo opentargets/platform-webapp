@@ -1,6 +1,6 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Getting Started" />
+<Meta title="Guides/Getting Started" />
 
 # Getting Started
 
@@ -41,8 +41,18 @@ yarn dev:platform   # http://localhost:3000
 
 ## Where things live
 
-- **Component stories** live *in the package they document* (`packages/ui`, `packages/sections`) next to the source — never copied into `apps/docs`.
-- **Narrative docs pages** (like this one) are `.mdx` files under `apps/docs/src/docs/`.
+The sidebar mirrors the monorepo. Every page goes in one of two places:
+
+- **Guides** — cross-cutting pages (setup, architecture, theme, deployment) in `apps/docs/src/docs/guides/`, titled `Guides/<Page>`.
+- **Packages** — one folder per package, named by its import name without the `@ot/` scope (`ui`, `sections`, `associations`, `config`, `constants`, `utils`). Each package has an `Overview` page first, then its components.
+
+| What | File | Title |
+|---|---|---|
+| Package overview / narrative page | `apps/docs/src/docs/packages/<name>/<Page>.mdx` | `Packages/<name>/<Page>` |
+| Component story | next to the component, in its package: `<Component>.stories.tsx` | `Packages/<name>/<Component>` |
+| Guide | `apps/docs/src/docs/guides/<Page>.mdx` | `Guides/<Page>` |
+
+Stories are never copied into `apps/docs`.
 
 Storybook hot-reloads on save, so no config change is needed when you add either.
 
@@ -50,11 +60,11 @@ Storybook hot-reloads on save, so no config change is needed when you add either
 
 ```tsx
 // packages/ui/src/components/MyComponent/MyComponent.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import MyComponent from "./MyComponent";
 
 const meta: Meta<typeof MyComponent> = {
-  title: "UI Components/MyComponent",
+  title: "Packages/ui/MyComponent",
   component: MyComponent,
   parameters: { layout: "centered" },
   tags: ["autodocs"],   // opt-in: generates a Docs page for this component
@@ -74,11 +84,11 @@ Sections are data-fetching widgets. The `OTApolloProvider`, router, and theme de
 
 ```tsx
 // packages/sections/src/target/MySection/MySection.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MySection } from "./MySection";
 
 const meta: Meta<typeof MySection> = {
-  title: "Sections/Target/MySection",
+  title: "Packages/sections/MySection",
   component: MySection,
   tags: ["autodocs"],
 };
@@ -87,12 +97,12 @@ export default meta;
 
 ## Adding a narrative docs page
 
-Drop an `.mdx` file under `apps/docs/src/docs/`. The `<Meta title="...">` path sets its position in the sidebar:
+Add an `.mdx` file in the folder of the package it documents, or in `guides/`. The `<Meta title="...">` path sets its position in the sidebar and must match the folder:
 
 ```mdx
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="My Section/My Page" />
+<Meta title="Packages/ui/My Page" />
 
 # My Page
 Content here.

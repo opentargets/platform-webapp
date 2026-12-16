@@ -7,7 +7,7 @@ import { ENTITY } from "./types";
 // Expanded cells render nothing: the evidence and target sections are platform
 // code, passed in through the `sections` prop.
 const meta = {
-  title: "Associations/AssociationsView",
+  title: "Packages/associations/AssociationsView",
   component: AssociationsView,
   tags: ["autodocs"],
   parameters: { layout: "padded" },
