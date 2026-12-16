@@ -1,7 +1,7 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
-import { useStateParams } from "ui";
 import { DISPLAY_MODE } from "../associationsUtils";
+import { useAotfStore } from "./AssociationsStoreContext";
 
 export interface URLContextState {
   displayedTable: string;
@@ -18,46 +18,39 @@ export interface URLContextState {
 
 const AssociationsURLContext = createContext<URLContextState | null>(null);
 
+const parseList = (raw: string | null): string[] => (raw ? raw.split(",") : []);
+
+// View state that is not part of the query: displayed table, pinned and uploaded
+// rows, weights panel and expanded cells. Stored like the query state (URL or
+// memory, see AssociationsStoreContext).
 export function AssociationsURLProvider({ children }: { children: ReactNode }) {
-  const [displayedTable, setDisplayedTable] = useStateParams(
-    DISPLAY_MODE.ASSOCIATIONS,
-    "table",
-    (v: string) => v,
-    (v: string) => v
+  const { get, update } = useAotfStore();
+
+  const displayedTable = get("table") ?? DISPLAY_MODE.ASSOCIATIONS;
+  const setDisplayedTable = useCallback((v: string) => update({ table: v }), [update]);
+
+  const pinnedRaw = get("pinned");
+  const pinnedEntries = useMemo(() => parseList(pinnedRaw), [pinnedRaw]);
+  const setPinnedEntries = useCallback(
+    (v: string[]) => update({ pinned: v.join(",") }),
+    [update]
   );
 
-  // Pinned and uploaded ids live in the URL fragment: the browser never sends it to
-  // the server, so lists of hundreds of ids cannot hit the web host's URI length limit
-  // (nginx returns 414 above ~8 KB). Older `?pinned=` links are migrated on load.
-  const [pinnedEntries, setPinnedEntries] = useStateParams(
-    [],
-    "pinned",
-    (arr: string[]) => arr.join(","),
-    (str: string) => str.split(","),
-    { location: "hash" }
+  const uploadedRaw = get("uploaded");
+  const uploadedEntries = useMemo(() => parseList(uploadedRaw), [uploadedRaw]);
+  const setUploadedEntries = useCallback(
+    (v: string[]) => update({ uploaded: v.join(",") }),
+    [update]
   );
 
-  const [uploadedEntries, setUploadedEntries] = useStateParams(
-    [],
-    "uploaded",
-    (arr: string[]) => arr.join(","),
-    (str: string) => str.split(","),
-    { location: "hash" }
+  const activeHeadersControlls = get("weights") === "1";
+  const setActiveHeadersControlls = useCallback(
+    (open: boolean) => update({ weights: open ? "1" : null }),
+    [update]
   );
 
-  const [activeHeadersControlls, setActiveHeadersControlls] = useStateParams(
-    false,
-    "weights",
-    (v: boolean) => (v ? "1" : ""),
-    (s: string) => s === "1"
-  );
-
-  const [focusParam, setFocusParam] = useStateParams(
-    "",
-    "focus",
-    (v: string) => v,
-    (v: string) => v
-  );
+  const focusParam = get("focus") ?? "";
+  const setFocusParam = useCallback((v: string) => update({ focus: v }), [update]);
 
   const value = useMemo<URLContextState>(
     () => ({

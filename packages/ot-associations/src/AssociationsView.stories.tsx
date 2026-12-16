@@ -3,7 +3,8 @@ import AssociationsView from "./AssociationsView";
 import { DISEASE_ASSOCIATIONS_QUERY, TARGET_ASSOCIATIONS_QUERY } from "./queries";
 import { ENTITY } from "./types";
 
-// The stories query the live public API (see apps/docs/.storybook/preview-head.html).
+// The stories query the live API (see apps/docs/.storybook/preview-head.html) and
+// keep their state in memory, so each story starts clean and the docs URL stays put.
 // Expanded cells render nothing: the evidence and target sections are platform
 // code, passed in through the `sections` prop.
 const meta = {
@@ -16,6 +17,7 @@ const meta = {
     sections: { control: false },
     analysisMenuItems: { control: false },
   },
+  args: { stateStore: "memory" },
 } satisfies Meta<typeof AssociationsView>;
 
 export default meta;
