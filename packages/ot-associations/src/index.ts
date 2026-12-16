@@ -12,6 +12,11 @@ export * from "./context/AssociationsFocusContext";
 export { AssociationsQueryProvider, useAotfQueryState, useAotfQueryDispatch } from "./context/AssociationsQueryContext";
 export { AssociationsURLProvider, useAotfURLState } from "./context/AssociationsURLContext";
 export { AssociationsStoreProvider, useAotfStore } from "./context/AssociationsStoreContext";
+export {
+  AssociationsNavigationProvider,
+  useAotfNavigation,
+} from "./context/AssociationsNavigationContext";
+export type { AssociationsNavigation } from "./context/AssociationsNavigationContext";
 export type {
   AssociationsStateStore,
   AssociationsStore,

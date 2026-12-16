@@ -8,6 +8,7 @@ import { styled } from "@mui/material/styles";
 import AggregationsRow from "./AggregationsRow";
 import { useAotfQueryState, useAotfQueryDispatch } from "../../context/AssociationsQueryContext";
 import { useAotfURLState } from "../../context/AssociationsURLContext";
+import { useExternalLinkClick } from "../../context/AssociationsNavigationContext";
 import { GridContainer, NaimingHeaderZone, MetricsHeaderZone, TheaderContainer } from "../layout";
 
 /* --- Styled header cells --- */
@@ -66,6 +67,23 @@ function HeaderZone({ id, columnsCount, children, ...props }: HeaderZoneProps) {
   );
 }
 
+function ColumnDocsLink({ headerId, url }: { headerId: string; url: string }) {
+  const onClick = useExternalLinkClick(url);
+  return (
+    <DocsLink
+      data-testid={`docs-link-${headerId}`}
+      rel="noreferrer"
+      target="_blank"
+      href={url}
+      onClick={onClick}
+    >
+      <Box component="span" sx={{ ml: "5px" }}>
+        <FontAwesomeIcon icon={faBook} />
+      </Box>
+    </DocsLink>
+  );
+}
+
 interface HeaderCellProps {
   header: any;
   onEnter: (header: any) => void;
@@ -96,16 +114,7 @@ function HeaderCell({ header, onEnter, onLeave }: HeaderCellProps) {
         ),
       }[header.column.getIsSorted() as string] ?? null}
       {header.column.columnDef.docsLink && (
-        <DocsLink
-          data-testid={`docs-link-${header.id}`}
-          rel="noreferrer"
-          target="_blank"
-          href={header.column.columnDef.docsLink}
-        >
-          <Box component="span" sx={{ ml: "5px" }}>
-            <FontAwesomeIcon icon={faBook} />
-          </Box>
-        </DocsLink>
+        <ColumnDocsLink headerId={header.id} url={header.column.columnDef.docsLink} />
       )}
     </Box>
   );

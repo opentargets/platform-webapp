@@ -11,6 +11,10 @@ import {
   type AssociationsStateStore,
   AssociationsStoreProvider,
 } from "./context/AssociationsStoreContext";
+import {
+  type AssociationsNavigation,
+  AssociationsNavigationProvider,
+} from "./context/AssociationsNavigationContext";
 import { AssociationsDataProvider } from "./context/AssociationsDataContext";
 import {
   type AssociationsSections,
@@ -38,6 +42,12 @@ interface AssociationsViewProps {
    * `memory` when the URL is not the view's own (Storybook, MCP apps, several views).
    */
   stateStore?: AssociationsStateStore;
+  /**
+   * How row menus and docs links open pages: `openPage(path)` for platform paths
+   * (default: the host's React Router), `openExternal(url)` for external links
+   * (default: a new tab).
+   */
+  navigation?: Partial<AssociationsNavigation>;
 }
 
 const AssociationsView = ({
@@ -47,51 +57,54 @@ const AssociationsView = ({
   sections,
   analysisMenuItems,
   stateStore = "url",
+  navigation,
 }: AssociationsViewProps) => (
-  <AssociationsStoreProvider store={stateStore}>
-    <AssociationsQueryProvider id={id} entity={entity} query={query}>
-      <AssociationsURLProvider>
-        <AssociationsDataProvider>
-          <AssociationsSectionsProvider sections={sections}>
-            <AssociationsFocusProvider>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: { xs: 2, lg: 2 },
-                  mt: 4,
-                  mb: 1,
-                }}
-              >
+  <AssociationsNavigationProvider navigation={navigation}>
+    <AssociationsStoreProvider store={stateStore}>
+      <AssociationsQueryProvider id={id} entity={entity} query={query}>
+        <AssociationsURLProvider>
+          <AssociationsDataProvider>
+            <AssociationsSectionsProvider sections={sections}>
+              <AssociationsFocusProvider>
                 <Box
                   sx={{
                     display: "flex",
-                    gap: 1,
-                    flexDirection: { xs: "column", lg: "row" },
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: { xs: 2, lg: 2 },
+                    mt: 4,
+                    mb: 1,
                   }}
                 >
-                  <Box display="flex" sx={{ ml: -2 }}>
-                    <FacetsSearch />
-                    <ColumnOptionsMenu />
-                    <DataUploader />
-                    <ExportMenu />
-                    <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      gap: 1,
+                      flexDirection: { xs: "column", lg: "row" },
+                    }}
+                  >
+                    <Box display="flex" sx={{ ml: -2 }}>
+                      <FacetsSearch />
+                      <ColumnOptionsMenu />
+                      <DataUploader />
+                      <ExportMenu />
+                      <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                    </Box>
+                  </Box>
+                  <Box sx={{ display: "flex", justifyContent: "end" }}>
+                    <DisplayModeSwitch />
                   </Box>
                 </Box>
-                <Box sx={{ display: "flex", justifyContent: "end" }}>
-                  <DisplayModeSwitch />
-                </Box>
-              </Box>
-              <ActiveFiltersPanel />
-              <TableAssociations />
-            </AssociationsFocusProvider>
-          </AssociationsSectionsProvider>
-        </AssociationsDataProvider>
-      </AssociationsURLProvider>
-    </AssociationsQueryProvider>
-  </AssociationsStoreProvider>
+                <ActiveFiltersPanel />
+                <TableAssociations />
+              </AssociationsFocusProvider>
+            </AssociationsSectionsProvider>
+          </AssociationsDataProvider>
+        </AssociationsURLProvider>
+      </AssociationsQueryProvider>
+    </AssociationsStoreProvider>
+  </AssociationsNavigationProvider>
 );
 
 export default AssociationsView;

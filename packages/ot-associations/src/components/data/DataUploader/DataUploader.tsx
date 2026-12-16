@@ -40,8 +40,12 @@ import { v1 } from "uuid";
 import * as XLSX from "xlsx";
 import { useAotfQueryState } from "../../../context/AssociationsQueryContext";
 import { useAotfURLState } from "../../../context/AssociationsURLContext";
+import { useExternalLinkClick } from "../../../context/AssociationsNavigationContext";
 import NestedItem from "./NestedItem";
 import ValidationQuery from "./ValidationQuery.gql";
+
+const UPLOAD_DOCS_URL =
+  "https://platform-docs.opentargets.org/web-interface/associations-on-the-fly#upload-functionality";
 
 const BorderAccordion = styled(Accordion)(({ theme }) => ({
   boxShadow: "none",
@@ -273,6 +277,7 @@ function DataUploader() {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [openErrorSnackbar, setOpenErrorSnackbar] = useState(false);
   const client = useApolloClient();
+  const onUploadDocsClick = useExternalLinkClick(UPLOAD_DOCS_URL);
 
   const { getRootProps, getInputProps } = useDropzone({
     accept: {
@@ -449,10 +454,7 @@ function DataUploader() {
             {entityToGet} in every row. You will be able to visualise all the potential matches upon
             validation of your input.
             <br />
-            <Link
-              to="https://platform-docs.opentargets.org/web-interface/associations-on-the-fly#upload-functionality"
-              external
-            >
+            <Link to={UPLOAD_DOCS_URL} external onClick={onUploadDocsClick}>
               Read more details here.
             </Link>
           </Typography>
