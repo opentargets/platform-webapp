@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1000" role="img" aria-label="One widget reused across web apps, the docs and an AI assistant chat">
+<rect x="76" y="474" width="432" height="52" rx="26" fill="#3489CA"/>
+<rect x="112" y="562" width="200" height="52" rx="26" fill="#3489CA"/>
+<rect x="336" y="562" width="172" height="52" rx="26" fill="#AED0EA"/>
+<rect x="60" y="650" width="448" height="52" rx="26" fill="#3489CA"/>
+<rect x="92" y="738" width="416" height="52" rx="26" fill="#3489CA"/>
+<path d="M536 588 H606 A36 36 0 0 0 642 552 V100 A36 36 0 0 1 678 64 H2770 A36 36 0 0 1 2806 100 V516" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<rect x="526" y="578" width="20" height="20" rx="10" fill="#5A5F5F"/>
+<path d="M2250 64 V304" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<path d="M1882 64 V448" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<path d="M926 64 V448" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<rect x="2796" y="506" width="20" height="20" rx="10" fill="#5A5F5F"/>
+<rect x="2240" y="294" width="20" height="20" rx="10" fill="#5A5F5F"/>
+<rect x="1872" y="438" width="20" height="20" rx="10" fill="#5A5F5F"/>
+<rect x="916" y="438" width="20" height="20" rx="10" fill="#5A5F5F"/>
+<rect x="780" y="456" width="584" height="480" rx="36" fill="none" stroke="#5A5F5F" stroke-width="5"/>
+<path d="M780 544H1364" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<rect x="1444" y="456" width="584" height="480" rx="36" fill="none" stroke="#5A5F5F" stroke-width="5"/>
+<path d="M1444 544V492 A36 36 0 0 1 1480 456 H1992 A36 36 0 0 1 2028 492V544Z" fill="#5A5F5F"/>
+<rect x="840" y="594" width="392" height="52" rx="26" fill="#3489CA"/>
+<rect x="840" y="674" width="436" height="52" rx="26" fill="#3489CA"/>
+<rect x="840" y="754" width="172" height="52" rx="26" fill="#AED0EA"/>
+<rect x="840" y="834" width="336" height="52" rx="26" fill="#3489CA"/>
+<rect x="1036" y="754" width="268" height="52" rx="26" fill="#3489CA"/>
+<rect x="1504" y="594" width="268" height="52" rx="26" fill="#3489CA"/>
+<rect x="1796" y="594" width="172" height="52" rx="26" fill="#AED0EA"/>
+<rect x="1504" y="674" width="352" height="52" rx="26" fill="#3489CA"/>
+<rect x="1504" y="754" width="436" height="52" rx="26" fill="#3489CA"/>
+<rect x="1504" y="834" width="284" height="52" rx="26" fill="#3489CA"/>
+<rect x="2108" y="312" width="352" height="624" rx="36" fill="none" stroke="#5A5F5F" stroke-width="5"/>
+<rect x="2164" y="358" width="240" height="52" rx="26" fill="#3489CA"/>
+<rect x="2164" y="438" width="184" height="52" rx="26" fill="#3489CA"/>
+<rect x="2164" y="518" width="172" height="52" rx="26" fill="#AED0EA"/>
+<rect x="2164" y="598" width="228" height="52" rx="26" fill="#3489CA"/>
+<rect x="2164" y="678" width="196" height="52" rx="26" fill="#3489CA"/>
+<rect x="2164" y="758" width="240" height="52" rx="26" fill="#3489CA"/>
+<rect x="2164" y="838" width="160" height="52" rx="26" fill="#3489CA"/>
+<path d="M2580 524H2900A40 40 0 0 1 2940 564V832A40 40 0 0 1 2900 872H2680L2600 936V872H2580A40 40 0 0 1 2540 832V564A40 40 0 0 1 2580 524Z" fill="none" stroke="#5A5F5F" stroke-width="5" stroke-linejoin="round"/>
+<rect x="2592" y="592" width="256" height="52" rx="26" fill="#3489CA"/>
+<rect x="2720" y="672" width="172" height="52" rx="26" fill="#AED0EA"/>
+<rect x="2592" y="752" width="212" height="52" rx="26" fill="#3489CA"/>
+</svg>

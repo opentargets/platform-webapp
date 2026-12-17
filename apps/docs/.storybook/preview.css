@@ -31,3 +31,15 @@
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
+
+/* Body text: Storybook sets docs paragraphs, lists and tables to 14px.
+   Bump to 16px, like most documentation sites. Rendered stories
+   (.docs-story) and unstyled blocks keep their own sizes. */
+.sbdocs-content :is(p, li, td, th):not(.docs-story *, .sb-unstyled *) {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.sbdocs-content :is(p, li, td, th) code:not(.docs-story *) {
+  font-size: 14px;
+}

@@ -4,111 +4,113 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Getting Started
 
+This monorepo holds the Open Targets Platform web app, the shared packages it is built from, and this documentation site. This page gets the Platform running locally and shows where things live.
+
 ## Prerequisites
 
-- Node.js 22 LTS
-- Yarn 1.22.x (the `packageManager` field in `package.json` locks the version)
-- The repo cloned from [github.com/opentargets/platform-webapp](https://github.com/opentargets/platform-webapp)
+- **Node.js 22**, the version CI uses.
+- **Yarn 4**, through Corepack. Run `corepack enable` once; the `packageManager` field in `package.json` then selects the exact Yarn version.
+- The repo cloned from [github.com/opentargets/platform-webapp](https://github.com/opentargets/platform-webapp).
 
-## Install and run
+## Install
 
 ```bash
-# From the repo root — installs every workspace
+# From the repo root: installs every app and package
 yarn install
-
-# Start this Storybook (http://localhost:6006)
-yarn dev:docs
 ```
 
-`yarn dev:docs` opens the docs site you are reading now. Sections stories can make real GraphQL calls against the production API, so most components render with live data on first load — no extra setup or local backend required. For how that wiring works, see **Architecture / Storybook preview environment**.
-
-To run the full platform app instead:
+## Run the Platform
 
 ```bash
 yarn dev:platform   # http://localhost:3000
 ```
 
+The app reads its settings from `apps/platform/.env`:
+
+| Variable | What it sets |
+|---|---|
+| `VITE_API_URL` | The Platform GraphQL API the app talks to |
+| `VITE_AI_API_URL` | The AI API used by the AI features |
+| `VITE_PATHWAYS_API_URL` | The pathways API |
+| `VITE_PROFILE` | Which profile script from `apps/platform/public/profiles/` the page loads |
+
+Point `VITE_API_URL` at the API you want to develop against. For what a profile can change, see [Deployment Profile](?path=/docs/guides-deployment-profile--docs).
+
+## Run the docs
+
+```bash
+yarn dev:docs   # http://localhost:6006
+```
+
+The docs render each package on its own, against the live API, so you can work on a component or a section without running the whole Platform.
+
 ## Root scripts
+
+Run from the repo root. Turbo runs each task in the right workspaces.
 
 | Script | What it does |
 |---|---|
-| `yarn dev:docs` | Docs dev server (Storybook, port 6006) |
-| `yarn dev:platform` | Platform app dev server |
-| `yarn build:docs` | Static Storybook build → `apps/docs/storybook-static/` |
+| `yarn dev:platform` | Platform dev server (port 3000) |
+| `yarn dev:docs` | Docs dev server (port 6006) |
+| `yarn dev` | Every app's dev server, in parallel |
 | `yarn build:platform` | Platform production build |
-| `yarn lint` | Biome check across all workspaces |
-| `yarn check:fix` | Biome format + lint autofix |
+| `yarn build:docs` | Static docs build → `apps/docs/storybook-static/` |
+| `yarn build` | Build everything |
+| `yarn generateAPITypes` | Regenerate the GraphQL types in `@ot/constants` from the API schema |
+| `yarn test:platform:e2e` | Playwright end-to-end tests |
+| `yarn lint` | Biome check across the repo |
+| `yarn check:fix` | Biome format and lint, with fixes |
 
 ## Where things live
 
-The sidebar mirrors the monorepo. Every page goes in one of two places:
+| Path | What it is |
+|---|---|
+| `apps/platform` | The Open Targets Platform web app |
+| `apps/docs` | This documentation site |
+| `packages/sections` | Data widgets for entity pages (`sections`) |
+| `packages/ot-associations` | The associations view (`@ot/associations`) |
+| `packages/ui` | Shared React components, hooks and providers (`ui`) |
+| `packages/ot-config` | Runtime config and theme (`@ot/config`) |
+| `packages/ot-constants` | Constants and generated GraphQL types (`@ot/constants`) |
+| `packages/ot-utils` | Pure helper functions (`@ot/utils`) |
+| `packages/platform-test` | Playwright end-to-end tests |
+| `packages/tsconfig` | Shared TypeScript configs |
 
-- **Guides** — cross-cutting pages (setup, architecture, theme, deployment) in `apps/docs/src/docs/guides/`, titled `Guides/<Page>`.
-- **Packages** — one folder per package, named by its import name without the `@ot/` scope (`ui`, `sections`, `associations`, `config`, `constants`, `utils`). Each package has an `Overview` page first, then its components.
+For how the packages depend on each other, see [Architecture](?path=/docs/guides-architecture--docs).
 
-| What | File | Title |
-|---|---|---|
-| Package overview / narrative page | `apps/docs/src/docs/packages/<name>/<Page>.mdx` | `Packages/<name>/<Page>` |
-| Component story | next to the component, in its package: `<Component>.stories.tsx` | `Packages/<name>/<Component>` |
-| Guide | `apps/docs/src/docs/guides/<Page>.mdx` | `Guides/<Page>` |
+## Common tasks
 
-Stories are never copied into `apps/docs`.
+### Add a section
 
-Storybook hot-reloads on save, so no config change is needed when you add either.
+A section is one widget on an entity page, for example a target's evidence table.
 
-## Adding a UI component story
+1. Create its folder in `packages/sections/src/<entity>/<Section>/`, with an `index.ts` definition, a `Summary`, a `Body` and its GraphQL files.
+2. Export it from `packages/sections/src/<entity>/index.ts`.
+3. Add it to the widget map in that entity's `Profile.tsx` in `apps/platform`.
 
-```tsx
-// packages/ui/src/components/MyComponent/MyComponent.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import MyComponent from "./MyComponent";
+The full file patterns and an example are in [sections Overview](?path=/docs/packages-sections-overview--docs).
 
-const meta: Meta<typeof MyComponent> = {
-  title: "Packages/ui/MyComponent",
-  component: MyComponent,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],   // opt-in: generates a Docs page for this component
-};
+### Add a page to the Platform
 
-export default meta;
-type Story = StoryObj<typeof MyComponent>;
-
-export const Default: Story = {
-  args: { /* realistic props */ },
-};
-```
-
-## Adding a sections story
-
-Sections are data-fetching widgets. The `OTApolloProvider`, router, and theme decorators are already wired in `.storybook/preview.ts`, so a story only needs its `meta` and args:
+1. Create the page in `apps/platform/src/pages/<Name>Page/`.
+2. Add a route for it in `apps/platform/src/App.tsx`. Routes load their page lazily:
 
 ```tsx
-// packages/sections/src/target/MySection/MySection.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { MySection } from "./MySection";
-
-const meta: Meta<typeof MySection> = {
-  title: "Packages/sections/MySection",
-  component: MySection,
-  tags: ["autodocs"],
-};
-export default meta;
+{
+  path: "/my-page",
+  lazy: () => import("./pages/MyPage/MyPage").then(m => ({ Component: m.default })),
+},
 ```
 
-## Adding a narrative docs page
+### Add an app or a package
 
-Add an `.mdx` file in the folder of the package it documents, or in `guides/`. The `<Meta title="...">` path sets its position in the sidebar and must match the folder:
+Any folder under `apps/` or `packages/` with a `package.json` is a workspace.
 
-```mdx
-import { Meta } from "@storybook/addon-docs/blocks";
-
-<Meta title="Packages/ui/My Page" />
-
-# My Page
-Content here.
-```
+1. Create the folder and its `package.json`. Give packages an import name (shared ones use the `@ot/` scope).
+2. Add `dev` and `build` scripts if it has them; Turbo picks them up for `yarn dev` and `yarn build`, and `turbo run dev --filter=<name>` runs it alone.
+3. Run `yarn install` so other workspaces can depend on it.
 
 ## Before you commit
 
-- **Formatting and linting** use Biome (not ESLint/Prettier). Run `yarn check:fix`; a Husky pre-commit hook enforces it.
-- **TypeScript** is strict in every package — `noUnusedLocals`, `noUnusedParameters`, and `verbatimModuleSyntax` are all on. Fix types rather than reaching for `// @ts-ignore`.
+- **Formatting and linting** use Biome, not ESLint or Prettier. Run `yarn check:fix`.
+- **TypeScript** runs in strict mode everywhere. The Platform and the `ui`, `sections` and `associations` packages also reject unused locals and parameters. Fix types rather than reaching for `// @ts-ignore`.

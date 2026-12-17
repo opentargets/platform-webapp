@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/docs/public/OT_logo_colour.svg" alt="Open Targets" width="340" />
+  <img src="apps/docs/public/web-tools/readme.png" alt="Open Targets Web Tools" width="420" />
   <br /><br />
   <a href="https://github.com/opentargets/platform-webapp/actions/workflows/ci.yaml"><img src="https://github.com/opentargets/platform-webapp/actions/workflows/ci.yaml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/opentargets/platform-webapp/actions/workflows/e2e-ci.yml"><img src="https://github.com/opentargets/platform-webapp/actions/workflows/e2e-ci.yml/badge.svg" alt="Tests: E2E" /></a>
@@ -8,7 +8,9 @@
 
 # Open Targets Platform Web App
 
-Monorepo for the [Open Targets Platform](https://platform.opentargets.org) — a data integration tool for systematic drug target identification and prioritisation.
+Monorepo for the [Open Targets Platform](https://platform.opentargets.org), a data integration tool for systematic drug target identification and prioritisation.
+
+Built on **Open Targets Web Tools**: reusable UI components, data widgets and views that the Platform is assembled from, and that can be used beyond it: in other tools and in AI assistants (MCP widgets, in progress). See [Documentation](#documentation).
 
 ## Stack
 
@@ -16,7 +18,7 @@ Monorepo for the [Open Targets Platform](https://platform.opentargets.org) — a
 - **MUI v5** with a custom Open Targets theme
 - **Apollo Client** + GraphQL (generated types via `graphql-codegen`)
 - **Vite 6** build tooling, **Turbo** monorepo task runner
-- **Biome** linting and formatting, **Yarn 1** workspaces
+- **Biome** linting and formatting, **Yarn 4** workspaces
 
 ## Repository layout
 
@@ -35,8 +37,8 @@ platform-webapp/
 
 ## Requirements
 
-- Node.js 20+
-- Yarn 1.22.x (`packageManager` is locked in `package.json`)
+- Node.js 22
+- Yarn 4 via Corepack (`corepack enable`; `packageManager` in `package.json` pins the version)
 
 ## Development
 
