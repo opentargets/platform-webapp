@@ -3,7 +3,7 @@ import { EvidencePanel } from "../../components/EvidenceSection/evidenceSection"
 import { aggregationTestId } from "./columns";
 
 /**
- * The associations-on-the-fly view (apps/platform/src/components/AssociationsToolkit).
+ * The associations-on-the-fly view (packages/ot-associations, `@ot/associations`).
  *
  * Getters return Locators, to be asserted with web-first assertions. Methods either
  * perform one user action and assert its immediate, visible effect, or assert a state

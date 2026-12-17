@@ -11,11 +11,12 @@ yarn build:docs    # static build → apps/docs/storybook-static/
 
 ## What's in here
 
-- **UI Components** — autodocs for `packages/ui` components (opt-in per story with `tags: ["autodocs"]`)
-- **Sections** — custom stories for `packages/sections` composed widgets
-- **Associations on the Fly** — dedicated section for the AOTF toolkit
-- **Package docs** — hand-authored MDX for `ot-config`, `ot-constants`, `ot-utils`
-- **Architecture** — how the monorepo packages relate
+The sidebar mirrors the monorepo:
+
+- **Guides** — Getting Started, Architecture, Theme & Colors, Deployment Profile (`src/docs/guides/`)
+- **Packages** — one folder per package, named by its import name without the `@ot/` scope:
+  `ui`, `sections`, `associations`, `config`, `constants`, `utils` (`src/docs/packages/<name>/`).
+  Each starts with an `Overview` page, followed by the package's docs pages and stories.
 
 ## Adding a story
 
@@ -26,16 +27,18 @@ packages/ui/src/components/MyComponent/MyComponent.stories.tsx
 packages/sections/src/target/MySection/MySection.stories.tsx
 ```
 
-Use `tags: ["autodocs"]` to get a generated docs page for that component.
+Title it `Packages/<name>/<Component>`, where `<name>` is the package's import name without the `@ot/` scope (`ui`, `sections`, `associations`, ...). Use `tags: ["autodocs"]` to get a generated docs page for that component.
 
 ## Adding a docs page
 
-Drop an `.mdx` file anywhere under `apps/docs/src/docs/`. Use the `title` field in `<Meta>` to set sidebar position:
+Put package pages in `apps/docs/src/docs/packages/<name>/` with the title `Packages/<name>/<Page>`
+(every package starts with an `Overview` page), and cross-cutting pages in `apps/docs/src/docs/guides/`
+with the title `Guides/<Page>`:
 
 ```mdx
-import { Meta } from "@storybook/blocks";
+import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="My Section/My Page" />
+<Meta title="Packages/ui/My Page" />
 
 # My Page
 ```

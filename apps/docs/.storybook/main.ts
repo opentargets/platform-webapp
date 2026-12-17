@@ -7,6 +7,7 @@ const config: StorybookConfig = {
     "../src/docs/**/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../../packages/sections/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../../packages/ot-associations/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
 
   addons: [
@@ -21,6 +22,9 @@ const config: StorybookConfig = {
       },
     },
   ],
+
+  // the platform's public profile (window.configProfile), loaded by preview-head.html
+  staticDirs: [{ from: "../../platform/public/profiles", to: "/profiles" }],
 
   framework: {
     name: "@storybook/react-vite",

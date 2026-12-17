@@ -1,0 +1,379 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Packages/associations/Integration" />
+
+# AOTF Integration Guide
+
+This page documents the context architecture, provider composition, and integration points for the associations toolkit (`@ot/associations`).
+
+## Location
+
+```
+packages/ot-associations/src/
+```
+
+AOTF is the `@ot/associations` workspace package. It does not import anything from `apps/platform`: host-specific pieces (expanded-cell sections, Analysis menu entries) come in through props. Import it from `@ot/associations`, or from `@ot/associations/core` for the lightweight exports.
+
+---
+
+## Directory structure
+
+```
+src/
+├── AssociationsView.tsx          # Top-level entry point — composes all providers + UI
+├── index.ts                      # Public exports
+├── core.ts                       # Lightweight exports (no components): query variables,
+│                                 # data sources, ENTITY. Use outside the lazy AOTF chunk
+├── types.ts                      # Shared TypeScript types (ENTITY, QueryState, etc.)
+├── AssociationsView.stories.tsx  # Storybook stories (live public API)
+│
+├── queries/                      # Target and disease associations queries (+ .ppp variants)
+│
+├── associationsUtils/            # Pure utilities and constants
+│   ├── index.ts                  # getScale, getCellId, getLegend, TABLE_PREFIX,
+│   │                             # tableCSSVariables, serializeSorting, …
+│   ├── associations.ts           # GQL response parsers + data-source score helpers
+│   ├── interactors.ts            # Interactors-specific helpers
+│   └── Legend.ts                 # D3 colour-scale SVG legend builder
+│
+├── static_datasets/              # Static column / metric definitions
+│   ├── dataSourcesAssoc.ts       # DataSourceDef[] — evidence data sources
+│   ├── prioritisationColumns.ts  # Prioritisation column defs
+│   └── rowMetrics.ts             # ROW_METRICS — novelty gauge, METRICS_SORT_FIELD resolver
+│
+├── context/                      # React context providers (one concern each)
+│   ├── AssociationsQueryContext.tsx   # Reducer state + URL-backed query params
+│   ├── AssociationsURLContext.tsx     # UI URL params: display mode, pins, uploads, focus
+│   ├── AssociationsDataContext.tsx    # Fetched data for core / pinned / uploaded rows
+│   ├── AssociationsFocusContext.tsx   # Active row/section state + URL focus sync
+│   ├── AssociationsSectionsContext.tsx # Host-supplied section components for expanded cells
+│   ├── aotfActions.ts            # Action creators
+│   └── aotfReducer.ts            # Query state reducer (4 fields)
+│
+├── hooks/
+│   └── useAssociationsData.ts    # Apollo-backed pagination hook used by AssociationsDataContext
+│
+└── components/
+    ├── layout.tsx                # Shared styled layout primitives (zones, containers)
+    │
+    ├── controls/                 # Toolbar controls above the table
+    │   ├── ActiveFiltersPanel.tsx
+    │   ├── AotfApiPlayground.tsx
+    │   ├── ColumnOptionsMenu.tsx
+    │   ├── DisplayModeSwitch.tsx
+    │   ├── ExportMenu.tsx
+    │   ├── FacetsSearch.tsx
+    │   ├── NameFilter.tsx
+    │   └── HeaderControls/       # Per-datasource column weight / required sliders
+    │       ├── HeaderControls.tsx
+    │       ├── RequiredControl.tsx
+    │       ├── SliderControl.tsx
+    │       └── index.ts
+    │
+    ├── data/                     # Data import / export components
+    │   ├── DataDownloader.tsx
+    │   └── DataUploader/
+    │       ├── DataUploader.tsx
+    │       ├── NestedItem.tsx
+    │       ├── ValidationQuery.gql
+    │       └── index.ts
+    │
+    └── Table/                    # Table rendering
+        ├── TableAssociations.tsx # Root table: builds columns, three TanStack table instances
+        ├── TableHeader.tsx       # Sticky column headers with sort / aggregation row
+        ├── TableBody.tsx         # Row rendering, section drawer, interactors expansion
+        ├── TableFooter.tsx       # Pagination + colour-scale legend
+        ├── TableCell.tsx         # Score cell (rectangular / circular, colour-scaled)
+        ├── CellName.tsx          # Name cell with pin/unpin action
+        ├── AggregationsRow.tsx   # Second header row — datasource aggregation buttons
+        ├── AssocTooltip.tsx      # Styled MUI tooltip wrapper
+        ├── MetricCells.tsx       # Novelty gauge cell renderer
+        ├── SectionRender.tsx     # Lazy evidence-section drawer content
+        └── RowInteractors/       # Protein–protein interactors sub-table
+            ├── RowInteractorsWrapper.tsx
+            ├── RowInteractorsTable.tsx
+            ├── useRowInteractors.ts
+            └── InteractorsQuery.gql
+```
+
+---
+
+## Entry point
+
+```tsx
+import { AssociationsView, ENTITY, TARGET_ASSOCIATIONS_QUERY } from "@ot/associations";
+import { associationsSections } from "sections";
+
+<AssociationsView
+  id="ENSG00000141510"   // Ensembl gene ID (target) or EFO ID (disease)
+  entity={ENTITY.TARGET} // ENTITY.TARGET | ENTITY.DISEASE
+  query={TARGET_ASSOCIATIONS_QUERY}
+  rowsFilter={["EFO_0000685"]}     // optional: only these rows, see below
+  sections={associationsSections}  // optional: components shown when a cell is expanded
+  analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
+  stateStore="url"                 // optional: "url" (default) or "memory", see below
+  navigation={{ openPage, openExternal }} // optional: how pages and links open, see below
+  defaultTable="associations"      // optional: or "prioritisations" (disease views), see below
+  controls={["advancedFilters"]}   // optional: toolbar controls to show (default: all), see below
+/>
+```
+
+`AssociationsView` composes the context providers and renders the toolbar + table. It is the only export you need at the call site.
+
+### Showing only some rows
+
+`rowsFilter` takes the ids of the rows to show: targets on a disease view, diseases on a
+target view. It goes to the query's `Bs` filter, so the API returns exactly those rows,
+scored and sorted like the full table; weights, facets, search and paging still apply.
+Unknown ids are dropped. The API playground and the "all rows" export use the same filter.
+
+```tsx
+// "What is the evidence linking Alzheimer disease to APOE, APP and PSEN1?"
+<AssociationsView
+  id="MONDO_0004975"
+  entity={ENTITY.DISEASE}
+  query={DISEASE_ASSOCIATIONS_QUERY}
+  rowsFilter={["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"]}
+/>
+```
+
+### Choosing the first table
+
+On a disease view, `defaultTable="prioritisations"` opens the target prioritisation factors
+table instead of the evidence table. It is only the starting point: a table stored in the
+URL wins, and the user can switch with the toggle unless `displayMode` is hidden. Target
+views have no prioritisation table and ignore it.
+
+### Choosing the toolbar controls
+
+`controls` lists the toolbar controls to show; the rest are not rendered. Leave it out to
+show all of them, as the platform pages do.
+
+| Control | What it is |
+|---|---|
+| `advancedFilters` | "Advanced filters" (facet search) |
+| `columnOptions` | Column options (weights, data source controls) |
+| `upload` | "Upload list of targets / diseases" |
+| `export` | "Export" (downloads and API playground) |
+| `displayMode` | Toggle between the evidence and prioritisation tables |
+
+The Analysis menu is not in the list: it shows when `analysisMenuItems` is passed.
+
+An embed that already chose the rows usually hides `upload` (a second list makes no sense
+next to `rowsFilter`) and `export`:
+
+```tsx
+<AssociationsView
+  id="MONDO_0004975"
+  entity={ENTITY.DISEASE}
+  query={DISEASE_ASSOCIATIONS_QUERY}
+  rowsFilter={["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"]}
+  controls={["advancedFilters", "columnOptions", "displayMode"]}
+  stateStore="memory"
+/>
+```
+
+AOTF does not import anything from the platform app: the host passes in the expanded-cell
+sections (`sections`, keyed by displayed table: `prioritisations` → target sections,
+`associations` → evidence sections) and the analysis menu entries (`analysisMenuItems`).
+The `sections` package exports the standard set as `associationsSections`, which the
+platform pages and the stories both pass.
+
+---
+
+## Context provider stack
+
+Providers must be nested in this exact order (inner-to-outer dependencies):
+
+```
+AssociationsNavigationProvider    ← outermost: how pages and links open (router or host handlers)
+AssociationsStoreProvider       ← where the state below is kept (URL or memory)
+  AssociationsQueryProvider     ← query state, read from the store
+  AssociationsURLProvider       ← view state, read from the store
+    AssociationsDataProvider    ← must be inside URL (data fetch reads pinned/uploaded)
+      AssociationsSectionsProvider  ← host-supplied sections (no dependencies)
+        AssociationsFocusProvider  ← must be innermost (focus state reads data)
+          <toolbar + table UI>
+```
+
+### `AssociationsNavigationProvider`
+
+**Hook:** `useAotfNavigation()` returns `{ openPage, openExternal? }`
+
+AOTF never navigates on its own; it asks the host through two handlers, passed in the
+`navigation` prop of `AssociationsView`:
+
+| Handler | Used by | Default |
+|---|---|---|
+| `openPage(path)` | Row menu: "Navigate to evidence / profile / associations" (`/target/…`, `/evidence/…`) | The host app's React Router |
+| `openExternal(url)` | Column docs icons, the upload dialog's docs link | None: the anchor opens a new tab |
+
+Links keep their `href` either way, so hover and "copy link" still work. An MCP app,
+whose sandboxed iframe can't navigate or reliably open popups, maps both to the host:
+
+```tsx
+<AssociationsView
+  stateStore="memory"
+  navigation={{
+    openPage: path => app.openLink({ url: `https://platform.opentargets.org${path}` }),
+    openExternal: url => app.openLink({ url }),
+  }}
+  {...props}
+/>
+```
+
+### `AssociationsStoreProvider`
+
+**Hook:** `useAotfStore()` returns `{ get, getLatest, update }`
+
+Holds every stored key (`page`, `pageSize`, `sort`, `q`, `facets`, `table`, `pinned`,
+`uploaded`, `weights`, `focus`) as strings. `AssociationsView` picks the store with its
+`stateStore` prop:
+
+| `stateStore` | Where the state lives | Use it for |
+|---|---|---|
+| `"url"` (default) | The browser URL. `pinned` and `uploaded` go in the `#` fragment so long id lists can't hit the URI length limit; older `?pinned=` links are moved there on load. | Platform pages: links can be shared, back/forward restores the view |
+| `"memory"` | React state, private to that view | Storybook, MCP apps, several views on one page |
+
+`update()` applies several keys in one step (`null` or `""` removes a key), and
+`getLatest()` reads the current value in callbacks, so two updates in the same handler build
+on each other.
+
+### `AssociationsQueryProvider`
+
+**Hook:** `useAotfQueryState()`, `useAotfQueryDispatch()`
+
+Owns the **reducer-based query state**. These fields are kept in the store:
+
+| Field | Type | Default | Store key |
+|---|---|---|---|
+| `pagination` | `{ page, pageSize }` | `{ page: 0, pageSize: 25 }` | `page`, `pageSize` |
+| `sorting` | `{ id, desc }[]` | `[{ id: "score", desc: true }]` | `sort` |
+| `facets` | `FacetItem[]` | `[]` | `facets` |
+| `nameFilter` | `string` | `""` | `q` |
+| `enableIndirect` | `boolean` | `true` | — |
+| `dataSourceControls` | `Record<string, { weight, required }>` | equal weights | — |
+
+**Actions** (dispatched via `useAotfQueryDispatch()`):
+
+```ts
+SET_PAGINATION | SET_SORTING | SET_FACETS | SET_NAME_FILTER
+SET_ENABLE_INDIRECT | SET_DATASOURCE_CONTROLS | RESET_DATASOURCE_CONTROLS
+```
+
+### `AssociationsURLProvider`
+
+**Hook:** `useAotfURLState()`
+
+Owns display-mode and selection state, kept in the store:
+
+| Field | Store key | Type |
+|---|---|---|
+| `displayedTable` | `table` | `"associations" \| "prioritisations"` |
+| `pinnedIds` | `pinned` | `string[]` |
+| `uploadedIds` | `uploaded` | `string[]` |
+| `weightsControlsOpen` | `weights` | `boolean` |
+
+### `AssociationsDataProvider`
+
+**Hook:** `useAotfData()`
+
+Fetches data using `useAssociationsData` (Apollo-backed). Provides:
+
+```ts
+{
+  data: AssociationRow[];          // core table rows
+  pinnedData: AssociationRow[];    // rows for pinned IDs
+  uploadedData: AssociationRow[];  // rows for uploaded IDs
+  loading: boolean;
+  error: ApolloError | undefined;
+  count: number;                   // total rows matching current filters
+}
+```
+
+### `AssociationsFocusProvider`
+
+**Hook:** `useAssociationsFocus()`, `useFocusElementState()`
+
+Tracks the active row + open evidence section. Initialised from the `focus` store key and written back on user interaction.
+
+---
+
+## Types
+
+```ts
+// packages/ot-associations/src/types.ts
+
+export type ENTITY = "target" | "disease";
+
+export interface QueryState {
+  pagination: { page: number; pageSize: number };
+  sorting: { id: string; desc: boolean }[];
+  facets: FacetItem[];
+  nameFilter: string;
+  enableIndirect: boolean;
+  dataSourceControls: Record<string, DataSourceControl>;
+}
+
+export interface DataSourceControl {
+  weight: number;
+  required: boolean;
+}
+
+export interface AssociationRow {
+  id: string;
+  score: number;
+  datatypeScores: DatatypeScore[];
+  datasourceScores: DatasourceScore[];
+  // entity-specific fields depending on ENTITY type
+}
+```
+
+---
+
+## GQL query conventions
+
+The package ships the query documents for both entities, exported as
+`TARGET_ASSOCIATIONS_QUERY` and `DISEASE_ASSOCIATIONS_QUERY`:
+
+```
+packages/ot-associations/src/queries/TargetAssociationsQuery.gql
+packages/ot-associations/src/queries/DiseaseAssociationsQuery.gql
+```
+
+Each one has a `.ppp.gql` variant that adds the partner-only `novelty` field; the
+exports pick the variant for the current profile with `byProfile`. A host can still pass
+its own document through the `query` prop. The query must select fields matching what `useAssociationsData` expects to parse. The `vite-plugin-simple-gql` Vite plugin transforms `.gql` imports to typed JavaScript at build time.
+
+---
+
+## Analysis integrations
+
+The **Analysis menu** button in the AOTF toolbar can hand off the current association set to downstream analysis tools. The handoff utility is at:
+
+```
+apps/platform/src/components/GeneEnrichmentAnalysis/utils/aotfHandoff.ts
+```
+
+It serialises the current query state (entity ID, filters, sort, facets) for the receiving analysis component.
+
+---
+
+## Extending AOTF
+
+### Adding a toolbar control
+
+1. Create a new component under `components/controls/`
+2. Import and render it inside the toolbar `<Box>` in `AssociationsView.tsx`, behind a new
+   `AssociationsControl` name so `controls` can hide it
+3. Use `useAotfURLState()` or `useAotfQueryDispatch()` to read/write state
+
+### Adding a new column type
+
+See [Overview → Adding a new data source column](?path=/docs/packages-associations-overview--docs).
+
+### Adding a new analysis tool
+
+1. Create a menu item component in the platform (see `GeneEnrichmentAnalysis/components/GeneEnrichmentMenuItem.tsx`) and pass it to `AssociationsView` through `analysisMenuItems`
+2. Use `aotfHandoff` to pass current state to the analysis page
+3. Register a route in `apps/platform/src/App.tsx` if a new page is needed

@@ -23,7 +23,7 @@
  *   yarn workspace @ot/constants apiMigrationAudit --page target
  *   yarn workspace @ot/constants apiMigrationAudit --page drug --page variant --no-types
  *   yarn workspace @ot/constants apiMigrationAudit --all
- *   yarn workspace @ot/constants apiMigrationAudit --page disease --include apps/platform/src/components/AssociationsToolkit
+ *   yarn workspace @ot/constants apiMigrationAudit --page disease --include packages/ot-associations/src
  *
  * Options:
  *   --page <name>      one of: disease, target, drug, variant, study, credibleSet,
