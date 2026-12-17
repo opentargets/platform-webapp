@@ -15,7 +15,7 @@ import { ApolloClient, ApolloProvider, InMemoryCache } from "@apollo/client";
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
 import { App } from "@modelcontextprotocol/ext-apps";
-import { CssBaseline, ThemeProvider } from "@mui/material";
+import { CssBaseline, GlobalStyles, ThemeProvider } from "@mui/material";
 import { theme } from "@ot/config";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -39,6 +39,83 @@ let currentApp: App | null = null;
 export function getApp(): App | null {
   return currentApp;
 }
+
+// ── Height reporting ──────────────────────────────────────────────────────────
+// The host sizes the iframe from the height we report, so the report must follow the
+// content both ways. documentElement.scrollHeight can't: it is never smaller than the
+// iframe itself, so once the content grew (an expanded cell) the iframe never shrank
+// back and left a blank area. Instead, measure where the content ends: the lowest
+// bottom edge among <body>'s children, which covers #root and the MUI portals (menus,
+// popovers, tooltips) mounted next to it.
+
+const MIN_HEIGHT = 50;
+
+function contentHeight(): number {
+  let bottom = 0;
+  for (const child of Array.from(document.body.children)) {
+    if (child.tagName === "SCRIPT" || child.tagName === "STYLE") continue;
+    const rect = child.getBoundingClientRect();
+    if (rect.height === 0 && rect.width === 0) continue;
+    bottom = Math.max(bottom, rect.bottom + window.scrollY);
+  }
+  return Math.max(Math.ceil(bottom), MIN_HEIGHT);
+}
+
+/** Reports the content height to the host whenever it changes; returns a cleanup. */
+function reportHeight(app: App): () => void {
+  let lastHeight = 0;
+  let frame = 0;
+  const send = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const height = contentHeight();
+      if (height === lastHeight) return;
+      lastHeight = height;
+      app.sendSizeChanged({ height }).catch(() => {});
+    });
+  };
+
+  // Content resizes (#root, portals) and portals mounting or unmounting
+  const resizes = new ResizeObserver(send);
+  const observeChildren = () => {
+    for (const child of Array.from(document.body.children)) resizes.observe(child);
+  };
+  observeChildren();
+  const mutations = new MutationObserver(() => {
+    observeChildren();
+    send();
+  });
+  mutations.observe(document.body, { childList: true });
+  send();
+
+  return () => {
+    cancelAnimationFrame(frame);
+    resizes.disconnect();
+    mutations.disconnect();
+  };
+}
+
+// ── Host theme ────────────────────────────────────────────────────────────────
+// The widget has no page of its own: its background is transparent, so it sits on the
+// host's chat surface. The Open Targets components are designed for light backgrounds
+// only, so on a dark host the widget is drawn on a light card instead of turning its
+// dark text onto a dark surface.
+
+function applyHostTheme(theme: string | undefined) {
+  document.documentElement.dataset.hostTheme = theme === "dark" ? "dark" : "light";
+}
+
+const pageStyles = (
+  <GlobalStyles
+    styles={{
+      "html, body": { background: "transparent", colorScheme: "light" },
+      'html[data-host-theme="dark"] body': {
+        background: "#fff",
+        borderRadius: "var(--border-radius-lg, 12px)",
+      },
+    }}
+  />
+);
 
 // ── Widget entry factory ──────────────────────────────────────────────────────
 
@@ -69,7 +146,7 @@ export function mountWidget<TArgs extends Record<string, unknown>>(
     const [args, setArgs] = useState<TArgs | null>(null);
 
     React.useEffect(() => {
-      let observer: ResizeObserver | null = null;
+      let stopReporting: (() => void) | null = null;
 
       async function connect() {
         try {
@@ -79,16 +156,14 @@ export function mountWidget<TArgs extends Record<string, unknown>>(
             if (extracted) setArgs(extracted);
           };
 
+          app.addEventListener("hostcontextchanged", (context) => {
+            if (context.theme) applyHostTheme(context.theme);
+          });
+
           await app.connect();
 
-          const sendHeight = () => {
-            const h = Math.max(document.documentElement.scrollHeight, 50);
-            app.sendSizeChanged({ height: h }).catch(() => {});
-          };
-
-          observer = new ResizeObserver(sendHeight);
-          observer.observe(document.documentElement);
-          sendHeight();
+          applyHostTheme(app.getHostContext()?.theme);
+          stopReporting = reportHeight(app);
         } catch (err) {
           console.error(`[${config.appName}] AppBridge connect failed:`, err);
         }
@@ -96,7 +171,7 @@ export function mountWidget<TArgs extends Record<string, unknown>>(
 
       connect();
       return () => {
-        observer?.disconnect();
+        stopReporting?.();
       };
     }, []);
 
@@ -124,6 +199,7 @@ export function mountWidget<TArgs extends Record<string, unknown>>(
       <CacheProvider value={emotionCache}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
+          {pageStyles}
           <Root />
         </ThemeProvider>
       </CacheProvider>

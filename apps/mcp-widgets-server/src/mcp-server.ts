@@ -33,9 +33,10 @@ async function makeWidgetShell(bundleFile: string, title: string): Promise<strin
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <style>
+      /* No min-height: the reported height follows the content (createWidgetEntry.tsx).
+         Transparent, so the widget sits on the host's surface. */
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body { min-height: 100%; height: auto; }
-      #root { min-height: 100%; }
+      html, body { background: transparent; color-scheme: light; }
     </style>
     <script>
       window.__OT_API_URL__ = "${apiUrl}";

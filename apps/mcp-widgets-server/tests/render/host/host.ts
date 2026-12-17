@@ -7,7 +7,11 @@
  * Bundled to an IIFE by global-setup.ts.
  */
 
-import { AppBridge, PostMessageTransport } from "@modelcontextprotocol/ext-apps/app-bridge";
+import {
+  AppBridge,
+  type McpUiHostContext,
+  PostMessageTransport,
+} from "@modelcontextprotocol/ext-apps/app-bridge";
 
 export interface RenderWidgetOptions {
   /** Widget HTML exactly as returned by resources/read */
@@ -18,11 +22,15 @@ export interface RenderWidgetOptions {
   args: Record<string, unknown>;
   /** Tool result as returned by tools/call, sent with ui/notifications/tool-result */
   toolResult: Record<string, unknown>;
+  /** Host context sent with ui/initialize (theme, …); default: light */
+  hostContext?: McpUiHostContext;
 }
 
 declare global {
   interface Window {
     renderWidget: (options: RenderWidgetOptions) => Promise<void>;
+    /** Sends ui/notifications/host-context-changed to the mounted widget */
+    setHostContext: (hostContext: McpUiHostContext) => void;
   }
 }
 
@@ -32,7 +40,7 @@ function withCsp(html: string, csp: string): string {
   return html.replace(/<head>/i, `<head>${meta}`);
 }
 
-window.renderWidget = async ({ html, csp, args, toolResult }) => {
+window.renderWidget = async ({ html, csp, args, toolResult, hostContext }) => {
   const iframe = document.createElement("iframe");
   iframe.id = "widget";
   iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
@@ -42,8 +50,10 @@ window.renderWidget = async ({ html, csp, args, toolResult }) => {
   const bridge = new AppBridge(
     null,
     { name: "ot-render-test", version: "0.0.0" },
-    { openLinks: {} }
+    { openLinks: {} },
+    { hostContext: hostContext ?? { theme: "light" } }
   );
+  window.setHostContext = (context) => bridge.setHostContext(context);
   bridge.onsizechange = ({ height }) => {
     if (height) iframe.style.height = `${height}px`;
   };
