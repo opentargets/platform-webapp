@@ -9,6 +9,7 @@ apps/mcp-widgets-server/
 │   │   └── registry.ts         # Single source of truth: all section widget definitions
 │   ├── widgets/
 │   │   ├── index.ts            # Widget registry builder + sectionPathToId utility
+│   │   ├── associations.ts     # Manual widget defs (associations on the fly, disease + target)
 │   │   ├── molecular-structure.ts  # Manual widget def (AlphaFold 3D viewer)
 │   │   └── types.ts            # WidgetDef type
 │   ├── mcp-server.ts           # MCP tool + resource registration, widget HTML shell, CSP
@@ -16,16 +17,19 @@ apps/mcp-widgets-server/
 │   └── stdio.ts                # stdio MCP transport
 │
 ├── widget-src/                 # Browser-side React code (compiled to IIFE bundles)
-│   ├── molecular-structure/    # Custom 3D viewer React app (only custom widget entry)
+│   ├── associations/           # Associations on the fly (@ot/associations AssociationsView)
+│   ├── molecular-structure/    # Custom 3D viewer React app
 │   └── shared/
 │       ├── createWidgetEntry.tsx  # mountWidget() — React root bootstrapper for all widgets
 │       └── stubs/
 │           ├── ui-index.tsx    # Stub replacements for @ot/ui barrel (used by all section widgets)
+│           ├── ui-aotf-index.tsx # ui-index + real Viewer exports, for the associations widget
 │           └── ui-ms-index.tsx # Stub/real mix for molecular-structure widget (includes real Viewer providers)
 │
 └── vite/                       # Build tooling
     ├── widget.config.base.ts   # Shared Vite config factory + Vite plugins
     ├── section-widget.plugin.ts # Auto-generates entry code + Vite config for section widgets
+    ├── widget.config.associations.ts # Custom Vite config for the associations widget
     └── widget.config.ms.ts     # Custom Vite config for molecular-structure widget
 ```
 
@@ -177,6 +181,21 @@ just a barrel re-export. This bit `PublicationWrapper`/`ConfigurationProvider`/`
 | Tool name | Section | Notes |
 |-----------|---------|-------|
 | `get_molecular_structure_widget` | `variant/MolecularStructure` | Custom 3D AlphaFold viewer; fetches CIF/pathogenicity/domain data directly from AlphaFold + UniProt (extra CSP `connectDomains`) |
+| `get_disease_associations_widget` | `@ot/associations` | Associations on the fly for a disease. Input `efoId`, optional `targetIds` (list, the view's `rowsFilter`) and `table` (`associations` \| `prioritisations`, the view's `defaultTable`) |
+| `get_target_associations_widget` | `@ot/associations` | Associations on the fly for a target. Input `ensemblId`, optional `diseaseIds` (list, `rowsFilter`) |
+
+The two associations tools share one bundle, `associations.js`; the widget opens a disease or
+target view by which id it gets. It renders `AssociationsView` with `stateStore="memory"`, the
+`advancedFilters`, `columnOptions` and `displayMode` controls (no upload: the tool already
+chose the rows; no export: how export works in an MCP app is still open), and the platform's
+`associationsSections`, so expanded cells show the same evidence and target sections as the
+platform (hence the Europe PMC, AlphaFold, UniProt and SwissBioPics `connectDomains`).
+Platform paths open as full platform URLs through `app.openLink`. Their non-string inputs
+come from `WidgetDef.inputSchema`, a zod shape that replaces `inputParam(s)` when set.
+
+The associations query uses the new API schema (`sort`, `datasourcePolicyOverrides`). In
+production that is `https://api.platform.opentargets.org/graphql`; the older
+`/api/v4/graphql` path rejects it. Point `OT_API_URL` at an API with the new schema.
 
 ---
 

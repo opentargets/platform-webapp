@@ -421,3 +421,44 @@ export function PublicationsDrawer({
     </a>
   );
 }
+
+/**
+ * Associations on the fly (@ot/associations, the associations widget): MUI primitives and
+ * ui components its toolbar and table import from the "ui" barrel. The upload and export
+ * controls are hidden in the widget but still bundled, so their imports are here too;
+ * ApiPlaygroundDrawer and DataDownloader resolve to the null stubs of
+ * createPlatformStubsPlugin.
+ */
+export {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormHelperText,
+  InputAdornment,
+  ListItemIcon,
+  ListItemText,
+  ListSubheader,
+  MenuItem,
+  MenuList,
+  NativeSelect,
+  Popover,
+  Select,
+  Slide,
+  Snackbar,
+  Step,
+  StepLabel,
+  Stepper,
+  Switch,
+  TablePagination,
+} from "@mui/material";
+export { default as ApiPlaygroundDrawer } from "@ot/ui/components/ApiPlaygroundDrawer";
+export { ButtonNoBorder, PopoverButton } from "@ot/ui/components/Button";
+export { default as CopyUrlButton } from "@ot/ui/components/CopyUrlButton";
+export type { Facet } from "@ot/ui/components/FacetsSelect/facetsTypes";
+export { default as LoadingBackdrop } from "@ot/ui/components/LoadingBackdrop";
+export { useAPIMetadata } from "@ot/ui/providers/APIMetadataProvider";

@@ -62,9 +62,10 @@ export function createMcpServer(): McpServer {
     const resourceUri = `ui://ot-widgets/${def.toolName}`;
 
     const params = def.inputParams ?? [def.inputParam];
-    const inputSchema = Object.fromEntries(
-      params.map((p) => [p.name, z.string().describe(p.description)])
-    ) as Parameters<typeof registerAppTool>[2]["inputSchema"];
+    const inputSchema = (def.inputSchema ??
+      Object.fromEntries(
+        params.map((p) => [p.name, z.string().describe(p.description)])
+      )) as Parameters<typeof registerAppTool>[2]["inputSchema"];
 
     registerAppTool(
       server,

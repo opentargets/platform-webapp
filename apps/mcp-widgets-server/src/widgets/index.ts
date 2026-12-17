@@ -11,10 +11,15 @@ export { molecularStructureWidget } from "./molecular-structure.js";
 // Re-export for consumers
 export type { WidgetDef } from "./types.js";
 
+import { diseaseAssociationsWidget, targetAssociationsWidget } from "./associations.js";
 import { molecularStructureWidget } from "./molecular-structure.js";
 
 /** Manually-configured widgets */
-const MANUAL_WIDGETS: WidgetDef[] = [molecularStructureWidget];
+const MANUAL_WIDGETS: WidgetDef[] = [
+  molecularStructureWidget,
+  diseaseAssociationsWidget,
+  targetAssociationsWidget,
+];
 
 /** Derives a WidgetDef from a SectionDef registry entry. */
 function deriveSectionWidgetDef(def: SectionDef): WidgetDef {

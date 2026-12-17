@@ -179,6 +179,16 @@ sections (`sections`, keyed by displayed table: `prioritisations` → target sec
 The `sections` package exports the standard set as `associationsSections`, which the
 platform pages and the stories both pass.
 
+### In an MCP app
+
+The MCP widgets server (`apps/mcp-widgets-server`) embeds the view as two tools,
+`get_disease_associations_widget` and `get_target_associations_widget`. The tool arguments
+become props: the id, the row list as `rowsFilter`, and on disease views `table` as
+`defaultTable`. The widget (`widget-src/associations/AssociationsWidget.tsx`) passes
+`stateStore="memory"`, the controls of the embed example above, `associationsSections`, and a
+`navigation` that turns platform paths into full platform URLs and opens every link through
+the host's `app.openLink`.
+
 ---
 
 ## Context provider stack

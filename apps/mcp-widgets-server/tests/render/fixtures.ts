@@ -17,8 +17,8 @@ export const DEFAULT_ARGS: Record<string, string> = {
   studyLocusId: "f5a0b12ccd6f57a272deded4a82dbe77",
 };
 
-/** Per-tool overrides, merged over the defaults */
-export const TOOL_ARGS: Record<string, Record<string, string>> = {
+/** Per-tool overrides, merged over the defaults (not only strings: some tools take lists) */
+export const TOOL_ARGS: Record<string, Record<string, unknown>> = {
   // Evidence widgets: BRAF–melanoma, unless the datasource has no evidence for that pair
   ...Object.fromEntries(
     [
@@ -62,9 +62,19 @@ export const TOOL_ARGS: Record<string, Record<string, string>> = {
   get_variant_pharmacogenomics_widget: { variantId: "7_95308134_T_C" }, // PON1
   get_variant_qtl_credible_sets_widget: { variantId: "1_154453788_C_T" },
   get_variant_uniprot_widget: { variantId: "19_44908822_C_T" },
+
+  // Associations: the default disease narrowed to PCSK9, LPA and LDLR, opening the
+  // prioritisation table; the default target with every disease.
+  get_disease_associations_widget: {
+    targetIds: ["ENSG00000169174", "ENSG00000198670", "ENSG00000130164"],
+    table: "prioritisations",
+  },
 };
 
-export function argsFor(toolName: string, paramNames: string[]): Record<string, string> {
-  const merged = { ...DEFAULT_ARGS, ...TOOL_ARGS[toolName] };
-  return Object.fromEntries(paramNames.map((name) => [name, merged[name]]));
+/** Arguments for a tool's parameters; optional ones without a value are left out */
+export function argsFor(toolName: string, paramNames: string[]): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...DEFAULT_ARGS, ...TOOL_ARGS[toolName] };
+  return Object.fromEntries(
+    paramNames.filter((name) => merged[name] !== undefined).map((name) => [name, merged[name]])
+  );
 }

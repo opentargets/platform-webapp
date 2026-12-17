@@ -11,7 +11,8 @@
     "inspect": "npx -y @mcpjam/inspector@3.23.3 --url http://localhost:3001/mcp --name ot-widgets",
     "test:render": "playwright test",
     "build:widget:ms": "vite build --config vite/widget.config.ms.ts",
-    "build:widgets": "yarn build:widget:ms && yarn build:widgets:target && yarn build:widgets:disease && yarn build:widgets:drug && yarn build:widgets:evidence && yarn build:widgets:credibleset && yarn build:widgets:variant && yarn build:widgets:study",
+    "build:widget:associations": "vite build --config vite/widget.config.associations.ts",
+    "build:widgets": "yarn build:widget:ms && yarn build:widget:associations && yarn build:widgets:target && yarn build:widgets:disease && yarn build:widgets:drug && yarn build:widgets:evidence && yarn build:widgets:credibleset && yarn build:widgets:variant && yarn build:widgets:study",
     "build:widgets:target": "tsx scripts/build-sections.ts target --no-clean",
     "build:widgets:disease": "tsx scripts/build-sections.ts disease --no-clean",
     "build:widgets:drug": "tsx scripts/build-sections.ts drug --no-clean",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@apollo/client": "3.10.8",
+    "@ot/associations": "*",
     "@pixi/unsafe-eval": "7.4.3",
     "@playwright/test": "1.63.0",
     "@types/cors": "^2.8.17",
@@ -46,6 +48,7 @@
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "react-router": "^7.18.1",
+    "sections": "*",
     "typescript": "^5.2.2",
     "vite": "^6.0.0"
   }

@@ -1,3 +1,5 @@
+import type { ZodRawShape } from "zod";
+
 /** Descriptor for a single MCP widget tool — single source of truth for registration. */
 export type WidgetDef = {
   /** MCP tool name, e.g. "get_l2g_widget" */
@@ -11,6 +13,11 @@ export type WidgetDef = {
    * When present, all entries are registered as MCP tool input schema fields.
    */
   inputParams?: Array<{ name: string; description: string }>;
+  /**
+   * Full zod input shape, for tools that take more than required strings (lists, enums,
+   * optional fields). When present it replaces inputParam/inputParams for registration.
+   */
+  inputSchema?: ZodRawShape;
   /** URI prefix for the MCP resource, e.g. "ui://ot-mcp/l2g" */
   uriPrefix: string;
   /** Filename of the IIFE bundle served from /widgets/, e.g. "l2g.js" */

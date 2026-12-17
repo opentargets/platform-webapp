@@ -36,8 +36,20 @@ const SKIP: Record<string, string> = {
   get_evidence_europe_pmc_widget: "requests Europe PMC in a loop",
 };
 
+/**
+ * What a widget shows once it has data. Section widgets render a `section-*` element;
+ * widgets that are not sections say here what to look for instead.
+ */
+const CONTENT_SELECTOR: Record<string, string> = {
+  get_disease_associations_widget: '[data-testid^="table-row-"]',
+  get_target_associations_widget: '[data-testid^="table-row-"]',
+};
+const SECTION_SELECTOR = '[data-testid^="section-"]';
+
 for (const def of WIDGET_REGISTRY) {
-  const paramNames = (def.inputParams ?? [def.inputParam]).map((p) => p.name);
+  const paramNames = def.inputSchema
+    ? Object.keys(def.inputSchema)
+    : (def.inputParams ?? [def.inputParam]).map((p) => p.name);
 
   test(def.toolName, async ({ page }, testInfo) => {
     test.skip(def.toolName in SKIP, SKIP[def.toolName]);
@@ -140,7 +152,9 @@ for (const def of WIDGET_REGISTRY) {
       .catch(() => {});
 
     // ── Inspect ──
-    const sections = await frame.locator('[data-testid^="section-"]').count();
+    const sections = await frame
+      .locator(CONTENT_SELECTOR[def.toolName] ?? SECTION_SELECTOR)
+      .count();
     const skeletons = await frame.locator(".MuiSkeleton-root").count();
     const text = (await frame.locator("#root").innerText().catch(() => "")).trim();
     const errorText = text.match(ERROR_TEXTS)?.[0];
