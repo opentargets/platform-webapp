@@ -21,6 +21,11 @@ const meta = {
     sections: { control: false },
     analysisMenuItems: { control: false },
     navigation: { control: false },
+    defaultTable: { control: "inline-radio", options: ["associations", "prioritisations"] },
+    controls: {
+      control: "check",
+      options: ["advancedFilters", "columnOptions", "upload", "export", "displayMode"],
+    },
   },
   args: {
     sections: associationsSections,
@@ -41,28 +46,62 @@ export const TargetAssociations: Story = {
   },
 };
 
-/** Targets associated with a disease (Alzheimer disease). */
-export const DiseaseAssociations: Story = {
+// APOE, APP, PSEN1
+const ALZHEIMER_TARGETS = ["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"];
+
+/**
+ * A disease's associations filtered to a list of targets, as an assistant would
+ * answer "what is the evidence linking Alzheimer disease to APOE, APP and PSEN1?".
+ * Unlike pinning, which keeps every row and puts the pinned ones on top, the
+ * table holds only the given targets.
+ *
+ * `rowsFilter` does not filter in the browser. The ids go to the API as the
+ * query's `rowsFilter` variable (the `Bs` filter of `associatedTargets`), so the
+ * response only holds those rows and the row count is how many of them matched.
+ * Everything else works as on the full table:
+ *
+ * - each score is the same as in the full table, the filter only drops rows;
+ * - sorting, paging, advanced filters and the name search apply within the given
+ *   ids, so a filter that excludes one of them hides it;
+ * - an id with no association to the disease (or an unknown id) is left out.
+ *
+ * Edit `rowsFilter` in the controls to change the ids. Click a cell to open that
+ * data source's evidence for the pair.
+ */
+export const DiseaseFilteredByTargets: Story = {
+  name: "Disease filtered by targets",
   args: {
     id: "MONDO_0004975",
     entity: ENTITY.DISEASE,
     query: DISEASE_ASSOCIATIONS_QUERY,
+    rowsFilter: ALZHEIMER_TARGETS,
   },
 };
 
 /**
- * Only the given targets for a disease, as an assistant would answer "what is the
- * evidence linking Alzheimer disease to APOE, APP and PSEN1?". The ids go to the
- * query's `Bs` filter; edit `rowsFilter` in the controls to change them. Click a
- * cell to open that data source's evidence for the pair.
+ * The same targets on the target prioritisation factors table (`defaultTable:
+ * "prioritisations"`): target properties such as tractability, safety and
+ * genetic constraint instead of the evidence by data source. The user can still
+ * switch tables with the toggle on the right.
  */
-export const DiseaseWithTargets: Story = {
-  name: "Disease × targets",
+export const DiseaseFilteredByTargetsPrioritisation: Story = {
+  name: "Disease filtered by targets: prioritisation factors",
   args: {
-    id: "MONDO_0004975",
-    entity: ENTITY.DISEASE,
-    query: DISEASE_ASSOCIATIONS_QUERY,
-    // APOE, APP, PSEN1
-    rowsFilter: ["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"],
+    ...DiseaseFilteredByTargets.args,
+    defaultTable: "prioritisations",
+  },
+};
+
+/**
+ * The view as an embed would show it (an MCP app, a report): the host already
+ * chose the targets, so `controls` leaves out uploading another list and the
+ * export menu. Only advanced filters, column options and the table switch stay.
+ * Tick the controls in the panel to try other sets.
+ */
+export const DiseaseFilteredByTargetsEmbedded: Story = {
+  name: "Disease filtered by targets: embedded",
+  args: {
+    ...DiseaseFilteredByTargets.args,
+    controls: ["advancedFilters", "columnOptions", "displayMode"],
   },
 };

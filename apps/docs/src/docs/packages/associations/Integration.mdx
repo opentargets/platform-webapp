@@ -113,6 +113,8 @@ import { associationsSections } from "sections";
   analysisMenuItems={<MenuItem />} // optional: "Analysis" menu entries; menu hidden when omitted
   stateStore="url"                 // optional: "url" (default) or "memory", see below
   navigation={{ openPage, openExternal }} // optional: how pages and links open, see below
+  defaultTable="associations"      // optional: or "prioritisations" (disease views), see below
+  controls={["advancedFilters"]}   // optional: toolbar controls to show (default: all), see below
 />
 ```
 
@@ -132,6 +134,42 @@ Unknown ids are dropped. The API playground and the "all rows" export use the sa
   entity={ENTITY.DISEASE}
   query={DISEASE_ASSOCIATIONS_QUERY}
   rowsFilter={["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"]}
+/>
+```
+
+### Choosing the first table
+
+On a disease view, `defaultTable="prioritisations"` opens the target prioritisation factors
+table instead of the evidence table. It is only the starting point: a table stored in the
+URL wins, and the user can switch with the toggle unless `displayMode` is hidden. Target
+views have no prioritisation table and ignore it.
+
+### Choosing the toolbar controls
+
+`controls` lists the toolbar controls to show; the rest are not rendered. Leave it out to
+show all of them, as the platform pages do.
+
+| Control | What it is |
+|---|---|
+| `advancedFilters` | "Advanced filters" (facet search) |
+| `columnOptions` | Column options (weights, data source controls) |
+| `upload` | "Upload list of targets / diseases" |
+| `export` | "Export" (downloads and API playground) |
+| `displayMode` | Toggle between the evidence and prioritisation tables |
+
+The Analysis menu is not in the list: it shows when `analysisMenuItems` is passed.
+
+An embed that already chose the rows usually hides `upload` (a second list makes no sense
+next to `rowsFilter`) and `export`:
+
+```tsx
+<AssociationsView
+  id="MONDO_0004975"
+  entity={ENTITY.DISEASE}
+  query={DISEASE_ASSOCIATIONS_QUERY}
+  rowsFilter={["ENSG00000130203", "ENSG00000142192", "ENSG00000080815"]}
+  controls={["advancedFilters", "columnOptions", "displayMode"]}
+  stateStore="memory"
 />
 ```
 
@@ -326,7 +364,8 @@ It serialises the current query state (entity ID, filters, sort, facets) for the
 ### Adding a toolbar control
 
 1. Create a new component under `components/controls/`
-2. Import and render it inside the toolbar `<Box>` in `AssociationsView.tsx`
+2. Import and render it inside the toolbar `<Box>` in `AssociationsView.tsx`, behind a new
+   `AssociationsControl` name so `controls` can hide it
 3. Use `useAotfURLState()` or `useAotfQueryDispatch()` to read/write state
 
 ### Adding a new column type
