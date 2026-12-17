@@ -1,0 +1,116 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Getting Started" />
+
+# Getting Started
+
+This monorepo holds the Open Targets Platform web app, the shared packages it is built from, and this documentation site. This page gets the Platform running locally and shows where things live.
+
+## Prerequisites
+
+- **Node.js 22**, the version CI uses.
+- **Yarn 4**, through Corepack. Run `corepack enable` once; the `packageManager` field in `package.json` then selects the exact Yarn version.
+- The repo cloned from [github.com/opentargets/platform-webapp](https://github.com/opentargets/platform-webapp).
+
+## Install
+
+```bash
+# From the repo root: installs every app and package
+yarn install
+```
+
+## Run the Platform
+
+```bash
+yarn dev:platform   # http://localhost:3000
+```
+
+The app reads its settings from `apps/platform/.env`:
+
+| Variable | What it sets |
+|---|---|
+| `VITE_API_URL` | The Platform GraphQL API the app talks to |
+| `VITE_AI_API_URL` | The AI API used by the AI features |
+| `VITE_PATHWAYS_API_URL` | The pathways API |
+| `VITE_PROFILE` | Which profile script from `apps/platform/public/profiles/` the page loads |
+
+Point `VITE_API_URL` at the API you want to develop against. For what a profile can change, see [Deployment Profile](?path=/docs/guides-deployment-profile--docs).
+
+## Run the docs
+
+```bash
+yarn dev:docs   # http://localhost:6006
+```
+
+The docs render each package on its own, against the live API, so you can work on a component or a section without running the whole Platform.
+
+## Root scripts
+
+Run from the repo root. Turbo runs each task in the right workspaces.
+
+| Script | What it does |
+|---|---|
+| `yarn dev:platform` | Platform dev server (port 3000) |
+| `yarn dev:docs` | Docs dev server (port 6006) |
+| `yarn dev` | Every app's dev server, in parallel |
+| `yarn build:platform` | Platform production build |
+| `yarn build:docs` | Static docs build → `apps/docs/storybook-static/` |
+| `yarn build` | Build everything |
+| `yarn generateAPITypes` | Regenerate the GraphQL types in `@ot/constants` from the API schema |
+| `yarn test:platform:e2e` | Playwright end-to-end tests |
+| `yarn lint` | Biome check across the repo |
+| `yarn check:fix` | Biome format and lint, with fixes |
+
+## Where things live
+
+| Path | What it is |
+|---|---|
+| `apps/platform` | The Open Targets Platform web app |
+| `apps/docs` | This documentation site |
+| `packages/sections` | Data widgets for entity pages (`sections`) |
+| `packages/ot-associations` | The associations view (`@ot/associations`) |
+| `packages/ui` | Shared React components, hooks and providers (`ui`) |
+| `packages/ot-config` | Runtime config and theme (`@ot/config`) |
+| `packages/ot-constants` | Constants and generated GraphQL types (`@ot/constants`) |
+| `packages/ot-utils` | Pure helper functions (`@ot/utils`) |
+| `packages/platform-test` | Playwright end-to-end tests |
+| `packages/tsconfig` | Shared TypeScript configs |
+
+For how the packages depend on each other, see [Architecture](?path=/docs/guides-architecture--docs).
+
+## Common tasks
+
+### Add a section
+
+A section is one widget on an entity page, for example a target's evidence table.
+
+1. Create its folder in `packages/sections/src/<entity>/<Section>/`, with an `index.ts` definition, a `Summary`, a `Body` and its GraphQL files.
+2. Export it from `packages/sections/src/<entity>/index.ts`.
+3. Add it to the widget map in that entity's `Profile.tsx` in `apps/platform`.
+
+The full file patterns and an example are in [sections Overview](?path=/docs/packages-sections-overview--docs).
+
+### Add a page to the Platform
+
+1. Create the page in `apps/platform/src/pages/<Name>Page/`.
+2. Add a route for it in `apps/platform/src/App.tsx`. Routes load their page lazily:
+
+```tsx
+{
+  path: "/my-page",
+  lazy: () => import("./pages/MyPage/MyPage").then(m => ({ Component: m.default })),
+},
+```
+
+### Add an app or a package
+
+Any folder under `apps/` or `packages/` with a `package.json` is a workspace.
+
+1. Create the folder and its `package.json`. Give packages an import name (shared ones use the `@ot/` scope).
+2. Add `dev` and `build` scripts if it has them; Turbo picks them up for `yarn dev` and `yarn build`, and `turbo run dev --filter=<name>` runs it alone.
+3. Run `yarn install` so other workspaces can depend on it.
+
+## Before you commit
+
+- **Formatting and linting** use Biome, not ESLint or Prettier. Run `yarn check:fix`.
+- **TypeScript** runs in strict mode everywhere. The Platform and the `ui`, `sections` and `associations` packages also reject unused locals and parameters. Fix types rather than reaching for `// @ts-ignore`.

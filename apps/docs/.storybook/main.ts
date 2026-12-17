@@ -7,6 +7,7 @@ const config: StorybookConfig = {
     "../src/docs/**/*.mdx",
     "../../../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../../packages/sections/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../../packages/ot-associations/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
 
   addons: [
@@ -20,6 +21,14 @@ const config: StorybookConfig = {
         },
       },
     },
+  ],
+
+  // the platform's public profile (window.configProfile), loaded by preview-head.html
+  staticDirs: [
+    { from: "../../platform/public/profiles", to: "/profiles" },
+    // Open Targets Web Tools brand assets (sidebar logo, introduction header)
+    { from: "../public/web-tools", to: "/web-tools" },
+    { from: "../public/web-tools/favicon.svg", to: "/favicon.svg" },
   ],
 
   framework: {

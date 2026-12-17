@@ -1,55 +1,9 @@
-import { createTheme } from "@mui/material/styles";
-import { getConfig } from "@ot/config";
+import { getConfig, theme } from "@ot/config";
 import type { Preview } from "@storybook/react-vite";
-import { darken, lighten } from "polished";
 import React from "react";
 import { MemoryRouter } from "react-router";
 import { OTApolloProvider, ThemeProvider } from "ui";
 import "./preview.css";
-
-const PRIMARY = "#3489ca";
-const SECONDARY = "#18405e";
-
-const theme = createTheme({
-  shape: { borderRadius: 2 },
-  typography: { fontFamily: '"Inter", sans-serif' },
-  palette: {
-    primary: {
-      light: lighten(0.2, PRIMARY),
-      main: PRIMARY,
-      dark: darken(0.2, PRIMARY),
-      contrastText: "#fff",
-    },
-    secondary: {
-      light: lighten(0.2, SECONDARY),
-      main: SECONDARY,
-      dark: darken(0.2, SECONDARY),
-      contrastText: "#fff",
-    },
-    text: { primary: "#5A5F5F" },
-  },
-  components: {
-    MuiButton: {
-      defaultProps: { disableRipple: true },
-      styleOverrides: {
-        root: {
-          border: "1px solid",
-          padding: "6px 12px",
-          minWidth: "32px",
-          minHeight: "32px",
-          height: "32px",
-          textTransform: "none",
-          color: "#5A5F5F",
-          borderColor: "rgb(196,196,196)",
-        },
-      },
-    },
-    MuiTab: {
-      defaultProps: { disableRipple: true },
-      styleOverrides: { root: { textTransform: "none" } },
-    },
-  },
-});
 
 const config = getConfig();
 
@@ -63,18 +17,32 @@ const preview: Preview = {
     },
     options: {
       storySort: {
+        // Guides first, then one folder per package (named by its import name,
+        // without the @ot/ scope); inside a package, Overview comes first.
         order: [
-          "Introduction",
-          "Getting Started",
-          "Architecture",
-          "Theme & Colors",
+          "Guides",
+          [
+            "Introduction",
+            "Getting Started",
+            "Architecture",
+            "Theme & Colors",
+            "Deployment Profile",
+          ],
           "Packages",
-          "Components",
-          "Configuration",
-          "UI Components",
-          "Sections",
-          "Associations",
-          ["Overview", "Integration"],
+          [
+            "ui",
+            ["Overview", "*"],
+            "sections",
+            ["Overview", "*"],
+            "associations",
+            ["Overview", "Integration", "*"],
+            "config",
+            ["Overview", "*"],
+            "constants",
+            ["Overview", "*"],
+            "utils",
+            ["Overview", "*"],
+          ],
         ],
       },
     },

@@ -1,0 +1,61 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import ArchitectureMap from "../../components/ArchitectureMap";
+
+<Meta title="Guides/Architecture" />
+
+# Architecture
+
+## Layers
+
+Web Tools is built in four layers. Each block is a package, and the arrows show what it uses. Select the ⓘ on a block for what it does and what's inside, or its name to open its overview.
+
+<ArchitectureMap />
+
+Dependencies only point down or sideways within a layer, never up. One exception: `ui` imports the `Widget` type from `sections` (type only, no runtime code).
+
+## Data flow
+
+What happens when someone opens an entity page in the Platform web app:
+
+1. **Route.** React Router in `apps/platform` matches the URL (for example `/target/:id`) to a page component.
+2. **Layout.** The page renders the profile layout: `ProfileHeader` and `RoutingTabs`.
+3. **Sections.** The page renders its list of sections from `sections`. Each section's summary fragment is bundled into one page-level query.
+4. **Summary data.** Section summaries read that page-level result through `usePlatformApi()` from `ui`, with no extra request.
+5. **Body data.** When a section is expanded, its `Body` runs its own query.
+6. **API.** `OTApolloProvider` from `ui` sends the queries to the GraphQL API URL read by `@ot/config`.
+7. **Types and helpers.** Sections type the results with the generated GraphQL types in `@ot/constants` and format them with `@ot/utils`.
+
+## Turbo pipeline
+
+Tasks run with Turbo v2 via `turbo.json` at the repo root. Key tasks:
+
+| Task | Depends on | Output |
+|---|---|---|
+| `build` (platform) | `^build` (packages) | `bundle-platform/**` |
+| `build` (docs) | - | `storybook-static/**` |
+| `dev` | - | persistent (no cache) |
+| `generateAPITypes` | - | `src/types/**`, `graphql.schema.json` |
+| `lint` | - | no output |
+
+`apps/docs/turbo.json` overrides the build output path to `storybook-static/**` via `"extends": ["//"]`.
+
+## Storybook preview environment
+
+The Storybook dev server bootstraps the same providers the platform uses:
+
+```tsx
+// .storybook/preview.ts
+decorators: [
+  (Story) => (
+    <MemoryRouter>
+      <OTApolloProvider config={getConfig()}>
+        <ThemeProvider theme={theme}>
+          <Story />
+        </ThemeProvider>
+      </OTApolloProvider>
+    </MemoryRouter>
+  )
+]
+```
+
+`window.configUrlApi` is set in `.storybook/preview-head.html` to the **production GraphQL endpoint**, so stories for sections components can make real API calls.
