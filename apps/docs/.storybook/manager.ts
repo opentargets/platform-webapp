@@ -3,10 +3,11 @@ import { create } from "storybook/theming/create";
 
 const theme = create({
   base: "light",
-  brandTitle: "Open Targets",
-  brandImage: "./OT_logo_colour.svg",
-  brandUrl: "https://platform.opentargets.org",
-  brandTarget: "_blank",
+  brandTitle: "Open Targets Web Tools",
+  brandImage: "./web-tools/horizontal.svg",
+  // Logo opens the docs Introduction (relative, so it works under the Pages base path)
+  brandUrl: "?path=/docs/guides-introduction--docs",
+  brandTarget: "_self",
   colorPrimary: "#3489ca",
   colorSecondary: "#18405e",
   appBg: "#f8fafc",

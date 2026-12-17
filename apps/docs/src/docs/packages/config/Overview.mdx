@@ -46,8 +46,8 @@ const config = getConfig();
 | `urlApi` | `window.configUrlApi` | `VITE_API_URL` | `""` |
 | `urlAiApi` | `window.configOTAiApi` | `VITE_AI_API_URL` | `""` |
 | `gitVersion` | `window.gitVersion` | `VITE_GIT_VERSION` | `""` |
-| `profile` | `window.configProfile` | — | `{ isPartnerPreview: false }` |
-| `googleTagManagerID` | `window.configGoogleTagManagerID` | — | `null` |
+| `profile` | `window.configProfile` | - | `{ isPartnerPreview: false }` |
+| `googleTagManagerID` | `window.configGoogleTagManagerID` | - | `null` |
 
 ### `Config` type
 
@@ -65,7 +65,7 @@ interface Config {
 
 ## `getEnvironmentConfig(env)`
 
-Returns a hardcoded `Config` for `"development"` or `"production"` environments. Used for local dev tooling — prefer `getConfig()` in application code.
+Returns a hardcoded `Config` for `"development"` or `"production"` environments. Used for local dev tooling. Prefer `getConfig()` in application code.
 
 ```ts
 import { getEnvironmentConfig } from "@ot/config";
@@ -88,7 +88,7 @@ The theme is created at module evaluation time using `config.profile.primaryColo
 
 ### Storybook usage
 
-`preview.ts` creates its own theme instance with hardcoded colours (`#3489ca` / `#18405e`) and passes it to `ThemeProvider` — this avoids the circular dependency of `getConfig()` needing `window.configProfile` before the preview head has loaded.
+`preview.ts` creates its own theme instance with hardcoded colours (`#3489ca` / `#18405e`) and passes it to `ThemeProvider`. This avoids the circular dependency of `getConfig()` needing `window.configProfile` before the preview head has loaded.
 
 ---
 
@@ -108,4 +108,4 @@ declare global {
 }
 ```
 
-This declaration is re-used across the codebase — `window.configUrlApi` is always typed.
+This declaration is re-used across the codebase, so `window.configUrlApi` is always typed.

@@ -20,7 +20,7 @@ AOTF is the `@ot/associations` workspace package. It does not import anything fr
 
 ```
 src/
-├── AssociationsView.tsx          # Top-level entry point — composes all providers + UI
+├── AssociationsView.tsx          # Top-level entry point, composes all providers + UI
 ├── index.ts                      # Public exports
 ├── core.ts                       # Lightweight exports (no components): query variables,
 │                                 # data sources, ENTITY. Use outside the lazy AOTF chunk
@@ -37,9 +37,9 @@ src/
 │   └── Legend.ts                 # D3 colour-scale SVG legend builder
 │
 ├── static_datasets/              # Static column / metric definitions
-│   ├── dataSourcesAssoc.ts       # DataSourceDef[] — evidence data sources
+│   ├── dataSourcesAssoc.ts       # DataSourceDef[]: evidence data sources
 │   ├── prioritisationColumns.ts  # Prioritisation column defs
-│   └── rowMetrics.ts             # ROW_METRICS — novelty gauge, METRICS_SORT_FIELD resolver
+│   └── rowMetrics.ts             # ROW_METRICS: novelty gauge, METRICS_SORT_FIELD resolver
 │
 ├── context/                      # React context providers (one concern each)
 │   ├── AssociationsQueryContext.tsx   # Reducer state + URL-backed query params
@@ -85,7 +85,7 @@ src/
         ├── TableFooter.tsx       # Pagination + colour-scale legend
         ├── TableCell.tsx         # Score cell (rectangular / circular, colour-scaled)
         ├── CellName.tsx          # Name cell with pin/unpin action
-        ├── AggregationsRow.tsx   # Second header row — datasource aggregation buttons
+        ├── AggregationsRow.tsx   # Second header row: datasource aggregation buttons
         ├── AssocTooltip.tsx      # Styled MUI tooltip wrapper
         ├── MetricCells.tsx       # Novelty gauge cell renderer
         ├── SectionRender.tsx     # Lazy evidence-section drawer content
@@ -251,8 +251,8 @@ Owns the **reducer-based query state**. These fields are kept in the store:
 | `sorting` | `{ id, desc }[]` | `[{ id: "score", desc: true }]` | `sort` |
 | `facets` | `FacetItem[]` | `[]` | `facets` |
 | `nameFilter` | `string` | `""` | `q` |
-| `enableIndirect` | `boolean` | `true` | — |
-| `dataSourceControls` | `Record<string, { weight, required }>` | equal weights | — |
+| `enableIndirect` | `boolean` | `true` | - |
+| `dataSourceControls` | `Record<string, { weight, required }>` | equal weights | - |
 
 **Actions** (dispatched via `useAotfQueryDispatch()`):
 

@@ -9,7 +9,7 @@ A 3D molecular structure viewer built on [3Dmol.js](https://3dmol.csb.pitt.edu/)
 
 <ViewerDemo />
 
-> TP53 (UniProt P04637) AlphaFold structure coloured by pLDDT confidence — blue = very high (> 90), cyan = confident (70–90), yellow = low (50–70), orange = very low (< 50).
+> TP53 (UniProt P04637) AlphaFold structure coloured by pLDDT confidence: blue = very high (> 90), cyan = confident (70–90), yellow = low (50–70), orange = very low (< 50).
 
 **Exports:** `Viewer`, `ViewerProvider`, `ViewerInteractionProvider`  
 **Location:** `packages/ui/src/components/Viewer/`
@@ -50,12 +50,12 @@ Owns all state that triggers a **full redraw** of the structure (color mode, vis
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `initialState` | `object` | `{}` | Initial state passed to your reducer. |
-| `reducer` | `function` | — | `(state, action) => newState`. Must shallow-copy state to preserve internal properties. |
+| `reducer` | `function` | - | `(state, action) => newState`. Must shallow-copy state to preserve internal properties. |
 
 **Hooks available inside `ViewerProvider`:**
 
-- `useViewerState()` — current state object
-- `useViewerDispatch()` — dispatch function
+- `useViewerState()`: current state object
+- `useViewerDispatch()`: dispatch function
 
 The provider adds two internal properties to state (do not overwrite):
 
@@ -64,7 +64,7 @@ The provider adds two internal properties to state (do not overwrite):
 | `viewer` | 3dMol viewer | The 3Dmol viewer instance. |
 | `atomsByResi` | `Map` | Residue index → atom objects. |
 
-The `_setViewer` action type is used internally — do not dispatch it manually.
+The `_setViewer` action type is used internally. Do not dispatch it manually.
 
 ---
 
@@ -75,12 +75,12 @@ Owns hover and click state. Include this when you need hover/click highlighting 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `initialState` | `object` | `{}` | Initial interaction state. |
-| `reducer` | `function` | — | `(state, action) => newState`. Must shallow-copy state. |
+| `reducer` | `function` | - | `(state, action) => newState`. Must shallow-copy state. |
 
 **Hooks available inside `ViewerInteractionProvider`:**
 
-- `useViewerInteractionState()` — current interaction state
-- `useViewerInteractionDispatch()` — dispatch function
+- `useViewerInteractionState()`: current interaction state
+- `useViewerInteractionDispatch()`: dispatch function
 
 The provider adds two internal properties:
 
@@ -101,22 +101,22 @@ viewerInteractionDispatch({ type: "setHoveredResi", value: 174 });
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `data` | `array` | — | Structure data array (see [Data format](#data-format)). |
+| `data` | `array` | - | Structure data array (see [Data format](#data-format)). |
 | `height` | `string` | `"400px"` | Viewer height. Width fills the parent container. |
 | `drawAppearance` | `appearance[]` | `[]` | How to draw the structure on each redraw. See [Appearance](#appearance). |
 | `hoverSelection` | `AtomSelectionSpec \| function` | `{}` | Atoms that are hoverable. Function form receives viewer state. |
 | `hoverAppearance` | `eventAppearance[]` | `[]` | Appearance changes on hover. |
 | `clickSelection` | `AtomSelectionSpec \| function` | `{}` | Atoms that are clickable. |
 | `clickAppearance` | `eventAppearance[]` | `[]` | Appearance changes on click. |
-| `trackColor` | `function` | — | `(state, residue) => color` — colors the 1D residue track. Omit to hide the track. |
-| `trackTicks` | `function` | — | `(state) => { resi, label }[]` — highlighted positions on the track. |
-| `onData` | `function` | — | Called after all data is loaded. Receives `(viewer, dispatch)`. |
-| `onFirstDraw` | `function` | — | Called after the first draw (before `onDraw`). Receives viewer state. |
-| `onDraw` | `function` | — | Called after every redraw. Receives viewer state. |
-| `onDblClick` | `function` | — | Called on double-click of the canvas. Receives viewer state. |
+| `trackColor` | `function` | - | `(state, residue) => color`. Colors the 1D residue track. Omit to hide the track. |
+| `trackTicks` | `function` | - | `(state) => { resi, label }[]`. Highlighted positions on the track. |
+| `onData` | `function` | - | Called after all data is loaded. Receives `(viewer, dispatch)`. |
+| `onFirstDraw` | `function` | - | Called after the first draw (before `onDraw`). Receives viewer state. |
+| `onDraw` | `function` | - | Called after every redraw. Receives viewer state. |
+| `onDblClick` | `function` | - | Called on double-click of the canvas. Receives viewer state. |
 | `usage` | `object` | `{}` | Label–value pairs appended to the usage instructions popup. |
-| `topLeft` | `string \| component` | — | Component shown in the top-left corner. |
-| `bottomRight` | `string \| component` | — | Component shown in the bottom-right corner. |
+| `topLeft` | `string \| component` | - | Component shown in the top-left corner. |
+| `bottomRight` | `string \| component` | - | Component shown in the bottom-right corner. |
 | `zoomLimit` | `[number, number]` | `[20, 500]` | Lower and upper zoom limits. |
 | `screenshotId` | `string` | `""` | ID included in the screenshot file name. |
 
@@ -129,9 +129,9 @@ An `appearance` object describes what to show in the viewer and how:
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `selection` | `AtomSelectionSpec \| function` | `{}` | Atoms to style. Function form receives state. |
-| `style` | `AtomStyleSpec \| function` | — | 3Dmol style spec. Function form receives state. |
+| `style` | `AtomStyleSpec \| function` | - | 3Dmol style spec. Function form receives state. |
 | `addStyle` | `boolean` | `false` | Use `addStyle` instead of `setStyle` (layering rather than replacing). |
-| `use` | `function` | — | `(state) => boolean` — if provided, appearance is only applied when this returns `true`. |
+| `use` | `function` | - | `(state) => boolean`. If provided, appearance is only applied when this returns `true`. |
 
 ### Hover and click appearances
 

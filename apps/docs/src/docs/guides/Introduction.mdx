@@ -2,30 +2,47 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 <Meta title="Guides/Introduction" />
 
-# Open Targets Platform Web App 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="./web-tools/horizontal.svg" />
+  <img src="./web-tools/horizontal-animated.svg" width="280" style={{ maxWidth: "100%" }} alt="Open Targets Web Tools" />
+</picture>
 
-This is the component and package documentation for the [Open Targets Platform](https://platform.opentargets.org) web app — a data integration tool for systematic drug target identification and prioritisation.
+The building blocks of the [Open Targets Platform](https://platform.opentargets.org) (UI components, data widgets and full views), documented one at a time so they can be reused beyond the Platform: in other tools and in AI assistants.
 
-The Platform is a React SPA built as a Yarn monorepo. This Storybook documents the shared libraries and composed widgets that the app is assembled from, so you can explore a component's API and behaviour in isolation, without running the full application against live data.
+## What's inside
+
+- **Foundations**: `@ot/config`, `@ot/constants`, `@ot/utils`: runtime configuration and theme, constants and generated GraphQL types, pure helpers.
+- **Components**: `ui`: data-agnostic React primitives such as `Table`, `Viewer`, `Section` and `Tooltip`.
+- **Widgets & views**: `sections` and `@ot/associations`: the data widgets shown on entity pages, and the full associations view.
+
+## Who uses them
+
+- **Platform web app**: [platform.opentargets.org](https://platform.opentargets.org), built from this monorepo.
+- **These docs**: every component and widget rendered in isolation, against the live API.
+- **MCP widgets** *(in progress)*: sections served as MCP Apps, so AI assistants can show them in a conversation.
+
+<img src="./web-tools/shared-widget.svg" style={{ width: "100%", maxWidth: 800, margin: "24px 0" }} alt="One widget, reused across web apps, these docs and an AI assistant chat" />
+
+See [Architecture](?path=/docs/guides-architecture--docs) for how the layers fit together.
 
 ## Who this is for
 
-- **Contributors** building or changing UI components, data sections, and shared packages.
-- **Reviewers** who need to see a component's props and states without spinning up the platform app.
-- **AI tooling** — every package has a dedicated page exposing its public API and type signatures, and stories ship with realistic props, so agents can read the component surface directly instead of re-deriving it from source.
+- **Contributors** building or changing components, widgets and shared packages.
+- **Reviewers** who need to see a component's props and states without running the platform app.
+- **AI tooling**: each package has a page exposing its public API and type signatures, and stories ship with realistic props, so agents can read the component surface directly.
 
 ## How the docs are organised
 
-The sidebar mirrors the monorepo, so a page's place tells you which package to open.
+The sidebar mirrors the monorepo, so a page's place tells you which package to open. Each package starts with an **Overview** page.
 
 | Section | What it covers |
 |---|---|
-| **Guides** | Cross-cutting pages: Getting Started, Architecture, Theme & Colors, Deployment Profile |
-| **Packages / ui** | Shared React primitives (`Table`, `Viewer`, ...) and their stories |
-| **Packages / sections** | The composed data widgets shown on entity pages |
-| **Packages / associations** | The associations toolkit (`@ot/associations`): docs and live stories |
-| **Packages / config, constants, utils** | API reference for `@ot/config`, `@ot/constants`, `@ot/utils` |
+| **Guides** | [Getting Started](?path=/docs/guides-getting-started--docs), [Architecture](?path=/docs/guides-architecture--docs), [Theme & Colors](?path=/docs/guides-theme-colors--docs), [Deployment Profile](?path=/docs/guides-deployment-profile--docs) |
+| [Packages / ui](?path=/docs/packages-ui-overview--docs) | Shared React primitives and their stories |
+| [Packages / sections](?path=/docs/packages-sections-overview--docs) | The data widgets shown on entity pages |
+| [Packages / associations](?path=/docs/packages-associations-overview--docs) | The associations view (`@ot/associations`): docs and live stories |
+| Packages / [config](?path=/docs/packages-config-overview--docs), [constants](?path=/docs/packages-constants-overview--docs), [utils](?path=/docs/packages-utils-overview--docs) | API reference for the foundation packages |
 
-Each package starts with an **Overview** page.
+New here? Start with [Getting Started](?path=/docs/guides-getting-started--docs) to run the Platform and the docs locally.
 
-New here? Start with **Getting Started** to run the site locally, then read **Architecture** to understand how the packages fit together.
+<p style={{ color: "#5A5F5F", fontSize: 13, marginTop: 40 }}>Built and used by the Open Targets Platform web app.</p>

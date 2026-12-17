@@ -23,7 +23,7 @@ Named exports covering every domain constant in the platform.
 ```ts
 export const PPP_API_URL       // Partner preview GraphQL endpoint
 export const PPP_WEB_URL       // Partner preview web URL
-export const tableChunkSize    // 100 — default rows per paginated request
+export const tableChunkSize    // 100: default rows per paginated request
 export const table2HChunkSize  // 200
 export const table5HChunkSize  // 500
 export const downloaderChunkSize    // 2500
@@ -51,7 +51,7 @@ export const stopReasonMap(category)  // human-readable stop reason labels
 export const clinvarStarMap           // review status → star count (0–4)
 export const credsetConfidenceLabels  // description of each credible set confidence level (0–4)
 export const fineMappingMethodLabels // display names of the FineMappingMethod enum
-export const clinicalReportsSourcesInfo  // AACT, TTD, FDA, EMA, etc. — name + URL
+export const clinicalReportsSourcesInfo  // AACT, TTD, FDA, EMA, etc.: name + URL
 ```
 
 #### Study and variant constants
@@ -101,7 +101,7 @@ export * from "./types/geneLoc"       // genomic location type
 
 ### 2. Generated GraphQL types (`src/types/index.ts`)
 
-This file (~140 KB) is the output of `graphql-codegen` against the production Open Targets GraphQL schema. **Do not edit it by hand** — regenerate with:
+This file (~140 KB) is the output of `graphql-codegen` against the production Open Targets GraphQL schema. **Do not edit it by hand**. Regenerate with:
 
 ```bash
 yarn generateAPITypes
