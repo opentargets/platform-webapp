@@ -5,7 +5,7 @@ import { Viewer, ViewerInteractionProvider, ViewerProvider } from "ui";
 
 type Structure = { structureData: string; info: object };
 
-// TP53 (P04637) — 393 residues, well-known, manageable size
+// TP53 (P04637): 393 residues, well-known, manageable size
 const CIF_URL = "https://alphafold.ebi.ac.uk/files/AF-P04637-F1-model_v6.cif";
 
 const theme = createTheme({

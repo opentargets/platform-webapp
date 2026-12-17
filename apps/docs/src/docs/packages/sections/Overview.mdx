@@ -68,7 +68,7 @@ export const getBodyComponent = () => lazy(() => import("./Body"));
 
 ### `Summary.tsx`
 
-Renders in the profile page header. Uses `usePlatformApi` to read fragment data already fetched by the page-level query — no separate network request.
+Renders in the profile page header. Uses `usePlatformApi` to read fragment data already fetched by the page-level query, with no separate network request.
 
 ```typescript
 import { SummaryItem, usePlatformApi } from "ui";
@@ -148,7 +148,7 @@ export default Description;
 ### GraphQL files
 
 ```graphql
-# SectionSummaryFragment.gql — fragment bundled into the page-level query
+# SectionSummaryFragment.gql: fragment bundled into the page-level query
 fragment SectionSummaryFragment on Variant {
   sectionField {
     count
@@ -157,7 +157,7 @@ fragment SectionSummaryFragment on Variant {
 ```
 
 ```graphql
-# SectionQuery.gql — fetched independently by Body on expand
+# SectionQuery.gql: fetched independently by Body on expand
 query SectionQuery($variantId: String!) {
   variant(variantId: $variantId) {
     id
@@ -214,19 +214,19 @@ export * as Entity from "./entity";
 
 | Component | Purpose |
 |---|---|
-| `SectionItem` | Section container — handles loading, error, and empty states |
+| `SectionItem` | Section container. Handles loading, error, and empty states |
 | `SummaryItem` | Summary header container |
 | `OtTable` | Data table with built-in download, global filter, and pagination |
 | `Link` | Internal (`to="/target/..."`) and external (`external`) links |
-| `PublicationsDrawer` | Literature references drawer — takes `entries: { name, url, group }[]` |
+| `PublicationsDrawer` | Literature references drawer. Takes `entries: { name, url, group }[]` |
 | `Tooltip` | Information tooltips on table headers and cells |
 
 ---
 
 ## Best practices
 
-- Always implement `hasData` — the platform uses it to hide sections with no data
-- Lazy-load `Body` via `getBodyComponent` — keeps the initial bundle small
+- Always implement `hasData`: the platform uses it to hide sections with no data
+- Lazy-load `Body` via `getBodyComponent` to keep the initial bundle small
 - Use `SectionItem` with the `request` prop (not the legacy callback form)
 - Define TypeScript interfaces for `renderCell` arguments in column definitions
 - Match the column `id` to the data field name to avoid needing `propertyPath`
