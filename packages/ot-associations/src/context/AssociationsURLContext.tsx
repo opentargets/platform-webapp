@@ -23,10 +23,17 @@ const parseList = (raw: string | null): string[] => (raw ? raw.split(",") : []);
 // View state that is not part of the query: displayed table, pinned and uploaded
 // rows, weights panel and expanded cells. Stored like the query state (URL or
 // memory, see AssociationsStoreContext).
-export function AssociationsURLProvider({ children }: { children: ReactNode }) {
+export function AssociationsURLProvider({
+  children,
+  defaultTable = DISPLAY_MODE.ASSOCIATIONS,
+}: {
+  children: ReactNode;
+  /** Table shown until the user switches; a stored choice (e.g. from the URL) wins. */
+  defaultTable?: string;
+}) {
   const { get, update } = useAotfStore();
 
-  const displayedTable = get("table") ?? DISPLAY_MODE.ASSOCIATIONS;
+  const displayedTable = get("table") ?? defaultTable;
   const setDisplayedTable = useCallback((v: string) => update({ table: v }), [update]);
 
   const pinnedRaw = get("pinned");

@@ -26,8 +26,27 @@ import {
   DisplayModeSwitch,
   TableAssociations,
 } from "./index";
-import type { ENTITY } from "./types";
+import { ENTITY } from "./types";
 import AnalysisMenu from "./components/AnalysisMenu";
+import { DISPLAY_MODE } from "./associationsUtils";
+
+/** Toolbar controls that `controls` can show. */
+export type AssociationsControl =
+  | "advancedFilters"
+  | "columnOptions"
+  | "upload"
+  | "export"
+  | "displayMode";
+
+export type AssociationsTable = (typeof DISPLAY_MODE)[keyof typeof DISPLAY_MODE];
+
+const ALL_CONTROLS: AssociationsControl[] = [
+  "advancedFilters",
+  "columnOptions",
+  "upload",
+  "export",
+  "displayMode",
+];
 
 interface AssociationsViewProps {
   id: string;
@@ -53,6 +72,17 @@ interface AssociationsViewProps {
    * (default: a new tab).
    */
   navigation?: Partial<AssociationsNavigation>;
+  /**
+   * Table shown first: `associations` (default) or `prioritisations` (target
+   * prioritisation factors, disease views only). The user can still switch when
+   * the `displayMode` control is shown.
+   */
+  defaultTable?: AssociationsTable;
+  /**
+   * Toolbar controls to show, in their usual order whatever the order given here.
+   * Default: all of them. The Analysis menu follows `analysisMenuItems` instead.
+   */
+  controls?: AssociationsControl[];
 }
 
 const AssociationsView = ({
@@ -64,53 +94,61 @@ const AssociationsView = ({
   analysisMenuItems,
   stateStore = "url",
   navigation,
-}: AssociationsViewProps) => (
-  <AssociationsNavigationProvider navigation={navigation}>
-    <AssociationsStoreProvider store={stateStore}>
-      <AssociationsQueryProvider id={id} entity={entity} query={query} rowsFilter={rowsFilter}>
-        <AssociationsURLProvider>
-          <AssociationsDataProvider>
-            <AssociationsSectionsProvider sections={sections}>
-              <AssociationsFocusProvider>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: { xs: 2, lg: 2 },
-                    mt: 4,
-                    mb: 1,
-                  }}
-                >
+  defaultTable = DISPLAY_MODE.ASSOCIATIONS,
+  controls = ALL_CONTROLS,
+}: AssociationsViewProps) => {
+  const shows = (control: AssociationsControl) => controls.includes(control);
+  // Target views have no prioritisation table.
+  const initialTable = entity === ENTITY.DISEASE ? defaultTable : DISPLAY_MODE.ASSOCIATIONS;
+
+  return (
+    <AssociationsNavigationProvider navigation={navigation}>
+      <AssociationsStoreProvider store={stateStore}>
+        <AssociationsQueryProvider id={id} entity={entity} query={query} rowsFilter={rowsFilter}>
+          <AssociationsURLProvider defaultTable={initialTable}>
+            <AssociationsDataProvider>
+              <AssociationsSectionsProvider sections={sections}>
+                <AssociationsFocusProvider>
                   <Box
                     sx={{
                       display: "flex",
-                      gap: 1,
-                      flexDirection: { xs: "column", lg: "row" },
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: { xs: 2, lg: 2 },
+                      mt: 4,
+                      mb: 1,
                     }}
                   >
-                    <Box display="flex" sx={{ ml: -2 }}>
-                      <FacetsSearch />
-                      <ColumnOptionsMenu />
-                      <DataUploader />
-                      <ExportMenu />
-                      <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        gap: 1,
+                        flexDirection: { xs: "column", lg: "row" },
+                      }}
+                    >
+                      <Box display="flex" sx={{ ml: -2 }}>
+                        {shows("advancedFilters") && <FacetsSearch />}
+                        {shows("columnOptions") && <ColumnOptionsMenu />}
+                        {shows("upload") && <DataUploader />}
+                        {shows("export") && <ExportMenu />}
+                        <AnalysisMenu>{analysisMenuItems}</AnalysisMenu>
+                      </Box>
+                    </Box>
+                    <Box sx={{ display: "flex", justifyContent: "end" }}>
+                      {shows("displayMode") && <DisplayModeSwitch />}
                     </Box>
                   </Box>
-                  <Box sx={{ display: "flex", justifyContent: "end" }}>
-                    <DisplayModeSwitch />
-                  </Box>
-                </Box>
-                <ActiveFiltersPanel />
-                <TableAssociations />
-              </AssociationsFocusProvider>
-            </AssociationsSectionsProvider>
-          </AssociationsDataProvider>
-        </AssociationsURLProvider>
-      </AssociationsQueryProvider>
-    </AssociationsStoreProvider>
-  </AssociationsNavigationProvider>
-);
+                  <ActiveFiltersPanel />
+                  <TableAssociations />
+                </AssociationsFocusProvider>
+              </AssociationsSectionsProvider>
+            </AssociationsDataProvider>
+          </AssociationsURLProvider>
+        </AssociationsQueryProvider>
+      </AssociationsStoreProvider>
+    </AssociationsNavigationProvider>
+  );
+};
 
 export default AssociationsView;
