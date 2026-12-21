@@ -92,7 +92,7 @@ test.describe("Document title", () => {
   });
 
   test("evidence page names the gene and the disease", async ({ page, testConfig }) => {
-    const { ensgId, efoId } = testConfig.evidence?.primary as { ensgId: string; efoId: string };
+    const { ensgId, efoId } = testConfig.evidence!.primary;
     await page.goto(`/evidence/${ensgId}/${efoId}`);
     await expect(page).toHaveTitle(`Evidence for BRAF and melanoma | ${APP}`);
   });

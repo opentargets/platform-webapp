@@ -175,7 +175,7 @@ test.describe("Variant page: Pharmacogenetics", () => {
     expect(unlinked, "the first page holds a drug without a ChEMBL id").toBeGreaterThanOrEqual(0);
     const drug = pgx.rows[unlinked].drugs.find((candidate) => !candidate.drugId);
     const cell = section.table.cell(unlinked, PGX_COLUMN.drugs);
-    await expect(cell).toHaveText((drug?.drugFromSource as string).toUpperCase());
+    await expect(cell).toHaveText((drug?.drugFromSource ?? "").toUpperCase());
     await expect(section.drugLinks(unlinked)).toHaveCount(0);
 
     const linked = pgx.rows.findIndex((row) => row.drugs.every((candidate) => candidate.drugId));

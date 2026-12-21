@@ -49,38 +49,37 @@ async function open(page: import("@playwright/test").Page, variantId: string) {
 }
 
 test.describe("Variant page: Variant effect (in-silico predictors)", () => {
-  test(
-    "shows title, description and the chart first",
-    { tag: "@smoke" },
-    async ({ page, testConfig }) => {
-      const { section } = await open(page, testConfig.variant.withMolecularStructure);
+  test("shows title, description and the chart first", { tag: "@smoke" }, async ({
+    page,
+    testConfig,
+  }) => {
+    const { section } = await open(page, testConfig.variant.withMolecularStructure);
 
-      await test.step("title and description", async () => {
-        await expect(section.title).toHaveText("Variant effect");
-        await expect(section.description).toContainText(
-          "Predicted and curated functional effect of 19_44908822_C_T. Source Ensembl VEP, FastVEP, gnomAD, OTAR2075."
-        );
-        for (const [name, href] of [
-          ["Ensembl VEP,", "https://www.ensembl.org/tools/vep"],
-          ["FastVEP,", "https://github.com/Huang-lab/fastVEP"],
-          ["gnomAD,", "https://gnomad.broadinstitute.org/"],
-          ["OTAR2075.", "https://home.opentargets.org/node/1967"],
-        ]) {
-          const link = section.description.getByRole("link", { name });
-          await expect(link).toHaveAttribute("href", href);
-        }
-      });
+    await test.step("title and description", async () => {
+      await expect(section.title).toHaveText("Variant effect");
+      await expect(section.description).toContainText(
+        "Predicted and curated functional effect of 19_44908822_C_T. Source Ensembl VEP, FastVEP, gnomAD, OTAR2075."
+      );
+      for (const [name, href] of [
+        ["Ensembl VEP,", "https://www.ensembl.org/tools/vep"],
+        ["FastVEP,", "https://github.com/Huang-lab/fastVEP"],
+        ["gnomAD,", "https://gnomad.broadinstitute.org/"],
+        ["OTAR2075.", "https://home.opentargets.org/node/1967"],
+      ]) {
+        const link = section.description.getByRole("link", { name });
+        await expect(link).toHaveAttribute("href", href);
+      }
+    });
 
-      await test.step("chart is the default view", async () => {
-        await expect(section.chartButton).toHaveAttribute("aria-pressed", "true");
-        await expect(section.tableButton).toHaveAttribute("aria-pressed", "false");
-        await expect(section.chart).toBeVisible();
-        await expect(section.section.getByTestId("ot-table")).toHaveCount(0);
-        await expect(section.chartButton).toContainText("Visualisation");
-        await expect(section.tableButton).toContainText("Table view");
-      });
-    }
-  );
+    await test.step("chart is the default view", async () => {
+      await expect(section.chartButton).toHaveAttribute("aria-pressed", "true");
+      await expect(section.tableButton).toHaveAttribute("aria-pressed", "false");
+      await expect(section.chart).toBeVisible();
+      await expect(section.section.getByTestId("ot-table")).toHaveCount(0);
+      await expect(section.chartButton).toContainText("Visualisation");
+      await expect(section.tableButton).toContainText("Table view");
+    });
+  });
 
   test("table lists every method with formatted prediction, score and normalised score", async ({
     page,

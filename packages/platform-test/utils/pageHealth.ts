@@ -19,12 +19,7 @@ import type { ConsoleMessage, Page, Request, Response } from "@playwright/test";
  */
 
 export type ProblemKind =
-  | "page-error"
-  | "console-error"
-  | "graphql-error"
-  | "request-failed"
-  | "http-error"
-  | "error-ui";
+  "page-error" | "console-error" | "graphql-error" | "request-failed" | "http-error" | "error-ui";
 
 export type Problem = {
   kind: ProblemKind;

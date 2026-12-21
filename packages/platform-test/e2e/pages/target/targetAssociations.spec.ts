@@ -663,32 +663,30 @@ test.describe("Target associations: evidence widgets", () => {
     await stubEuropePmc(page);
   });
 
-  test(
-    "clicking a data cell opens the evidence of that disease and data source, and clicking again closes it",
-    { tag: "@smoke" },
-    async ({ page, testConfig }) => {
-      const targetId = associationTargets(testConfig).primary;
-      const disease = BRAF_DISEASES.melanoma;
-      const aotf = new TargetAssociations(page);
-      await aotf.gotoTarget(targetId, { q: disease.name });
-      const row = aotf.rowByName(disease.name);
-      await expect(row).toHaveCount(1);
-      const column = dataSourceColumn("clinical_precedence");
+  test("clicking a data cell opens the evidence of that disease and data source, and clicking again closes it", {
+    tag: "@smoke",
+  }, async ({ page, testConfig }) => {
+    const targetId = associationTargets(testConfig).primary;
+    const disease = BRAF_DISEASES.melanoma;
+    const aotf = new TargetAssociations(page);
+    await aotf.gotoTarget(targetId, { q: disease.name });
+    const row = aotf.rowByName(disease.name);
+    await expect(row).toHaveCount(1);
+    const column = dataSourceColumn("clinical_precedence");
 
-      const request = page.waitForRequest((candidate) =>
-        isEvidenceRequestFor(candidate, targetId, disease.id)
-      );
-      const panel = await aotf.openPanel(row, column.id, {
-        panelKey: column.id,
-        sectionId: column.sectionId,
-      });
-      await request;
-      await expect(panel.title(column.sectionId)).toContainText(column.sectionName);
+    const request = page.waitForRequest((candidate) =>
+      isEvidenceRequestFor(candidate, targetId, disease.id)
+    );
+    const panel = await aotf.openPanel(row, column.id, {
+      panelKey: column.id,
+      sectionId: column.sectionId,
+    });
+    await request;
+    await expect(panel.title(column.sectionId)).toContainText(column.sectionName);
 
-      await aotf.dataCell(row, column.id).click();
-      await panel.expectClosed();
-    }
-  );
+    await aotf.dataCell(row, column.id).click();
+    await panel.expectClosed();
+  });
 
   for (const key of ["melanoma", "noonan"] as const) {
     test(`${BRAF_DISEASES[key].name}: every data cell opens the widget of its data source`, async ({

@@ -38,7 +38,7 @@
     "test_workflow": "act -W '.github/workflows/e2e-ci.yml' --action-offline-mode --container-architecture linux/amd64"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.4",
+    "@biomejs/biome": "2.6.11",
     "husky": "^8.0.3",
     "lint-staged": "^14.0.1",
     "turbo": "^2.4.2"
