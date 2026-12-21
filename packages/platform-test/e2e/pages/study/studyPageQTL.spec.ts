@@ -23,20 +23,18 @@ const P_VALUE = /^\d\.\d\d ?×10 ?-?\d+$/;
 const FINE_MAPPING_METHODS = /^(SuSiE|SuSiE-inf|FINEMAP|COJO|PICS|LD clumping)/;
 
 test.describe("QTL study page: manifest", () => {
-  test(
-    "renders the molQTL credible sets section and none of the GWAS-only sections",
-    { tag: "@smoke" },
-    async ({ page, testConfig }) => {
-      const studyId = testConfig.study.qtl?.primary as string;
-      expect(studyId).toBe(PQTL.id);
-      await page.goto(`/study/${studyId}`);
-      await expectSections(page, expectedSectionsFor(studyId));
-      await expect(sectionLocator(page, "gwas-credible-sets")).toHaveCount(0);
-      await expect(sectionLocator(page, "shared-trait-studies")).toHaveCount(0);
-      await expect(page.getByTestId("summary-qtlcrediblesets")).toBeVisible();
-      await expect(page.getByTestId("summary-gwascrediblesets")).toHaveCount(0);
-    }
-  );
+  test("renders the molQTL credible sets section and none of the GWAS-only sections", {
+    tag: "@smoke",
+  }, async ({ page, testConfig }) => {
+    const studyId = testConfig.study.qtl?.primary as string;
+    expect(studyId).toBe(PQTL.id);
+    await page.goto(`/study/${studyId}`);
+    await expectSections(page, expectedSectionsFor(studyId));
+    await expect(sectionLocator(page, "gwas-credible-sets")).toHaveCount(0);
+    await expect(sectionLocator(page, "shared-trait-studies")).toHaveCount(0);
+    await expect(page.getByTestId("summary-qtlcrediblesets")).toBeVisible();
+    await expect(page.getByTestId("summary-gwascrediblesets")).toHaveCount(0);
+  });
 
   test("eQTL study renders the same single section", async ({ page, testConfig }) => {
     const studyId = testConfig.study.qtl?.alternatives?.[0] as string;

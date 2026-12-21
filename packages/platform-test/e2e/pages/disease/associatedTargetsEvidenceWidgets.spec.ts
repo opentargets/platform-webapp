@@ -18,29 +18,27 @@ import { stubEuropePmc } from "../../../POM/objects/widgets/shared/sectionDataCo
 test.describe("Disease associations: evidence widgets", () => {
   test.describe.configure({ timeout: 240_000 });
 
-  test(
-    "clicking a data cell opens the widget of that data source and closing it removes it",
-    { tag: "@smoke" },
-    async ({ page, testConfig }) => {
-      await stubEuropePmc(page);
-      const aotf = new AssociationsTable(page);
-      const gene = "IL6";
-      await aotf.gotoDisease(testConfig.disease.primary, { q: gene });
-      const row = aotf.rowByName(gene);
-      await expect(row, `${gene} should be listed for the disease`).toHaveCount(1);
+  test("clicking a data cell opens the widget of that data source and closing it removes it", {
+    tag: "@smoke",
+  }, async ({ page, testConfig }) => {
+    await stubEuropePmc(page);
+    const aotf = new AssociationsTable(page);
+    const gene = "IL6";
+    await aotf.gotoDisease(testConfig.disease.primary, { q: gene });
+    const row = aotf.rowByName(gene);
+    await expect(row, `${gene} should be listed for the disease`).toHaveCount(1);
 
-      const [columnId] = await aotf.dataColumnIds(row);
-      const column = dataSourceColumn(columnId);
-      const panel = await aotf.openPanel(row, column.id, {
-        panelKey: column.id,
-        sectionId: column.sectionId,
-      });
-      await expect(panel.title(column.sectionId)).toContainText(column.sectionName);
+    const [columnId] = await aotf.dataColumnIds(row);
+    const column = dataSourceColumn(columnId);
+    const panel = await aotf.openPanel(row, column.id, {
+      panelKey: column.id,
+      sectionId: column.sectionId,
+    });
+    await expect(panel.title(column.sectionId)).toContainText(column.sectionName);
 
-      await aotf.dataCell(row, column.id).click();
-      await panel.expectClosed();
-    }
-  );
+    await aotf.dataCell(row, column.id).click();
+    await panel.expectClosed();
+  });
 
   for (const gene of ["IL6", "ADRB1", "APOE"]) {
     test(`${gene}: every data cell opens the widget of its data source`, async ({
