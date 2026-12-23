@@ -17,7 +17,7 @@ Initial work covers the shared tables, supporting code and Storybook stories. Le
 | `summary` only | Read-only summary that responds to other filters |
 | Both | Filter through controls or the interactive summary |
 
-Configuring either feature anywhere disables global search for the whole table, even when users clear filters or hide columns. The widget developer chooses the mode. Users cannot switch modes.
+The column's `filter` configuration is the sole way to enable column filtering. Configuring either feature anywhere disables global search for the whole table, even when users clear filters or hide columns. The widget developer chooses the mode. Users cannot switch modes.
 
 > Note: Global search is now intended primarily for 'non-table-like' tables - i.e. widgets that are implemented as tables but that do not have a standard column appearance so column-based filtering will not be intuitive.
 

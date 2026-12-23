@@ -1,4 +1,3 @@
-import { escapeRegExp } from "lodash";
 import {
   faAngleLeft,
   faAngleRight,
@@ -8,27 +7,27 @@ import {
   faForwardStep,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Box, GridLegacy, IconButton, NativeSelect, Skeleton } from "@mui/material";
+import { Box, Button, GridLegacy, IconButton, NativeSelect } from "@mui/material";
 import { type RankingInfo, rankItem } from "@tanstack/match-sorter-utils";
 import {
-  type ColumnFiltersState,
   type FilterFn,
   flexRender,
   getCoreRowModel,
-  getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   type Row,
   useReactTable,
 } from "@tanstack/react-table";
-import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from "react";
+import { escapeRegExp } from "lodash";
+import { type ReactElement, useEffect, useMemo, useState } from "react";
 import DataDownloader from "../DataDownloader";
 import Tooltip from "../Tooltip";
-import OtTableColumnFilter from "./OtTableColumnFilter";
+import { ActiveFilters, CategoricalFilter } from "./ColumnFilters";
 import OtTableColumnVisibility from "./OtTableColumnVisibility";
 // import { naLabel } from "@ot/constants";
 import OtTableSearch from "./OtTableSearch";
+import { getLoadingCells } from "./OtTableServer/utils/loadingCells";
 import {
   FontAwesomeIconPadded,
   OtTableCellContainer,
@@ -40,13 +39,14 @@ import {
   OtTR,
 } from "./otTableLayout";
 import type { OtTableProps } from "./types/tableTypes";
+import useTableState from "./useTableState";
 import {
+  getCategoryOptions,
   getCurrentPagePosition,
   getDefaultSortObj,
   getFilterValueFromObject,
   getLoadingRows,
-  isNestedColumns,
-  mapTableColumnToTanstackColumns,
+  mapClientColumns,
 } from "./utils/tableUtils";
 
 declare module "@tanstack/table-core" {
@@ -86,8 +86,12 @@ function OtTable({
   columns = [],
   rows = [],
   verticalHeaders = false,
-  order,
-  sortBy,
+  order = "asc",
+  sortBy = "",
+  columnFilters,
+  onColumnFiltersChange,
+  sorting,
+  onSortingChange,
   dataDownloader,
   dataDownloaderColumns,
   dataDownloaderRows,
@@ -107,23 +111,20 @@ function OtTable({
   wrapControls,
 }: OtTableProps): ReactElement {
   const [globalFilter, setGlobalFilter] = useState("");
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const state = useTableState(
+    { columnFilters, onColumnFiltersChange, sorting, onSortingChange },
+    getDefaultSortObj(sortBy, order)
+  );
   const [rowSelection, setRowSelection] = useState({});
 
-  const mappedColumns = mapTableColumnToTanstackColumns(columns);
-  const loadingRows = getLoadingRows(10);
-  const loadingCells = getLoadingCells(mappedColumns);
+  const { mapped, features } = useMemo(() => mapClientColumns(columns), [columns]);
+  const optedIn = features.size > 0;
   const enableRowSelection = !!getSelectedRows || enableMultipleRowSelection;
-
-  const tableData = useMemo(() => (loading ? loadingRows : rows), [loading, rows]);
+  const tableData = useMemo(() => (loading ? getLoadingRows(10) : rows), [loading, rows]);
   const tableColumns = useMemo(
-    () => (loading ? loadingCells : mappedColumns),
-    [loading, loadingCells, mappedColumns]
+    () => (loading ? getLoadingCells(mapped) : mapped),
+    [loading, mapped]
   );
-
-  function getCellData(cell: Record<string, unknown>): ReactNode {
-    return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
-  }
 
   const table = useReactTable({
     data: tableData,
@@ -132,22 +133,26 @@ function OtTable({
       searchFilterFn: searchFilter,
     },
     state: {
-      columnFilters,
-      globalFilter,
+      columnFilters: state.columnFilters,
+      sorting: state.sorting,
+      globalFilter: optedIn ? "" : globalFilter,
       rowSelection,
     },
     initialState: {
-      sorting: getDefaultSortObj(sortBy, order),
       columnVisibility: initialColumnVisibility,
     },
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: state.onColumnFiltersChange,
+    onSortingChange: state.onSortingChange,
+    enableGlobalFilter: !optedIn,
+    manualFiltering: optedIn && loading,
+    manualSorting: optedIn && loading,
     onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: searchFilter,
     getCoreRowModel: getCoreRowModel(),
+    // TanStack resets the client page when the committed filter state changes.
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
     enableRowSelection: enableRowSelection,
     enableMultiRowSelection: enableMultipleRowSelection,
     onRowSelectionChange: setRowSelection,
@@ -174,12 +179,19 @@ function OtTable({
   }, []);
 
   useEffect(() => {
-    enableRowSelection && getSelectedRows(table.getSelectedRowModel().rows);
+    enableRowSelection && getSelectedRows?.(table.getSelectedRowModel().rows);
   }, [table.getSelectedRowModel()]);
 
   useEffect(() => {
     getFilteredRows?.(table.getFilteredRowModel().rows);
   }, [table.getFilteredRowModel().rows]);
+
+  const noMatches =
+    optedIn &&
+    !loading &&
+    rows.length > 0 &&
+    state.columnFilters.length > 0 &&
+    table.getFilteredRowModel().rows.length === 0;
 
   return (
     <div>
@@ -215,7 +227,7 @@ function OtTable({
             }}
           >
             <Box sx={{ width: "100%", maxWidth: "210px" }}>
-              {showGlobalFilter && (
+              {!optedIn && showGlobalFilter && (
                 <OtTableSearch
                   setGlobalSearchTerm={setGlobalFilter}
                   placeholderText={globalFilterPlaceholderText}
@@ -230,7 +242,7 @@ function OtTable({
           sx={{ display: "flex", justifyContent: "space-between", gap: { xs: 2, md: 0 } }}
         >
           <GridLegacy item sm={12} md={4}>
-            {showGlobalFilter && (
+            {!optedIn && showGlobalFilter && (
               <OtTableSearch
                 setGlobalSearchTerm={setGlobalFilter}
                 placeholderText={globalFilterPlaceholderText}
@@ -253,6 +265,8 @@ function OtTable({
         </GridLegacy>
       )}
 
+      {optedIn && <ActiveFilters table={table} />}
+
       {/* Table component container */}
       <Box sx={{ w: 1, overflowX: "auto", marginTop: (theme) => theme.spacing(3) }}>
         {/* Table component */}
@@ -261,6 +275,7 @@ function OtTable({
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  const feature = features.get(header.column.id);
                   return (
                     <OtTH
                       key={header.id}
@@ -305,9 +320,12 @@ function OtTable({
                             }[header.column.getIsSorted() as string] ?? null}
                           </OtTableHeaderText>
 
-                          {header.column.getCanFilter() ? (
-                            <OtTableColumnFilter column={header.column} />
-                          ) : null}
+                          {feature?.filter && !loading && (
+                            <CategoricalFilter
+                              column={header.column}
+                              getOptions={() => getCategoryOptions(rows, feature)}
+                            />
+                          )}
                         </OtTableHeader>
                       )}
                     </OtTH>
@@ -317,6 +335,18 @@ function OtTable({
             ))}
           </thead>
           <tbody>
+            {noMatches && (
+              <OtTR>
+                <OtTD colSpan={table.getVisibleLeafColumns().length}>
+                  <Box sx={{ textAlign: "center", py: 3 }} role="status">
+                    No rows match the selected filters
+                    <Button sx={{ ml: 2 }} onClick={() => table.resetColumnFilters(true)}>
+                      Clear all filters
+                    </Button>
+                  </Box>
+                </OtTD>
+              </OtTR>
+            )}
             {table.getRowModel().rows.map((row) => {
               return (
                 <OtTR
@@ -324,18 +354,14 @@ function OtTable({
                   onClick={(e) => onRowSelection(e, row)}
                   enableRowSelection={enableRowSelection}
                   isSelected={row.getIsSelected()}
-                  onMouseEnter={getEnteredRow ? () => getEnteredRow(row) : null}
-                  onMouseLeave={getExitedRow ? () => getExitedRow(row) : null}
+                  onMouseEnter={getEnteredRow ? () => getEnteredRow(row) : undefined}
+                  onMouseLeave={getExitedRow ? () => getExitedRow(row) : undefined}
                 >
                   {row.getVisibleCells().map((cell) => {
                     return (
                       <OtTD key={cell.id} stickyColumn={cell.column.columnDef.sticky}>
                         <OtTableCellContainer numeric={cell.column.columnDef.numeric}>
-                          {getCellData(cell)}
-                          {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
-                          {/* TODO: check NA value */}
-                          {/* {Boolean(flexRender(cell.column.columnDef.cell, cell.getContext())) ||
-                            naLabel} */}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </OtTableCellContainer>
                       </OtTD>
                     );
@@ -367,7 +393,7 @@ function OtTable({
             <NativeSelect
               id="paginationSelect"
               disableUnderline
-              disabled={loading}
+              disabled={loading || noMatches}
               sx={{ pl: (theme) => theme.spacing(2) }}
               value={table.getState().pagination.pageSize}
               onChange={(e) => {
@@ -398,18 +424,20 @@ function OtTable({
           >
             <div>
               <span>
-                {getCurrentPagePosition(
-                  table.getState().pagination.pageIndex,
-                  table.getState().pagination.pageSize,
-                  table.getGroupedRowModel().rows.length
-                )}
+                {noMatches
+                  ? "0 - 0 of 0"
+                  : getCurrentPagePosition(
+                      table.getState().pagination.pageIndex,
+                      table.getState().pagination.pageSize,
+                      table.getGroupedRowModel().rows.length
+                    )}
               </span>
             </div>
 
             <div className="paginationAction">
               <IconButton
                 onClick={() => table.setPageIndex(0)}
-                disabled={!table.getCanPreviousPage()}
+                disabled={noMatches || !table.getCanPreviousPage()}
                 aria-label="First Page"
                 data-testid="pagination-first-button"
               >
@@ -417,7 +445,7 @@ function OtTable({
               </IconButton>
               <IconButton
                 onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
+                disabled={noMatches || !table.getCanPreviousPage()}
                 aria-label="Previous Page"
                 data-testid="pagination-previous-button"
               >
@@ -427,14 +455,14 @@ function OtTable({
               <IconButton
                 onClick={() => table.nextPage()}
                 data-testid="pagination-next-button"
-                disabled={!table.getCanNextPage()}
+                disabled={noMatches || !table.getCanNextPage()}
                 aria-label="Next Page"
               >
                 <FontAwesomeIcon size="2xs" icon={faAngleRight} />
               </IconButton>
               <IconButton
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-                disabled={!table.getCanNextPage()}
+                disabled={noMatches || !table.getCanNextPage()}
                 data-testid="pagination-last-button"
                 aria-label="last page"
               >
@@ -446,20 +474,6 @@ function OtTable({
       </Box>
     </div>
   );
-}
-
-function getLoadingCells(columms: Array<Record<string, unknown>>) {
-  const arr: Record<string, unknown>[] = [];
-  for (const e of columms) {
-    if (isNestedColumns(e)) {
-      const headerObj = {
-        header: e.header || e.label,
-        columns: getLoadingCells(e.columns),
-      };
-      arr.push(headerObj);
-    } else arr.push({ ...e, cell: () => <Skeleton sx={{ minWidth: "50px" }} variant="text" /> });
-  }
-  return arr;
 }
 
 export default OtTable;

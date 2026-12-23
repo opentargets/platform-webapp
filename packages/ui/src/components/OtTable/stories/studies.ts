@@ -78,7 +78,6 @@ export const columns: OtTableColumn<Study>[] = [
     sortable: true,
     sortField: "source",
     searchFields: ["source"],
-    enableColumnFilter: true,
   },
   {
     id: "region",
@@ -87,7 +86,6 @@ export const columns: OtTableColumn<Study>[] = [
     sortable: true,
     sortField: "region",
     searchFields: ["region"],
-    enableColumnFilter: true,
   },
   {
     id: "cohorts",

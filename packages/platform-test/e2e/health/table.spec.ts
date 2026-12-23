@@ -12,8 +12,6 @@ import { OtTable } from "../../utils/table";
  *    on the BRAF Gene Ontology and Molecular structure sections.
  *  - OtTableServer (rows come page by page from the API, with server-side search and sort)
  *    on the pharmacogenetics section of warfarin.
- *
- * No section turns on column filters (enableColumnFilter), so there is nothing to test there.
  */
 
 const PAGE_SIZE = 10;

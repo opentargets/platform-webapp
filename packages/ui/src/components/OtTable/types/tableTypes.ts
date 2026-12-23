@@ -1,7 +1,10 @@
 import type { ApolloClient, DocumentNode, NormalizedCacheObject } from "@apollo/client";
 import type {
   ColumnDef,
+  ColumnFiltersState,
+  OnChangeFn,
   RowData,
+  SortingState,
   Table,
   Row as TableRow,
 } from "@tanstack/table-core";
@@ -20,6 +23,17 @@ declare module "@tanstack/table-core" {
   }
 }
 
+export type Category = string | number | boolean;
+
+/** Pass each controlled value together with its corresponding change handler. */
+export type TableStateProps = {
+  /** Categorical filters store an array of selected raw values per column. */
+  columnFilters?: ColumnFiltersState;
+  onColumnFiltersChange?: OnChangeFn<ColumnFiltersState>;
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+};
+
 /** A column of an OtTable, as written by the sections */
 export type OtTableColumn<Row> = {
   id: string;
@@ -30,6 +44,14 @@ export type OtTableColumn<Row> = {
   renderCell?: (row: Row) => ReactNode;
   /** value used for searching/sorting; defaults to the value at `id` (dot path) */
   filterValue?: (row: Row) => unknown;
+  /** Raw client value for filtering and summaries. Defaults to the dotted id path. */
+  getValue?: (row: Row) => unknown;
+  /** Stable public key for filters and sorting in shareable URLs. Defaults to id. */
+  urlId?: string;
+  /** Enable column filtering. Any filter or summary replaces global search on the table. */
+  filter?: { type: "categorical"; variant?: "checkbox" };
+  /** Request a column summary independently of whether the column is filterable. */
+  summary?: { type: "categorical" };
   exportValue?: (row: Row) => unknown;
   exportLabel?: string;
   /** API sort field; enables server-side sorting in OtTableServer */
@@ -39,7 +61,6 @@ export type OtTableColumn<Row> = {
   sortable?: boolean;
   comparator?: (a: Row, b: Row) => number;
   enableHiding?: boolean;
-  enableColumnFilter?: boolean;
   tooltip?: ReactNode;
   numeric?: boolean;
   sticky?: boolean;
@@ -62,31 +83,33 @@ export type DefaultSortProp =
     ]
   | undefined;
 
-export type OtTableProps = {
-  showGlobalFilter: boolean;
+export type OtTableProps = TableStateProps & {
+  showGlobalFilter?: boolean;
   globalFilterPlaceholderText?: string;
-  tableDataLoading: boolean;
+  tableDataLoading?: boolean;
   columns: Array<Record<string, unknown>>;
   rows: Array<Record<string, unknown>>;
-  verticalHeaders: boolean;
-  order: "asc" | "desc";
-  sortBy: string;
-  defaultSortObj: DefaultSortProp;
-  dataDownloader: boolean;
+  verticalHeaders?: boolean;
+  order?: "asc" | "desc";
+  sortBy?: string;
+  defaultSortObj?: DefaultSortProp;
+  dataDownloader?: boolean;
   dataDownloaderColumns?: Array<Record<string, unknown>>;
   dataDownloaderRows?: Array<Record<string, unknown>>;
-  dataDownloaderFileStem: string;
-  query: DocumentNode;
-  variables: Record<string, unknown>;
-  showColumnVisibilityControl: boolean;
+  dataDownloaderFileStem?: string;
+  query?: DocumentNode | string;
+  variables?: Record<string, unknown>;
+  showColumnVisibilityControl?: boolean;
   initialColumnVisibility?: Record<string, boolean>;
-  showRowsPerPageControl: boolean;
-  showPaginationAlways: boolean;
-  loading: boolean;
-  enableMultipleRowSelection: boolean;
-  getSelectedRows: (r: TableRow<any>[]) => void;
-  getFilteredRows: any;
-  wrapControls: any;
+  showRowsPerPageControl?: boolean;
+  showPaginationAlways?: boolean;
+  loading?: boolean;
+  enableMultipleRowSelection?: boolean;
+  getSelectedRows?: (rows: TableRow<Record<string, unknown>>[]) => void;
+  getFilteredRows?: (rows: TableRow<Record<string, unknown>>[]) => void;
+  getEnteredRow?: (row: TableRow<Record<string, unknown>>) => void;
+  getExitedRow?: (row: TableRow<Record<string, unknown>>) => void;
+  wrapControls?: boolean | Record<string, unknown>;
 };
 
 export type loadingTableRows = {

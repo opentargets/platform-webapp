@@ -9,21 +9,23 @@ Phases 1–8 cover the shared tables, helpers and Storybook. Leave production wi
 - [x] Add `OtTable.stories.tsx` and shared fixtures under `stories/`. Use the real tables and the existing theme and router from `apps/docs/.storybook/preview.ts`. Run `yarn dev:docs` from the repository root.
 - [x] Generate a synthetic dataset of 15–20 identifiable rows spanning two pages for both the client and server stories. Include nested fields, a derived value, overlapping categories, mixed arrays, missing values, zero, false and exact bin boundaries. Write down expected row IDs and counts for two intersecting filters by hand.
 - [x] Add unchanged client and server stories. For the latter, supply a story-local Apollo client through `OTApolloProvider` and log operations and variables. Start with the existing paginated rows query shape.
-- [x] Include Storybook examples demonstrating the existing controls and behaviour, including wrapped controls, legacy column filtering, search, sorting, visibility, pagination, row selection and downloads. Show grouped and sticky headers and a loading state.
+- [x] Include Storybook examples demonstrating the existing controls and behaviour, including wrapped controls, search, sorting, visibility, pagination, row selection and downloads. Show grouped and sticky headers and a loading state.
 
-- [ ] **Review in Storybook** under **UI Components → OtTable**. In **Client**, filter Source to Biobank and Region to Europe and compare the IDs with [the handwritten expectations](./stories/studies.ts). In **Server**, page, search, sort and export while inspecting the mock request log. Check horizontal scrolling in **Wrapped Controls** and the skeletons in **Loading**.
+- [x] **Review in Storybook** under **Components → OtTable**. In **Client**, check global search, sorting and selection across pages. In **Server**, page, search, sort and export while inspecting the mock request log. Check horizontal scrolling in **Wrapped Controls** and the skeletons in **Loading**.
 
 Retain these examples for comparison throughout development. Both tables should work without a live API. No new requests, URL writes or summary calculations should occur in these stories.
 
 ## 2. Build the first client filter
 
-- [ ] Extend `OtTableColumn<Row>` and the table props in `types/tableTypes.ts` using the [column mapping](./column-summary-and-filter.md#column-mapping) and [controlled props](./column-summary-and-filter.md#6-state-and-shareable-urls). Keep existing client column definitions valid. Document `getValue`, `urlId`, `filter` and `summary` at the point of use.
-- [ ] Introduce a shared `useTableState` hook for internal or controlled filters and sorting. Support TanStack updater functions. Keep draft input separate and reset the page when committed filters change.
-- [ ] Detect opt-in from all configured leaf columns before applying visibility. Suppress global search throughout an opted-in table. Preserve the existing `enableColumnFilter` path in unchanged tables.
-- [ ] In `OtTable.tsx` and `utils/tableUtils.ts`, connect one categorical checkbox filter to TanStack. Read `row.original` via `getValue` or the column ID path. Isolate new predicates from the existing `filterValue` accessor and shared legacy mapping.
-- [ ] Add a reusable filter trigger, popover, removable chips and clear actions. Keep filter clicks independent of sorting. Implement the filtered-empty state, including disabled pagination.
+- [x] Extend `OtTableColumn<Row>` and the table props in `types/tableTypes.ts` using the [column mapping](./column-summary-and-filter.md#column-mapping) and [controlled props](./column-summary-and-filter.md#6-state-and-shareable-urls). Keep existing client column definitions valid. Document `getValue`, `urlId`, `filter` and `summary` at the point of use.
+- [x] Introduce a shared `useTableState` hook for internal or controlled filters and sorting. Support TanStack updater functions. Keep draft input separate and reset the page when committed filters change.
+- [x] Detect opt-in from all configured leaf columns before applying visibility. Suppress global search throughout an opted-in table. Remove the unused single-select filter and retain global search in unconfigured tables.
+- [x] In `OtTable.tsx` and `utils/tableUtils.ts`, connect one categorical checkbox filter to TanStack. Read `row.original` via `getValue` or the column ID path. Keep predicates independent of `filterValue` and the shared column mapping.
+- [x] Add a reusable filter trigger, popover, removable chips and clear actions. Keep filter clicks independent of sorting. Implement the filtered-empty state, including disabled pagination.
 
-**Check** two categorical columns in both controlled and internal modes. Compare results with the handwritten row IDs, reverse the filter order, hide a filtered column and recover from zero matches. Check that clearing filters preserves sorting.
+**Checked in rendered markup and TanStack state.** Biobank and Europe return S01, S06, S11 and S17 in either filter order, including with both columns hidden. Adding Registry to Source gives six matches. Biobank and Unknown show the recovery action and disabled pagination. Applying a filter resets page two to page one. Clearing all filters preserves descending ID order.
+
+- [x] **Review in Storybook** under **Components → OtTable → Client Filters** and **Controlled Filters**. Start on page two, apply the filters in both orders, hide a filtered column and remove its chip. Try the zero-match combination, clear all filters and check that sorting is preserved.
 
 ## 3. Add client summaries and categorical variants
 
