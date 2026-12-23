@@ -1,0 +1,18 @@
+query StudyRows($index: Int!, $size: Int!, $sort: [StudySort!]!, $search: StudySearch) {
+  studies(page: { index: $index, size: $size }, sort: $sort, search: $search) {
+    count
+    rows {
+      id
+      trait {
+        name
+      }
+      source
+      region
+      cohorts
+      score
+      replicated
+      cases
+      controls
+    }
+  }
+}

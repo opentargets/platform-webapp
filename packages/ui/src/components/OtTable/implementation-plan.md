@@ -6,12 +6,14 @@ Phases 1–8 cover the shared tables, helpers and Storybook. Leave production wi
 
 ## 1. Establish a baseline in Storybook
 
-- [ ] Add `OtTable.stories.tsx` and shared fixtures under `stories/`. Use the real tables and the existing theme and router from `apps/docs/.storybook/preview.ts`. Run `yarn dev:docs` from the repository root.
-- [ ] Generate a synthetic dataset of 15–20 identifiable rows spanning two pages for both the client and server stories. Include nested fields, a derived value, overlapping categories, mixed arrays, missing values, zero, false and exact bin boundaries. Write down expected row IDs and counts for two intersecting filters by hand.
-- [ ] Add unchanged client and server stories. For the latter, supply a story-local Apollo client through `OTApolloProvider` and log operations and variables. Start with the existing paginated rows query shape.
-- [ ] Include Storybook examples demonstrating the existing controls and behaviour, including wrapped controls, legacy column filtering, search, sorting, visibility, pagination, row selection and downloads. Show grouped and sticky headers and a loading state.
+- [x] Add `OtTable.stories.tsx` and shared fixtures under `stories/`. Use the real tables and the existing theme and router from `apps/docs/.storybook/preview.ts`. Run `yarn dev:docs` from the repository root.
+- [x] Generate a synthetic dataset of 15–20 identifiable rows spanning two pages for both the client and server stories. Include nested fields, a derived value, overlapping categories, mixed arrays, missing values, zero, false and exact bin boundaries. Write down expected row IDs and counts for two intersecting filters by hand.
+- [x] Add unchanged client and server stories. For the latter, supply a story-local Apollo client through `OTApolloProvider` and log operations and variables. Start with the existing paginated rows query shape.
+- [x] Include Storybook examples demonstrating the existing controls and behaviour, including wrapped controls, legacy column filtering, search, sorting, visibility, pagination, row selection and downloads. Show grouped and sticky headers and a loading state.
 
-**Check** that both stories work without a live API. Retain them for comparison throughout development. No new requests, URL writes or summary calculations should occur in these stories.
+- [ ] **Review in Storybook** under **UI Components → OtTable**. In **Client**, filter Source to Biobank and Region to Europe and compare the IDs with [the handwritten expectations](./stories/studies.ts). In **Server**, page, search, sort and export while inspecting the mock request log. Check horizontal scrolling in **Wrapped Controls** and the skeletons in **Loading**.
+
+Retain these examples for comparison throughout development. Both tables should work without a live API. No new requests, URL writes or summary calculations should occur in these stories.
 
 ## 2. Build the first client filter
 
